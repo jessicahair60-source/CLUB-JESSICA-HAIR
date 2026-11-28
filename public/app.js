@@ -299,160 +299,18 @@ const MOTIVOS = [
 
 async function paginaSuporte() {
   const c = await config();
-  const motivoInicial = new URLSearchParams(location.search).get('motivo');
-  const meus = store.get('jh_chamados', []);
+  const zap = c.whatsapp || '';
   app.innerHTML = `
     <h1 class="pagina-titulo">Suporte ao cliente</h1>
-    <p class="pagina-sub">Conte o que aconteceu. Você recebe um número de protocolo para acompanhar.</p>
-    <div class="aviso" role="note">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>
-    ${c.whatsapp ? `<a class="item" href="https://wa.me/55${h(c.whatsapp)}" target="_blank" rel="noopener" style="margin-bottom:16px"><span class="mini">${I.suporte}</span><span class="txt"><strong>WhatsApp do suporte</strong><small>${h(fone(c.whatsapp))} · só mensagens de texto</small></span>${I.seta}</a>` : ''}
-    ${meus.length ? `<a class="item" href="/suporte/acompanhar" style="margin-bottom:16px"><span class="mini">${I.busca}</span><span class="txt"><strong>Acompanhar meus chamados</strong><small>${meus.length} ${meus.length === 1 ? 'chamado aberto' : 'chamados abertos'} neste aparelho</small></span>${I.seta}</a>` : ''}
-    <form class="form" id="form-suporte" novalidate>
-      <div class="campo"><label for="s-nome">Nome completo</label><input id="s-nome" name="nome" type="text" autocomplete="name" required maxlength="120"></div>
-      <div class="campo"><label for="s-zap">WhatsApp com DDD</label><input id="s-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321" required></div>
-      <div class="campo"><label for="s-pedido">Número do pedido <span class="dica">(se souber)</span></label><input id="s-pedido" name="pedido" type="text" inputmode="numeric" maxlength="40"></div>
-      <fieldset class="campo" style="border:0;padding:0;margin:0">
-        <legend class="rotulo">Motivo do atendimento</legend>
-        <div class="chips">${MOTIVOS.map(([v, t]) => `<label><input type="radio" name="motivo" value="${v}" ${v === motivoInicial ? 'checked' : ''} required><span>${t}</span></label>`).join('')}</div>
-      </fieldset>
-      <div class="campo"><label for="s-desc">Descreva a sua solicitação</label><textarea id="s-desc" name="descricao" required maxlength="4000" placeholder="Conte com detalhes para podermos ajudar mais rápido."></textarea></div>
-      <div class="campo">
-        <span class="rotulo">Fotos ou documentos <span class="dica">(opcional, até 5)</span></span>
-        <label class="anexar" for="s-anexos">${I.clipe} Anexar fotos, vídeos ou PDF</label>
-        <input id="s-anexos" type="file" multiple accept="image/*,video/mp4,video/quicktime,application/pdf" class="sr">
-        <ul class="arquivos" id="lista-anexos"></ul>
-      </div>
-      <label class="aceite"><input type="checkbox" name="aceite" required> <span>Autorizo o uso dos meus dados para este atendimento, conforme a <a href="/privacidade">política de privacidade</a>.</span></label>
-      <p class="erro-form" role="alert"></p>
-      <button class="botao botao-rosa" type="submit">ENVIAR SOLICITAÇÃO</button>
-    </form>
-    <div class="grupo-botoes"><a class="botao botao-claro" href="/suporte/acompanhar">${I.busca} Já tenho um protocolo</a></div>`;
-
-  const f = $('#form-suporte');
-  let arquivos = [];
-  const lista = $('#lista-anexos');
-  const desenharArquivos = () => {
-    lista.innerHTML = arquivos.map((a, i) => `<li><span>${h(a.name)} <small>(${(a.size / 1024 / 1024).toFixed(1)} MB)</small></span><button type="button" data-tirar="${i}">Remover</button></li>`).join('');
-  };
-  $('#s-anexos').addEventListener('change', (e) => {
-    arquivos = arquivos.concat([...e.target.files]).slice(0, 5);
-    e.target.value = '';
-    desenharArquivos();
-  });
-  lista.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-tirar]');
-    if (b) { arquivos.splice(Number(b.dataset.tirar), 1); desenharArquivos(); }
-  });
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const erro = $('.erro-form', f);
-    erro.textContent = '';
-    const motivo = f.querySelector('input[name=motivo]:checked');
-    if (f.nome.value.trim().length < 3) return (erro.textContent = 'Informe seu nome completo.');
-    if (f.whatsapp.value.replace(/\D/g, '').length < 10) return (erro.textContent = 'Informe seu WhatsApp com DDD.');
-    if (!motivo) return (erro.textContent = 'Escolha o motivo do atendimento.');
-    if (f.descricao.value.trim().length < 10) return (erro.textContent = 'Conte um pouco mais sobre a sua solicitação.');
-    if (!f.aceite.checked) return (erro.textContent = 'Marque a autorização para podermos atender você.');
-    const grande = arquivos.find((a) => a.size > 10 * 1024 * 1024);
-    if (grande) return (erro.textContent = `O arquivo "${grande.name}" passa de 10 MB.`);
-    const fd = new FormData();
-    fd.append('nome', f.nome.value); fd.append('whatsapp', f.whatsapp.value); fd.append('pedido', f.pedido.value);
-    fd.append('motivo', motivo.value); fd.append('descricao', f.descricao.value); fd.append('consentimento', 'sim');
-    arquivos.forEach((a) => fd.append('anexos', a, a.name));
-    const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = 'ENVIANDO...';
-    try {
-      const r = await api('/api/suporte', { method: 'POST', form: fd });
-      const zap = f.whatsapp.value.replace(/\D/g, '');
-      const lista = store.get('jh_chamados', []).filter((x) => x.protocolo !== r.protocolo);
-      lista.unshift({ protocolo: r.protocolo, whatsapp: zap, em: new Date().toISOString() });
-      store.set('jh_chamados', lista.slice(0, 20));
-      window.scrollTo(0, 0);
-      app.innerHTML = `
-        <div class="sucesso" style="margin-top:24px">
-          <div class="ok">${I.check}</div>
-          <h1 style="margin:0;font-size:22px">${r.repetido ? 'Já recebemos este chamado' : 'Solicitação recebida!'}</h1>
-          <p style="margin:0">Guarde o seu número de protocolo:</p>
-          <div class="protocolo">${h(r.protocolo)}</div>
-          <button class="botao botao-claro" type="button" id="copiar-protocolo">${I.copiar} Copiar protocolo</button>
-          <p style="margin:0;font-size:14px;color:var(--texto-suave)">Respondemos em até ${h(c.supportResponseHours)} horas. Você pode acompanhar a resposta aqui no app.</p>
-          <a class="botao botao-rosa" href="/suporte/acompanhar?p=${encodeURIComponent(r.protocolo)}">ACOMPANHAR CHAMADO</a>
-        </div>`;
-      $('#copiar-protocolo').addEventListener('click', () => copiar(r.protocolo));
-    } catch (err) {
-      erro.textContent = err.message; btn.disabled = false; btn.textContent = 'ENVIAR SOLICITAÇÃO';
-    }
-  });
-}
-
-async function paginaAcompanhar() {
-  const meus = store.get('jh_chamados', []);
-  const p = new URLSearchParams(location.search).get('p');
-  const salvo = meus.find((x) => x.protocolo === p);
-  app.innerHTML = `
-    <p class="migalha"><a href="/suporte">Suporte</a></p>
-    <h1 class="pagina-titulo" style="margin-top:4px">Acompanhar chamado</h1>
-    <p class="pagina-sub">Use o protocolo e o WhatsApp informados no chamado.</p>
-    ${meus.length ? `<div class="lista" style="margin-bottom:18px">${meus.map((m) => `
-      <button class="item" type="button" data-ver="${h(m.protocolo)}" style="border:0;text-align:left;width:100%">
-        <span class="mini">${I.suporte}</span><span class="txt"><strong>${h(m.protocolo)}</strong><small>Aberto em ${h(dataHora(m.em))}</small></span>${I.seta}
-      </button>`).join('')}</div>` : ''}
-    <form class="form" id="form-consulta" novalidate>
-      <div class="campo"><label for="c-prot">Protocolo</label><input id="c-prot" name="protocolo" type="text" autocapitalize="characters" placeholder="JH-20261128-ABCDE" required value="${h(p || '')}"></div>
-      <div class="campo"><label for="c-zap">WhatsApp com DDD</label><input id="c-zap" name="whatsapp" type="tel" inputmode="tel" required value="${h(salvo?.whatsapp || '')}"></div>
-      <p class="erro-form" role="alert"></p>
-      <button class="botao botao-rosa" type="submit">VER MEU CHAMADO</button>
-    </form>
-    <div id="resultado"></div>`;
-  const f = $('#form-consulta');
-  const consultar = async (protocolo, whatsapp) => {
-    const erro = $('.erro-form', f); erro.textContent = '';
-    try {
-      const { chamado } = await api('/api/suporte/consultar', { method: 'POST', body: { protocolo, whatsapp } });
-      mostrarChamado(chamado, whatsapp);
-    } catch (err) { erro.textContent = err.message; $('#resultado').innerHTML = ''; }
-  };
-  f.addEventListener('submit', (e) => { e.preventDefault(); consultar(f.protocolo.value, f.whatsapp.value); });
-  app.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-ver]');
-    if (!b) return;
-    const m = meus.find((x) => x.protocolo === b.dataset.ver);
-    f.protocolo.value = m.protocolo; f.whatsapp.value = m.whatsapp;
-    consultar(m.protocolo, m.whatsapp);
-  });
-  if (p && salvo) consultar(p, salvo.whatsapp);
-}
-
-function mostrarChamado(c, whatsapp) {
-  const alvo = $('#resultado');
-  alvo.innerHTML = `
-    <section class="cartao" style="margin-top:18px" aria-live="polite">
-      <div class="linha-info"><span>Protocolo</span><strong>${h(c.protocolo)}</strong></div>
-      <div class="linha-info"><span>Situação</span><span class="status ${c.status === 'finalizado' ? 'finalizado' : ''}">${h(c.statusTexto)}</span></div>
-      <div class="linha-info"><span>Motivo</span><span>${h(c.motivo)}</span></div>
-      ${c.pedido ? `<div class="linha-info"><span>Pedido</span><span>${h(c.pedido)}</span></div>` : ''}
-      <div class="linha-info"><span>Aberto em</span><span>${h(dataHora(c.criadoEm))}</span></div>
-      ${c.anexos ? `<div class="linha-info"><span>Anexos</span><span>${c.anexos}</span></div>` : ''}
-    </section>
-    <div class="conversa">${c.mensagens.map((m) => `<div class="balao ${m.autor}">${h(m.texto)}<small>${m.autor === 'equipe' ? 'Equipe Jessica Hair · ' : ''}${h(dataHora(m.em))}</small></div>`).join('')}</div>
-    ${c.status === 'finalizado' ? '<p style="text-align:center;color:var(--texto-suave)">Este chamado foi finalizado. Se precisar, abra um novo.</p>' : `
-    <form class="form" id="form-msg" novalidate>
-      <div class="campo"><label for="m-txt">Enviar mais informações</label><textarea id="m-txt" name="texto" required maxlength="4000" style="min-height:90px"></textarea></div>
-      <p class="erro-form" role="alert"></p>
-      <button class="botao botao-rosa" type="submit">ENVIAR MENSAGEM</button>
-    </form>`}`;
-  const f = $('#form-msg');
-  f?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const erro = $('.erro-form', f);
-    if (f.texto.value.trim().length < 2) return (erro.textContent = 'Escreva a sua mensagem.');
-    const btn = $('button', f); btn.disabled = true;
-    try {
-      await api('/api/suporte/mensagem', { method: 'POST', body: { protocolo: c.protocolo, whatsapp, texto: f.texto.value } });
-      const { chamado } = await api('/api/suporte/consultar', { method: 'POST', body: { protocolo: c.protocolo, whatsapp } });
-      mostrarChamado(chamado, whatsapp);
-      toast('Mensagem enviada!');
-    } catch (err) { erro.textContent = err.message; btn.disabled = false; }
-  });
+    <p class="pagina-sub">Fale com a nossa equipe pelo WhatsApp.</p>
+    ${zap ? `
+    <a class="sucesso" href="https://wa.me/55${h(zap)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+      <span class="ok">${I.suporte}</span>
+      <strong style="font-size:20px">WhatsApp do suporte</strong>
+      <span class="protocolo">${h(fone(zap))}</span>
+      <span class="botao botao-rosa">CHAMAR NO WHATSAPP</span>
+    </a>` : '<div class="vazio">O WhatsApp do suporte ainda não foi cadastrado.</div>'}
+    <div class="aviso" role="note" style="margin-top:18px">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>`;
 }
 
 // ───── Instalação (PWA) ─────
@@ -523,7 +381,6 @@ const ROTAS = [
   [/^\/manual\/([\w-]+)\/?$/, paginaCategoria],
   [/^\/manual\/([\w-]+)\/([\w-]+)\/?$/, paginaArtigo],
   [/^\/suporte\/?$/, paginaSuporte, 'Suporte'],
-  [/^\/suporte\/acompanhar\/?$/, paginaAcompanhar, 'Acompanhar chamado'],
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
   [/^\/vip\/?$/, paginaVip, 'Jessica Hair VIP'],
   [/^\/instalar\/?$/, paginaInstalar, 'Instalar aplicativo'],
