@@ -1,0 +1,200 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import type { AppDeps } from '../server.js';
+import { getSettings } from '../settings.js';
+import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
+import { normalizePhone } from '../util.js';
+import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
+
+export async function countActiveVip(db: AppDeps['db']): Promise<number> {
+  // Só conta assinatura com pagamento confirmado e período em vigor.
+  const r = await db.query<{ n: string }>(
+    `select count(distinct user_id)::text as n from subscriptions
+      where status = 'ativa' and current_period_end > now()`,
+  );
+  return Number(r.rows[0]?.n ?? 0);
+}
+
+export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
+  const { db, env } = deps;
+
+  app.get('/api/config', async () => {
+    const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required']);
+    return {
+      vipPriceCents: s.vip_price_cents,
+      supportResponseHours: s.support_response_hours,
+      storeUrl: s.store_url || null,
+      heroUrl: mediaUrl(s.home_hero_media_id as string | null),
+      raffleGoal: s.raffle_goal_subscribers,
+      raffleEnabled: s.raffle_enabled === true,
+      referralCommissionCents: s.referral_commission_cents,
+      loyaltyDiscountPercent: s.loyalty_discount_percent,
+      loyaltyStampsRequired: s.loyalty_stamps_required,
+      // A assinatura só abre quando um provedor de pagamento estiver configurado (etapa 2).
+      subscriptionsOpen: false,
+    };
+  });
+
+  app.get('/api/clube/progresso', async () => {
+    const s = await getSettings(db, ['raffle_goal_subscribers']);
+    return { ativas: await countActiveVip(db), meta: Number(s.raffle_goal_subscribers ?? 50) };
+  });
+
+  // ───── Manual de cuidados (público, sem cadastro) ─────
+  app.get('/api/manual', async () => {
+    const r = await db.query(
+      `select c.slug, c.title, c.description, c.cover_media_id,
+              count(a.id) filter (where a.status = 'publicado')::int as artigos
+         from manual_categories c left join manual_articles a on a.category_id = c.id
+        where c.active
+        group by c.id order by c.position, c.title`,
+    );
+    return { categorias: r.rows.map((c: any) => ({ slug: c.slug, titulo: c.title, descricao: c.description, capa: mediaUrl(c.cover_media_id), artigos: c.artigos })) };
+  });
+
+  app.get<{ Params: { slug: string } }>('/api/manual/:slug', async (req, reply) => {
+    const c = (await db.query('select id, slug, title, description, cover_media_id from manual_categories where slug = $1 and active', [req.params.slug])).rows[0] as any;
+    if (!c) return reply.code(404).send({ erro: 'Categoria não encontrada.' });
+    const a = await db.query(
+      `select slug, title, summary, cover_media_id, video_media_id, video_url from manual_articles
+        where category_id = $1 and status = 'publicado' order by position, published_at`,
+      [c.id],
+    );
+    return {
+      categoria: { slug: c.slug, titulo: c.title, descricao: c.description, capa: mediaUrl(c.cover_media_id) },
+      artigos: a.rows.map((x: any) => ({ slug: x.slug, titulo: x.title, resumo: x.summary, capa: mediaUrl(x.cover_media_id), temVideo: !!(x.video_media_id || x.video_url) })),
+    };
+  });
+
+  app.get<{ Params: { slug: string; artigo: string } }>('/api/manual/:slug/:artigo', async (req, reply) => {
+    const r = await db.query(
+      `select a.slug, a.title, a.summary, a.body, a.cover_media_id, a.video_media_id, a.video_url, a.updated_at,
+              c.slug as cat_slug, c.title as cat_title
+         from manual_articles a join manual_categories c on c.id = a.category_id
+        where c.slug = $1 and a.slug = $2 and a.status = 'publicado' and c.active`,
+      [req.params.slug, req.params.artigo],
+    );
+    const a = r.rows[0] as any;
+    if (!a) return reply.code(404).send({ erro: 'Conteúdo não encontrado.' });
+    return {
+      artigo: {
+        slug: a.slug, titulo: a.title, resumo: a.summary, texto: a.body, capa: mediaUrl(a.cover_media_id),
+        video: mediaUrl(a.video_media_id), videoLink: a.video_url, atualizado: a.updated_at,
+        categoria: { slug: a.cat_slug, titulo: a.cat_title },
+      },
+    };
+  });
+
+  // ───── Suporte (público, sem cadastro) ─────
+  app.post('/api/suporte', { config: { rateLimit: { max: 8, timeWindow: '1 hour' } } }, async (req, reply) => {
+    if (!req.isMultipart()) return reply.code(415).send({ erro: 'Envie o formulário completo.' });
+    const fields: Record<string, string> = {};
+    const files: { buffer: Buffer; name: string }[] = [];
+    const maxBytes = env.SUPPORT_MAX_FILE_MB * 1024 * 1024;
+    try {
+      for await (const part of req.parts({ limits: { fileSize: maxBytes, files: 5, fields: 20 } })) {
+        if (part.type === 'file') {
+          const buffer = await part.toBuffer();
+          if (part.file.truncated) return reply.code(413).send({ erro: `Cada anexo pode ter no máximo ${env.SUPPORT_MAX_FILE_MB} MB.` });
+          if (buffer.length) files.push({ buffer, name: part.filename });
+        } else {
+          fields[part.fieldname] = String(part.value ?? '');
+        }
+      }
+    } catch (e: any) {
+      if (e?.code === 'FST_REQ_FILE_TOO_LARGE') return reply.code(413).send({ erro: `Cada anexo pode ter no máximo ${env.SUPPORT_MAX_FILE_MB} MB.` });
+      if (e?.code === 'FST_FILES_LIMIT') return reply.code(413).send({ erro: 'Envie no máximo 5 anexos.' });
+      throw e;
+    }
+
+    const parsed = z
+      .object({
+        nome: z.string().trim().min(3, 'Informe seu nome completo.').max(120),
+        whatsapp: z.string().trim(),
+        pedido: z.string().trim().max(40).optional().default(''),
+        motivo: z.enum(SUPPORT_CATEGORIES, { message: 'Escolha o motivo do atendimento.' }),
+        descricao: z.string().trim().min(10, 'Conte um pouco mais sobre a sua solicitação (mínimo 10 letras).').max(4000),
+        consentimento: z.literal('sim', { message: 'Para abrir o chamado, aceite o uso dos seus dados para o atendimento.' }),
+      })
+      .safeParse(fields);
+    if (!parsed.success) return reply.code(400).send({ erro: parsed.error.issues[0]!.message });
+    const whatsapp = normalizePhone(parsed.data.whatsapp);
+    if (!whatsapp) return reply.code(400).send({ erro: 'Informe um WhatsApp válido com DDD.' });
+
+    const result = await db.tx(async (t) => {
+      const attachmentIds: string[] = [];
+      for (const f of files) {
+        const m = await saveUpload(t, env.DATA_DIR, { buffer: f.buffer, originalName: f.name, scope: 'privado', allowed: ['imagem', 'video', 'documento'], maxBytes });
+        attachmentIds.push(m.id);
+      }
+      return createTicket(t, {
+        name: parsed.data.nome,
+        whatsapp,
+        orderNumber: parsed.data.pedido || null,
+        category: parsed.data.motivo,
+        description: parsed.data.descricao,
+        userId: req.user?.id ?? null,
+        attachmentIds,
+      });
+    }).catch((e) => {
+      if (e instanceof UploadError) return { erro: e.message } as const;
+      throw e;
+    });
+    if ('erro' in result) return reply.code(400).send(result);
+    return reply.code(result.duplicate ? 200 : 201).send({ protocolo: result.protocol, repetido: result.duplicate });
+  });
+
+  const lookup = z.object({ protocolo: z.string().trim().toUpperCase().max(30), whatsapp: z.string() });
+
+  app.post('/api/suporte/consultar', { config: { rateLimit: { max: 20, timeWindow: '10 minutes' } } }, async (req, reply) => {
+    const p = lookup.safeParse(req.body);
+    const whatsapp = p.success ? normalizePhone(p.data.whatsapp) : null;
+    if (!p.success || !whatsapp) return reply.code(400).send({ erro: 'Informe o protocolo e o WhatsApp usado no chamado.' });
+    // Protocolo + WhatsApp precisam bater: ninguém vê o chamado de outra pessoa só adivinhando o número.
+    const t = (await db.query('select * from support_tickets where protocol = $1 and whatsapp = $2', [p.data.protocolo, whatsapp])).rows[0];
+    if (!t) return reply.code(404).send({ erro: 'Não encontramos um chamado com esse protocolo e WhatsApp.' });
+    return { chamado: await publicTicketView(db, t) };
+  });
+
+  app.post('/api/suporte/mensagem', { config: { rateLimit: { max: 20, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const p = lookup.extend({ texto: z.string().trim().min(2).max(4000) }).safeParse(req.body);
+    const whatsapp = p.success ? normalizePhone(p.data.whatsapp) : null;
+    if (!p.success || !whatsapp) return reply.code(400).send({ erro: 'Escreva a sua mensagem.' });
+    const t = (await db.query<any>('select id, status from support_tickets where protocol = $1 and whatsapp = $2', [p.data.protocolo, whatsapp])).rows[0];
+    if (!t) return reply.code(404).send({ erro: 'Chamado não encontrado.' });
+    if (t.status === 'finalizado') return reply.code(409).send({ erro: 'Este chamado já foi finalizado. Abra um novo chamado, se precisar.' });
+    await db.tx(async (x) => {
+      await x.query(`insert into support_messages (ticket_id, author, body) values ($1, 'cliente', $2)`, [t.id, p.data.texto]);
+      await x.query(`update support_tickets set status = 'aberto', updated_at = now() where id = $1`, [t.id]);
+    });
+    return { ok: true };
+  });
+
+  // ───── Interesse no VIP (enquanto o pagamento não está ligado) ─────
+  app.post('/api/vip/interesse', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const p = z
+      .object({ nome: z.string().trim().min(2).max(120), whatsapp: z.string(), consentimento: z.literal(true) })
+      .safeParse(req.body);
+    const whatsapp = p.success ? normalizePhone(p.data.whatsapp) : null;
+    if (!p.success || !whatsapp) return reply.code(400).send({ erro: 'Informe seu nome, um WhatsApp válido com DDD e aceite o contato.' });
+    await db.query('insert into vip_waitlist (name, whatsapp) values ($1, $2) on conflict (whatsapp) do nothing', [p.data.nome, whatsapp]);
+    return { ok: true };
+  });
+
+  // ───── Arquivos ─────
+  app.get<{ Params: { id: string } }>('/midia/:id', async (req, reply) => {
+    if (!/^[0-9a-f-]{36}$/.test(req.params.id)) return reply.code(404).send();
+    const m = await readMedia(db, env.DATA_DIR, req.params.id);
+    if (!m) return reply.code(404).send();
+    if (m.scope === 'privado') {
+      // Anexos do suporte: só a equipe.
+      if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'atendente')) return reply.code(404).send();
+      reply.header('cache-control', 'private, no-store');
+      if (m.mime === 'application/pdf') reply.header('content-disposition', `attachment; filename="${(m.original_name || 'anexo.pdf').replace(/"/g, '')}"`);
+    } else {
+      reply.header('cache-control', 'public, max-age=31536000, immutable');
+    }
+    return reply.type(m.mime).send(m.buffer);
+  });
+}
+

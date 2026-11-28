@@ -1,0 +1,111 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+import cookie from '@fastify/cookie';
+import multipart from '@fastify/multipart';
+import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Db } from './db.js';
+import type { Env } from './env.js';
+import { loadUser, SESSION_COOKIE } from './auth.js';
+import { publicRoutes } from './routes/public.js';
+import { adminRoutes } from './routes/admin.js';
+
+export interface AppDeps {
+  db: Db;
+  env: Env;
+}
+
+const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "style-src-attr 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join('; ');
+
+export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+  const { env, db } = deps;
+  const app = Fastify({
+    logger: env.NODE_ENV === 'test' ? false : { level: 'info', redact: ['req.headers.cookie', 'req.headers.authorization'] },
+    trustProxy: true, // atrás do proxy HTTPS (Dokploy/Traefik)
+    bodyLimit: 256 * 1024,
+  });
+
+  await app.register(cookie, { secret: env.SESSION_SECRET || undefined });
+  await app.register(multipart);
+  await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
+
+  app.decorateRequest('user', null);
+  app.addHook('onRequest', async (req, reply) => {
+    // Proteção contra envio de formulário por outro site (CSRF): pedidos que alteram dados precisam vir do próprio app.
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.url.startsWith('/api/')) {
+      const origin = req.headers.origin;
+      const host = req.headers['x-forwarded-host'] ?? req.headers.host;
+      if (origin && (() => { try { return new URL(origin).host !== host; } catch { return true; } })()) {
+        return reply.code(403).send({ erro: 'Origem não permitida.' });
+      }
+    }
+    req.user = await loadUser(db, req.cookies[SESSION_COOKIE]);
+  });
+
+  app.addHook('onSend', async (req, reply, payload) => {
+    reply.header('x-content-type-options', 'nosniff');
+    reply.header('referrer-policy', 'strict-origin-when-cross-origin');
+    reply.header('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+    if (env.NODE_ENV === 'production') reply.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
+    const type = String(reply.getHeader('content-type') ?? '');
+    if (type.startsWith('text/html')) reply.header('content-security-policy', CSP);
+    if (req.url.startsWith('/api/')) reply.header('cache-control', 'no-store');
+    return payload;
+  });
+
+  app.setErrorHandler((err: any, req, reply) => {
+    if (err.statusCode === 429) return reply.code(429).send({ erro: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' });
+    if (err.validation || err.statusCode === 400) return reply.code(400).send({ erro: 'Dados inválidos.' });
+    if (err.statusCode === 413) return reply.code(413).send({ erro: 'Arquivo ou envio grande demais.' });
+    req.log.error(err);
+    return reply.code(500).send({ erro: 'Algo deu errado do nosso lado. Tente de novo em instantes.' });
+  });
+
+  app.get('/saude', async () => {
+    await db.query('select 1');
+    return { ok: true };
+  });
+
+  await publicRoutes(app, deps);
+  await adminRoutes(app, deps);
+
+  await app.register(fastifyStatic, {
+    root: PUBLIC_DIR,
+    index: false,
+    wildcard: false,
+    setHeaders(res: any, path: string) {
+      if (path.endsWith('sw.js') || path.endsWith('.html') || path.endsWith('manifest.webmanifest')) res.header('cache-control', 'no-cache');
+      else res.header('cache-control', 'public, max-age=3600');
+    },
+  });
+  // Arquivos da pasta public (css, js, ícones...).
+  app.get('/*', async (req, reply) => {
+    const path = (req.params as any)['*'] as string;
+    if ((/^[\w./-]+\.(js|css|png|svg|webmanifest|ico|txt|woff2)$/.test(path) || /^legal\/[\w-]+\.html$/.test(path)) && !path.includes('..')) {
+      return reply.sendFile(path);
+    }
+    if (path.startsWith('api/')) return reply.code(404).send({ erro: 'Não encontrado.' });
+    // Painel da equipe e app das clientes são páginas separadas.
+    if (path === 'admin' || path.startsWith('admin/')) return reply.type('text/html').sendFile('admin.html');
+    return reply.type('text/html').sendFile('index.html');
+  });
+
+  return app;
+}
