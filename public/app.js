@@ -32,6 +32,7 @@ const coroaCheia = '<svg viewBox="0 0 26 16" aria-hidden="true"><path fill="curr
 // ───────────── Utilidades ─────────────
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const brl = (cents) => (Number(cents || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fone = (d) => (d && d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : d || '');
 const dataHora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const $ = (sel, root = document) => root.querySelector(sel);
 const app = $('#app');
@@ -304,6 +305,7 @@ async function paginaSuporte() {
     <h1 class="pagina-titulo">Suporte ao cliente</h1>
     <p class="pagina-sub">Conte o que aconteceu. Você recebe um número de protocolo para acompanhar.</p>
     <div class="aviso" role="note">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>
+    ${c.whatsapp ? `<a class="item" href="https://wa.me/55${h(c.whatsapp)}" target="_blank" rel="noopener" style="margin-bottom:16px"><span class="mini">${I.suporte}</span><span class="txt"><strong>WhatsApp do suporte</strong><small>${h(fone(c.whatsapp))} · só mensagens de texto</small></span>${I.seta}</a>` : ''}
     ${meus.length ? `<a class="item" href="/suporte/acompanhar" style="margin-bottom:16px"><span class="mini">${I.busca}</span><span class="txt"><strong>Acompanhar meus chamados</strong><small>${meus.length} ${meus.length === 1 ? 'chamado aberto' : 'chamados abertos'} neste aparelho</small></span>${I.seta}</a>` : ''}
     <form class="form" id="form-suporte" novalidate>
       <div class="campo"><label for="s-nome">Nome completo</label><input id="s-nome" name="nome" type="text" autocomplete="name" required maxlength="120"></div>

@@ -76,5 +76,6 @@ describe('manual de cuidados e painel', () => {
     expect(p.json()).toEqual({ ativas: 0, meta: 50 });
     const cfg = await ctx.app.inject({ method: 'GET', url: '/api/config' });
     expect(cfg.json().subscriptionsOpen).toBe(false);
+    expect(cfg.json().whatsapp).toBe('37999529778');
   });
 });

@@ -24,6 +24,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       vipPriceCents: s.vip_price_cents,
       supportResponseHours: s.support_response_hours,
       storeUrl: s.store_url || null,
+      whatsapp: s.whatsapp_number || null,
       heroUrl: mediaUrl(s.home_hero_media_id as string | null),
       raffleGoal: s.raffle_goal_subscribers,
       raffleEnabled: s.raffle_enabled === true,
