@@ -100,7 +100,7 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     await db.query(`update users set vip_coupon_month = to_char(now() - interval '3 hours', 'YYYY-MM') where id = $1`, [idVip]);
   });
 
-  it('link de indicação: amiga se cadastra, compra, e a VIP ganha R$10 só na primeira compra', async () => {
+  it('link de indicação: amiga se cadastra e a VIP ganha R$10 por cada compra dela', async () => {
     const ind = (await app.inject({ url: '/api/indicacao', headers: vip })).json();
     expect(ind.vip).toBe(true);
     const codigo = ind.link.split('indica=')[1];
@@ -115,20 +115,20 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
       { id: 9003, number: 503, payment_status: 'pending', status: 'open', total: '50.00', contact_phone: '37900000000', coupon: [] },
     ]);
     const s1 = await sincronizarPedidos(db, deps.nuvemshop!);
-    expect(s1).toMatchObject({ pedidos: 3, novasComissoes: 1 });
+    expect(s1).toMatchObject({ pedidos: 3, novasComissoes: 2 });
     // Sincronizar de novo não duplica nada.
     expect((await sincronizarPedidos(db, deps.nuvemshop!)).novasComissoes).toBe(0);
 
     const depois = (await app.inject({ url: '/api/indicacao', headers: vip })).json();
-    expect(depois.amigas).toEqual([expect.objectContaining({ nome: 'Bruna', comissao: 'pendente' })]);
-    expect(depois.pendenteCentavos).toBe(1000);
+    expect(depois.amigas).toEqual([expect.objectContaining({ nome: 'Bruna', comissao: 'pendente', compras: 2 })]);
+    expect(depois.pendenteCentavos).toBe(2000);
     expect(depois.liberadaCentavos).toBe(0);
 
     // Passado o prazo de devolução, a comissão é liberada.
     const s3 = await sincronizarPedidos(db, deps.nuvemshop!, new Date(Date.now() + 8 * 86400000));
-    expect(s3.liberadas).toBe(1);
+    expect(s3.liberadas).toBe(2);
     const fim = (await app.inject({ url: '/api/indicacao', headers: vip })).json();
-    expect(fim.liberadaCentavos).toBe(1000);
+    expect(fim.liberadaCentavos).toBe(2000);
     expect(fim.amigas[0].comissao).toBe('liberada');
 
     // A administração vê no painel.
@@ -136,7 +136,8 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     expect(g.nuvemshop.conectada).toBe(true);
     expect(g.clientes[0].indicou).toBe(1);
     const lista = (await app.inject({ url: `/api/gestao/clientes/${idVip}/indicacoes`, headers: admin })).json();
-    expect(lista.comissoes).toEqual([expect.objectContaining({ valorCentavos: 1000, status: 'liberada', indicada: 'Bruna Alves' })]);
+    expect(lista.comissoes).toHaveLength(2);
+    expect(lista.comissoes[0]).toMatchObject({ valorCentavos: 1000, status: 'liberada', indicada: 'Bruna Alves' });
   });
 
   it('pedido cancelado antes do prazo cancela a comissão', async () => {

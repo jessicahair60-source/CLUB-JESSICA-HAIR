@@ -63,7 +63,7 @@ export interface ResultadoSync { pedidos: number; novasComissoes: number; libera
 /**
  * Traz os pedidos da Nuvemshop e cuida das comissões de indicação:
  * - a amiga se cadastrou pelo link de uma VIP (users.referred_by);
- * - na PRIMEIRA compra paga da amiga, a VIP (se estiver com o VIP em dia) ganha a comissão, que fica pendente;
+ * - a cada compra paga da amiga, a VIP (se estiver com o VIP em dia) ganha a comissão, que fica pendente;
  * - depois do prazo de devolução (referral_release_days), a comissão é liberada;
  * - pedido cancelado ou devolvido antes disso cancela a comissão.
  */
@@ -117,9 +117,7 @@ async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: num
   }
   if (status !== 'pago' || !dona?.referred_by) return { nova: false, cancelou: false };
 
-  // Só a primeira compra paga de cada amiga gera comissão.
-  const ja = await t.query('select 1 from referrals where referred_user_id = $1', [dona.id]);
-  if (ja.rows.length) return { nova: false, cancelou: false };
+  // Cada compra paga da amiga gera comissão (pedido da Jessica: R$10 por cada cabelo indicado). Um pedido = uma comissão.
   const vip = await t.query(
     `select 1 from subscriptions where user_id = $1 and status = 'ativa' and current_period_end > now()`, [dona.referred_by]);
   if (!vip.rows.length) return { nova: false, cancelou: false };

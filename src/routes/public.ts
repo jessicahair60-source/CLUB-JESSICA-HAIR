@@ -178,9 +178,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const saques = await db.query<any>(
       `select amount_cents, pix_key_type, status, admin_note, created_at, paid_at from payout_requests where user_id = $1 order by created_at desc limit 50`, [id]);
     const amigas = await db.query<any>(
-      `select u.name, u.created_at, r.status, r.amount_cents from users u
-         left join referrals r on r.referred_user_id = u.id and r.referrer_id = $1
-        where u.referred_by = $1 and u.deleted_at is null order by u.created_at desc limit 200`, [id]);
+      `select u.name, u.created_at,
+              (select count(*)::int from referrals r where r.referred_user_id = u.id and r.referrer_id = $1 and r.status <> 'cancelada') as compras,
+              (select r.status from referrals r where r.referred_user_id = u.id and r.referrer_id = $1 order by r.created_at desc limit 1) as status
+         from users u where u.referred_by = $1 and u.deleted_at is null order by u.created_at desc limit 200`, [id]);
     const soma = await db.query<{ status: string; total: number }>(
       `select status, coalesce(sum(amount_cents), 0)::int as total from wallet_entries where user_id = $1 and kind = 'comissao' group by status`, [id]);
     const totais = Object.fromEntries(soma.rows.map((x) => [x.status, x.total]));
@@ -188,7 +189,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       ...base,
       link: ate ? `${env.PUBLIC_URL.replace(/\/$/, '')}/cadastro?indica=${await codigoIndicacao(db, id)}` : null,
       // Só o primeiro nome da amiga, para preservar a privacidade dela.
-      amigas: amigas.rows.map((a) => ({ nome: String(a.name).trim().split(/\s+/)[0], desde: a.created_at, comissao: a.status ?? null })),
+      amigas: amigas.rows.map((a) => ({ nome: String(a.name).trim().split(/\s+/)[0], desde: a.created_at, comissao: a.status ?? null, compras: a.compras })),
       pendenteCentavos: totais.pendente ?? 0,
       liberadaCentavos: totais.disponivel ?? 0,
       saldoCentavos: await saldoDisponivel(db, id),

@@ -452,3 +452,9 @@ ul.etapas.cartao { padding: 16px; }
 .h-instalar small { color: var(--texto-suave); font-size: 14px; }
 .h-rodape { text-align: center; margin-top: 22px; }
 .h-rodape p { margin: 0; font-weight: 700; letter-spacing: .06em; color: var(--texto-suave); font-size: 14px; }
+.h-ganhe { margin-top: 14px; display: flex; gap: 14px; align-items: center; text-decoration: none; color: #4A002B; background: linear-gradient(135deg, #FFF3D6, #F3C97A); border-radius: var(--raio); padding: 18px; box-shadow: var(--sombra); }
+.h-ganhe .ic { width: 48px; height: 48px; flex: none; border-radius: 50%; background: rgba(255,255,255,.6); display: grid; place-items: center; color: var(--rosa); }
+.h-ganhe .ic svg { width: 26px; height: 26px; }
+.h-ganhe strong { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
+.h-ganhe small { font-size: 15px; font-weight: 700; color: var(--rosa); }
+.h-ganhe .seta { margin-left: auto; width: 22px; flex: none; }

@@ -83,7 +83,7 @@ const config = async () => (CONFIG ||= await api('/api/config').catch(() => ({ v
 const BENEFICIOS = (c) => [
   {
     id: 'indicacao', icone: I.pessoas, titulo: 'Indicação premiada', curto: `Ganhe ${brl(c.referralCommissionCents)} por compra indicada`,
-    texto: `Você recebe um link só seu para indicar amigas. A cada compra válida feita por uma amiga indicada, você ganha ${brl(c.referralCommissionCents)}.`,
+    texto: `Você recebe um link só seu para indicar amigas. Por cada cabelo que uma amiga indicada comprar, você ganha ${brl(c.referralCommissionCents)}.`,
     itens: ['Compartilhe seu link pelo WhatsApp com um toque.', 'O valor é liberado depois que a compra é confirmada e passa o prazo de devolução.', 'Use como crédito nas suas compras ou resgate via Pix.', 'Acompanhe tudo na sua carteira digital.'],
   },
   {
@@ -191,6 +191,12 @@ async function paginaInicio() {
       <a class="h-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
       <a class="h-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
     </div>
+
+    <a class="h-ganhe" href="/indicar">
+      <span class="ic">${I.pessoas}</span>
+      <span><strong>Ganhe dinheiro divulgando a Jessica Hair</strong><small>${h(brl(c.referralCommissionCents || 1000))} por cada cabelo indicado</small></span>
+      <span class="seta">${I.seta}</span>
+    </a>
 
     <section class="h-sorteio">
       <span class="h-sorteio-ic">${I.presente}</span>
@@ -596,18 +602,18 @@ async function paginaCatalogo() {
 // ───── Indique e ganhe ─────
 async function paginaIndicar() {
   const r = await api('/api/indicacao');
-  const STATUS = { pendente: 'comprou · aguardando o prazo de troca', liberada: 'comprou · comissão liberada', cancelada: 'pedido cancelado' };
+  const STATUS = { pendente: 'aguardando o prazo de troca', liberada: 'comissão liberada', cancelada: 'último pedido cancelado' };
   if (!r.vip) {
     app.innerHTML = `
       <h1 class="pagina-titulo">Indique e ganhe</h1>
-      <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Clientes VIP ganham ${h(brl(r.comissaoCentavos))} para cada amiga indicada que fizer a primeira compra na loja.</p>
+      <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Clientes VIP ganham ${h(brl(r.comissaoCentavos))} por cada cabelo que a amiga indicada comprar na loja.</p>
       <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP ${I.seta}</a></div>`;
     return;
   }
   const texto = `Oi! Conheça a Jessica Hair: cabelos lindos e um app com manual de cuidados. Faça seu cadastro pelo meu link: ${r.link}`;
   app.innerHTML = `
     <h1 class="pagina-titulo">Indique e ganhe</h1>
-    <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Mande seu link para as amigas ou coloque nos seus stories. Quando uma amiga se cadastrar por ele e fizer a primeira compra na loja, você ganha <strong>${h(brl(r.comissaoCentavos))}</strong>.</p>
+    <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Mande seu link para as amigas ou coloque nos seus stories. Quando uma amiga se cadastrar por ele, você ganha <strong>${h(brl(r.comissaoCentavos))} por cada cabelo</strong> que ela comprar na loja.</p>
     <div class="cartao" style="display:flex;flex-direction:column;gap:12px">
       <span style="font-size:13px;color:var(--texto-suave)">Seu link de indicação</span>
       <div class="protocolo" style="font-size:15px;word-break:break-all">${h(r.link)}</div>
@@ -641,7 +647,7 @@ async function paginaIndicar() {
       : x.status === 'recusado' ? `Não pago: ${h(x.motivo || '')} O valor voltou para o seu saldo.`
       : `Pedido em ${h(new Date(x.em).toLocaleDateString('pt-BR'))} · aguardando pagamento`}</span></li>`).join('')}</ul>` : ''}
     <h2 class="secao">Suas indicações (${r.amigas.length})</h2>
-    ${r.amigas.length ? `<ul class="lista-amigas">${r.amigas.map((a) => `<li><strong>${h(a.nome)}</strong><span>${a.comissao ? h(STATUS[a.comissao] || a.comissao) : 'cadastrou · ainda não comprou'}</span></li>`).join('')}</ul>`
+    ${r.amigas.length ? `<ul class="lista-amigas">${r.amigas.map((a) => `<li><strong>${h(a.nome)}</strong><span>${a.compras ? `${a.compras} compra(s) · ${h(STATUS[a.comissao] || a.comissao)}` : a.comissao === 'cancelada' ? 'pedido cancelado' : 'cadastrou · ainda não comprou'}</span></li>`).join('')}</ul>`
       : '<div class="vazio">Nenhuma amiga se cadastrou pelo seu link ainda.</div>'}`;
   $('#copiar-link').addEventListener('click', () => copiar(r.link));
   const fs = $('#form-saque');
