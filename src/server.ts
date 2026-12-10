@@ -98,7 +98,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   // Arquivos da pasta public (css, js, ícones...).
   app.get('/*', async (req, reply) => {
     const path = (req.params as any)['*'] as string;
-    if ((/^[\w./-]+\.(js|css|png|svg|webmanifest|ico|txt|woff2)$/.test(path) || /^legal\/[\w-]+\.html$/.test(path)) && !path.includes('..')) {
+    if ((/^[\w./-]+\.(js|css|png|webp|jpg|svg|webmanifest|ico|txt|woff2)$/.test(path) || /^legal\/[\w-]+\.html$/.test(path)) && !path.includes('..')) {
       return reply.sendFile(path);
     }
     if (path.startsWith('api/')) return reply.code(404).send({ erro: 'Não encontrado.' });

@@ -1,0 +1,8 @@
+-- Sugestões de produtos embaixo do vídeo do revitalizado (fotos e nomes enviados pela Jessica em 10/12/2026).
+alter table manual_videos add column products jsonb not null default '[]'::jsonb;  -- [{grupo, nome, foto}]
+alter table manual_videos add column products_note text not null default '';
+
+update manual_videos set products = '[{"grupo": "Máscara ou creme de pentear", "nome": "Skala Expert Amido de Milho", "foto": "/produtos/skala-amido-de-milho.webp"}, {"grupo": "Máscara ou creme de pentear", "nome": "Skala Expert Mais Cachos", "foto": "/produtos/skala-mais-cachos.webp"}, {"grupo": "Máscara ou creme de pentear", "nome": "Seda Boom Definição Intensa", "foto": "/produtos/seda-boom-definicao-intensa.webp"}, {"grupo": "Máscara ou creme de pentear", "nome": "Seda Cachos Definidos", "foto": "/produtos/seda-cachos-definidos.webp"}, {"grupo": "Queratina líquida", "nome": "Niely Gold Queratina-V", "foto": "/produtos/niely-gold-queratina-v.webp"}, {"grupo": "Queratina líquida", "nome": "Novex Max Keratin", "foto": "/produtos/novex-max-keratin.webp"}, {"grupo": "Óleo siliconado", "nome": "Óleo Bicho S Bom Siliconado", "foto": "/produtos/oleo-bicho-s-bom-siliconado.webp"}]'::jsonb, products_note = 'Lembrando: são só sugestões. Você pode usar o que já tem em casa, mas faça um teste. Se notar que a fibra ressecou ou qualquer coisa diferente, suspenda o uso, lave bem a fibra e recomece os cuidados certos com outros produtos.' where youtube_id = 'FDL83gxUhdQ';
+
+-- O aviso agora fica junto das sugestões de produtos; tira a parte "Atenção" repetida do texto.
+update manual_videos set support_text = regexp_replace(support_text, E'\n\n## Atenção\n.*$', '') where youtube_id = 'FDL83gxUhdQ';

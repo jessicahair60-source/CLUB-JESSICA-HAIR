@@ -278,6 +278,15 @@ function guiaEmEtapas(lista) {
   return blocos.map((b, i) => `${b.titulo ? `<h3 class="etapa-titulo"><span>${i + 1}</span>${h(b.titulo)}</h3>` : ''}<ul class="etapas">${b.itens.map((e) => (e.desenho === 'nota' ? `<li class="nota">${h(e.texto)}</li>` : passoComDesenho(e))).join('')}</ul>`).join('');
 }
 
+function produtosSugeridos(v) {
+  if (!v.produtos?.length) return '';
+  const grupos = [...new Set(v.produtos.map((p) => p.grupo))];
+  return `<h2>Sugestões de produtos</h2>
+    ${grupos.map((g) => `<p class="grupo-produto">${h(g)}</p><div class="produtos">${v.produtos.filter((p) => p.grupo === g).map((p) => `
+      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"><figcaption>${h(p.nome)}</figcaption></figure>`).join('')}</div>`).join('')}
+    ${v.avisoProdutos ? `<p class="aviso-produtos">${h(v.avisoProdutos)}</p>` : ''}`;
+}
+
 const PASSOS_VIDEO = {
   1: ['Comece por aqui', 'Assista na ordem, do primeiro ao último.'],
   2: ['Cuidados com a sua fibra no dia a dia', 'Assista só o vídeo da fibra que você comprou.'],
@@ -297,7 +306,7 @@ async function paginaManual() {
             <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
             ${v.legenda && !v.apoio ? `<small>${h(v.legenda)}</small>` : ''}
           </a>
-          ${v.apoio ? `<div class="apoio texto">${textoParaHtml(v.apoio)}</div>` : ''}
+          ${v.apoio || v.produtos?.length ? `<div class="apoio texto">${textoParaHtml(v.apoio)}${produtosSugeridos(v)}</div>` : ''}
         </div>`).join('')}</div>`).join('')}
     ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
       <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
