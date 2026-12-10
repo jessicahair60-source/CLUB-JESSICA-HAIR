@@ -257,9 +257,26 @@ const ILUSTRA = {
   dedos: desenho(`<path d="M16 26V12a3 3 0 0 1 6 0v10M22 20v-6a3 3 0 0 1 6 0v8M28 20a3 3 0 0 1 6 0v8c0 8-5 14-12 14-5 0-8-3-10-7l-4-7a3 3 0 0 1 5-3l3 4" ${R}/>`),
   termometro: desenho(`<path d="M20 30V10a4 4 0 0 1 8 0v20a8 8 0 1 1-8 0z" ${R}/><circle cx="24" cy="36" r="4" fill="#B5005A" stroke="none"/><path d="M24 34V18"/><path d="M32 12h6M32 18h4M32 24h6"/>`),
   tesoura: desenho(`<circle cx="14" cy="34" r="5" ${R}/><circle cx="26" cy="38" r="5" ${R}/><path d="M17 30 32 8M23 34 36 14"/><path d="M34 26l10 10M44 26 34 36" stroke="#B5005A" stroke-width="3"/>`),
+  chuveiro: desenho(`<path d="M10 40V14a8 8 0 0 1 16 0" /><path d="M20 14h12l2 6H18z" ${O}/><path d="M22 26l-1 4M27 26v5M32 26l1 4M24 34l-1 4M30 34l1 4" stroke="#B5005A"/>`),
+  relogio: desenho(`<circle cx="24" cy="26" r="15" ${R}/><path d="M24 17v9l6 4"/><path d="M20 6h8M24 6v5"/>`),
+  oleo: desenho(`<path d="M20 6h8v6h-8z" ${O}/><path d="M18 12h12l2 6v18a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V18z" ${O}/><path d="M24 22c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" fill="#fff"/>`),
+  proibido: desenho(`<circle cx="24" cy="24" r="16" ${R}/><path d="M13 13l22 22" stroke="#B5005A" stroke-width="3"/>`),
+  presilha: desenho(`<circle cx="24" cy="24" r="15" ${R}/><path d="M24 9v30M9 24h30" stroke-dasharray="3 3"/><path d="M14 12l4 4M34 12l-4 4" stroke="#B5005A" stroke-width="3"/>`),
+  coque: desenho(`<circle cx="24" cy="14" r="8" ${O}/><path d="M14 46c0-12 4-22 10-22s10 10 10 22" ${R}/><path d="M18 20c2 2 4 3 6 3s4-1 6-3"/><path d="M20 10c2 2 6 2 8 0M18 15c3 2 9 2 12 0" stroke-width="1.6"/>`),
+  coracao: desenho(`<path d="M24 40S8 30 8 18a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 12-16 22-16 22z" ${R}/>`),
+  check: desenho(`<circle cx="24" cy="24" r="16" ${O}/><path d="M16 24l6 6 11-12" stroke-width="3"/>`),
   onda: desenho(`<path d="M4 30c4-4 8-4 12 0s8 4 12 0 8-4 12 0 4 2 4 2v10H4z" ${R}/><path d="M4 20c4-4 8-4 12 0s8 4 12 0 8-4 12 0"/><circle cx="36" cy="9" r="4" ${O}/>`),
 };
 const passoComDesenho = (e) => `<li>${ILUSTRA[e.desenho] ? `<span class="desenho">${ILUSTRA[e.desenho]}</span>` : '<span class="desenho"></span>'}<span>${h(e.texto)}</span></li>`;
+// Agrupa "## Etapa" + passos em blocos com título.
+function guiaEmEtapas(lista) {
+  const blocos = [];
+  for (const e of lista) {
+    if (e.secao) blocos.push({ titulo: e.secao, itens: [] });
+    else { if (!blocos.length) blocos.push({ titulo: '', itens: [] }); blocos.at(-1).itens.push(e); }
+  }
+  return blocos.map((b, i) => `${b.titulo ? `<h3 class="etapa-titulo"><span>${i + 1}</span>${h(b.titulo)}</h3>` : ''}<ul class="etapas">${b.itens.map((e) => (e.desenho === 'nota' ? `<li class="nota">${h(e.texto)}</li>` : passoComDesenho(e))).join('')}</ul>`).join('');
+}
 
 const PASSOS_VIDEO = {
   1: ['Comece por aqui', 'Assista na ordem, do primeiro ao último.'],
@@ -283,7 +300,7 @@ async function paginaManual() {
         </div>`).join('')}</div>`).join('')}
     ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
       <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
-        <details class="guia" open><summary>${h(v.titulo)}</summary><ol class="etapas">${v.passoAPasso.map(passoComDesenho).join('')}</ol></details>`).join('')}</div>` : ''}
+        <details class="guia" open><summary>${h(v.titulo)}</summary><div class="guia-corpo">${guiaEmEtapas(v.passoAPasso)}</div></details>`).join('')}</div>` : ''}
     ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.

@@ -320,3 +320,9 @@ ol.etapas .desenho::before { content: counter(etapa); position: absolute; top: -
 ul.etapas.cartao { padding: 16px; }
 .guias { display: grid; gap: 12px; }
 .guia summary { font-size: 17px; }
+.guia-corpo { padding: 0 16px 14px; }
+.guia-corpo .etapas { padding: 0; }
+.etapa-titulo { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; color: var(--vinho); margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid #F6D5E4; text-transform: uppercase; letter-spacing: 0.5px; }
+.guia-corpo .etapa-titulo:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.etapa-titulo span { width: 26px; height: 26px; border-radius: 50%; background: var(--rosa); color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
+.etapas li.nota { display: block; font-size: 14px; color: var(--texto-suave); font-style: italic; }

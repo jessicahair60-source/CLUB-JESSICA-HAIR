@@ -17,7 +17,8 @@ export async function countActiveVip(db: AppDeps['db']): Promise<number> {
 }
 
 /** "desenho|texto" → { desenho, texto } */
-const etapa = (linha: string) => {
+const etapa = (linha: string): { desenho: string; texto: string; secao?: string } => {
+  if (/^##\s+/.test(linha)) return { secao: linha.replace(/^##\s+/, '').trim(), desenho: '', texto: '' };
   const i = linha.indexOf('|');
   return i > 0 && i < 20 ? { desenho: linha.slice(0, i).trim(), texto: linha.slice(i + 1).trim() } : { desenho: '', texto: linha.trim() };
 };
