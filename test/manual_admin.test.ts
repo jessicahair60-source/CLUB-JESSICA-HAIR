@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { setup, createStaff, login, multipart, PNG } from './helpers.js';
+import { setup, createStaff, login, cliente, multipart, PNG } from './helpers.js';
 
 let ctx: Awaited<ReturnType<typeof setup>>;
 beforeAll(async () => { ctx = await setup(); });
 
 describe('manual de cuidados e painel', () => {
-  it('lista as 10 categorias sem exigir cadastro e sem conteúdo inventado', async () => {
-    const r = await ctx.app.inject({ method: 'GET', url: '/api/manual' });
+  it('lista as 10 categorias para a cliente cadastrada, sem conteúdo inventado', async () => {
+    expect((await ctx.app.inject({ method: 'GET', url: '/api/manual' })).statusCode).toBe(401);
+    const r = await ctx.app.inject({ method: 'GET', url: '/api/manual', headers: await cliente(ctx.app) });
     expect(r.statusCode).toBe(200);
     expect(r.json().categorias).toHaveLength(10);
     expect(r.json().categorias.every((c: any) => c.artigos === 0)).toBe(true);
@@ -38,18 +39,18 @@ describe('manual de cuidados e painel', () => {
     const rascunho = await ctx.app.inject({ method: 'POST', url: '/api/admin/manual/artigos', headers: admin, payload: { categoriaId: lisos.id, titulo: 'Como lavar', texto: '', status: 'rascunho', capaId: up.json().id } });
     expect(rascunho.statusCode).toBe(201);
     // Rascunho não aparece para as clientes.
-    expect((await ctx.app.inject({ method: 'GET', url: '/api/manual/cabelos-lisos' })).json().artigos).toHaveLength(0);
+    expect((await ctx.app.inject({ method: 'GET', url: '/api/manual/cabelos-lisos' , headers: admin })).json().artigos).toHaveLength(0);
 
     const semTexto = await ctx.app.inject({ method: 'PUT', url: `/api/admin/manual/artigos/${rascunho.json().id}`, headers: admin, payload: { categoriaId: lisos.id, titulo: 'Como lavar', texto: '', status: 'publicado' } });
     expect(semTexto.statusCode).toBe(400);
 
     const pub = await ctx.app.inject({ method: 'PUT', url: `/api/admin/manual/artigos/${rascunho.json().id}`, headers: admin, payload: { categoriaId: lisos.id, titulo: 'Como lavar', texto: 'Use água morna e shampoo sem sulfato, sempre da raiz para as pontas.', status: 'publicado', capaId: up.json().id } });
     expect(pub.statusCode).toBe(200);
-    const pubList = (await ctx.app.inject({ method: 'GET', url: '/api/manual/cabelos-lisos' })).json();
+    const pubList = (await ctx.app.inject({ method: 'GET', url: '/api/manual/cabelos-lisos' , headers: admin })).json();
     expect(pubList.artigos[0]).toMatchObject({ slug: 'como-lavar', titulo: 'Como lavar' });
-    const art = await ctx.app.inject({ method: 'GET', url: '/api/manual/cabelos-lisos/como-lavar' });
+    const art = await ctx.app.inject({ method: 'GET', url: '/api/manual/cabelos-lisos/como-lavar' , headers: admin });
     expect(art.json().artigo.capa).toMatch(/^\/midia\//);
-    expect((await ctx.app.inject({ method: 'GET', url: art.json().artigo.capa })).statusCode).toBe(200);
+    expect((await ctx.app.inject({ method: 'GET', url: art.json().artigo.capa , headers: admin })).statusCode).toBe(200);
 
     const link = await ctx.app.inject({ method: 'PUT', url: `/api/admin/manual/artigos/${rascunho.json().id}`, headers: admin, payload: { categoriaId: lisos.id, titulo: 'Como lavar', texto: 'x'.repeat(30), status: 'publicado', videoLink: 'javascript:alert(1)' } });
     expect(link.statusCode).toBe(400);
@@ -68,11 +69,13 @@ describe('manual de cuidados e painel', () => {
   });
 
   it('lista de interesse VIP e progresso do sorteio usam números reais', async () => {
-    const r = await ctx.app.inject({ method: 'POST', url: '/api/vip/interesse', payload: { nome: 'Ana', whatsapp: '11987654321', consentimento: true } });
+    expect((await ctx.app.inject({ method: 'POST', url: '/api/vip/interesse', payload: { nome: 'Ana', whatsapp: '11987654321', consentimento: true } })).statusCode).toBe(401);
+    const cli = await cliente(ctx.app, '11911112222');
+    const r = await ctx.app.inject({ method: 'POST', url: '/api/vip/interesse', headers: cli, payload: { nome: 'Ana', whatsapp: '11987654321', consentimento: true } });
     expect(r.statusCode).toBe(200);
-    await ctx.app.inject({ method: 'POST', url: '/api/vip/interesse', payload: { nome: 'Ana', whatsapp: '11987654321', consentimento: true } });
+    await ctx.app.inject({ method: 'POST', url: '/api/vip/interesse', headers: cli, payload: { nome: 'Ana', whatsapp: '11987654321', consentimento: true } });
     expect((await ctx.db.query('select count(*)::int n from vip_waitlist')).rows[0].n).toBe(1);
-    const p = await ctx.app.inject({ method: 'GET', url: '/api/clube/progresso' });
+    const p = await ctx.app.inject({ method: 'GET', url: '/api/clube/progresso', headers: cli });
     expect(p.json()).toEqual({ ativas: 0, meta: 50 });
     const cfg = await ctx.app.inject({ method: 'GET', url: '/api/config' });
     expect(cfg.json().subscriptionsOpen).toBe(false);

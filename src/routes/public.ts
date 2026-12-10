@@ -4,6 +4,7 @@ import type { AppDeps } from '../server.js';
 import { getSettings } from '../settings.js';
 import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
 import { normalizePhone } from '../util.js';
+import { requireLogin } from '../auth.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
 export async function countActiveVip(db: AppDeps['db']): Promise<number> {
@@ -17,6 +18,8 @@ export async function countActiveVip(db: AppDeps['db']): Promise<number> {
 
 export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   const { db, env } = deps;
+  // Todo o conteúdo do app exige cadastro (pedido da Jessica em 10/12/2026).
+  const logada = { preHandler: requireLogin };
 
   app.get('/api/config', async () => {
     const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required']);
@@ -36,13 +39,13 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     };
   });
 
-  app.get('/api/clube/progresso', async () => {
+  app.get('/api/clube/progresso', logada, async () => {
     const s = await getSettings(db, ['raffle_goal_subscribers']);
     return { ativas: await countActiveVip(db), meta: Number(s.raffle_goal_subscribers ?? 50) };
   });
 
   // ───── Manual de cuidados (público, sem cadastro) ─────
-  app.get('/api/manual', async () => {
+  app.get('/api/manual', logada, async () => {
     const r = await db.query(
       `select c.slug, c.title, c.description, c.cover_media_id,
               count(a.id) filter (where a.status = 'publicado')::int as artigos
@@ -53,7 +56,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     return { categorias: r.rows.map((c: any) => ({ slug: c.slug, titulo: c.title, descricao: c.description, capa: mediaUrl(c.cover_media_id), artigos: c.artigos })) };
   });
 
-  app.get<{ Params: { slug: string } }>('/api/manual/:slug', async (req, reply) => {
+  app.get<{ Params: { slug: string } }>('/api/manual/:slug', logada, async (req, reply) => {
     const c = (await db.query('select id, slug, title, description, cover_media_id from manual_categories where slug = $1 and active', [req.params.slug])).rows[0] as any;
     if (!c) return reply.code(404).send({ erro: 'Categoria não encontrada.' });
     const a = await db.query(
@@ -67,7 +70,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     };
   });
 
-  app.get<{ Params: { slug: string; artigo: string } }>('/api/manual/:slug/:artigo', async (req, reply) => {
+  app.get<{ Params: { slug: string; artigo: string } }>('/api/manual/:slug/:artigo', logada, async (req, reply) => {
     const r = await db.query(
       `select a.slug, a.title, a.summary, a.body, a.cover_media_id, a.video_media_id, a.video_url, a.updated_at,
               c.slug as cat_slug, c.title as cat_title
@@ -87,7 +90,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Perguntas frequentes (público) ─────
-  app.get('/api/faq', async () => {
+  app.get('/api/faq', logada, async () => {
     const r = await db.query<{ question: string; answer: string }>('select question, answer from faq_items where active order by position, created_at');
     return { perguntas: r.rows.map((x) => ({ pergunta: x.question, resposta: x.answer })) };
   });
@@ -178,7 +181,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Interesse no VIP (enquanto o pagamento não está ligado) ─────
-  app.post('/api/vip/interesse', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+  app.post('/api/vip/interesse', { preHandler: requireLogin, config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
     const p = z
       .object({ nome: z.string().trim().min(2).max(120), whatsapp: z.string(), consentimento: z.literal(true) })
       .safeParse(req.body);

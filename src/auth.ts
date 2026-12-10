@@ -9,7 +9,7 @@ export type Role = 'cliente' | 'atendente' | 'admin';
 export interface SessionUser {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   role: Role;
 }
 
@@ -57,4 +57,9 @@ export function requireRole(...roles: Role[]) {
     if (!req.user) return reply.code(401).send({ erro: 'Entre na sua conta para continuar.' });
     if (!roles.includes(req.user.role)) return reply.code(403).send({ erro: 'Você não tem permissão para isso.' });
   };
+}
+
+/** Qualquer pessoa logada (cliente ou equipe). */
+export async function requireLogin(req: FastifyRequest, reply: FastifyReply) {
+  if (!req.user) return reply.code(401).send({ erro: 'Entre na sua conta para continuar.' });
 }

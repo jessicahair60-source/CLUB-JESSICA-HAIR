@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { AppDeps } from '../server.js';
 import { requireRole, createSession, setSessionCookie, destroySession, SESSION_COOKIE } from '../auth.js';
-import { verifyPassword } from '../security.js';
+import { verifyPassword, hashPassword, randomCode } from '../security.js';
 import { audit } from '../audit.js';
 import { mediaUrl, saveUpload, UploadError } from '../uploads.js';
 import { slugify, normalizePhone } from '../util.js';
@@ -22,13 +22,52 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
 
   // ───── Login (a mesma tela servirá para as clientes na etapa 2) ─────
   app.post('/api/auth/entrar', { config: { rateLimit: { max: 8, timeWindow: '15 minutes' } } }, async (req, reply) => {
-    const p = z.object({ email: z.string().trim().toLowerCase().email(), senha: z.string().min(1).max(200) }).safeParse(req.body);
-    if (!p.success) return reply.code(400).send({ erro: 'Informe e-mail e senha.' });
-    const u = (await db.query<any>('select id, password_hash, blocked_at from users where lower(email) = $1 and deleted_at is null', [p.data.email])).rows[0];
+    // A equipe entra com e-mail; as clientes, com o WhatsApp.
+    const p = z.object({ email: z.string().trim().toLowerCase().optional(), whatsapp: z.string().optional(), senha: z.string().min(1).max(200) }).safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: 'Informe seu WhatsApp e sua senha.' });
+    const zap = p.data.whatsapp ? normalizePhone(p.data.whatsapp) : null;
+    if (!zap && !p.data.email) return reply.code(400).send({ erro: 'Informe seu WhatsApp e sua senha.' });
+    const u = (await db.query<any>(
+      zap ? 'select id, password_hash, blocked_at from users where phone = $1 and deleted_at is null'
+          : 'select id, password_hash, blocked_at from users where lower(email) = $1 and deleted_at is null',
+      [zap ?? p.data.email],
+    )).rows[0];
     const ok = await verifyPassword(p.data.senha, u?.password_hash ?? DUMMY_HASH);
-    if (!u || !ok || u.blocked_at) return reply.code(401).send({ erro: 'E-mail ou senha incorretos.' });
+    if (!u || !ok || u.blocked_at) return reply.code(401).send({ erro: zap ? 'WhatsApp ou senha incorretos.' : 'E-mail ou senha incorretos.' });
     const s = await createSession(db, u.id, req);
     setSessionCookie(reply, s.token, s.expires, secure);
+    return { ok: true };
+  });
+
+  app.post('/api/clientes/cadastro', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const p = z.object({
+      nome: z.string().trim().min(3, 'Informe seu nome completo.').max(120),
+      whatsapp: z.string(),
+      senha: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres.').max(200),
+      aceite: z.literal(true, { message: 'Para criar o cadastro, aceite os termos de uso e a política de privacidade.' }),
+    }).safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
+    const zap = normalizePhone(p.data.whatsapp);
+    if (!zap) return reply.code(400).send({ erro: 'Informe um WhatsApp válido com DDD.' });
+    const hash = await hashPassword(p.data.senha);
+    const id = await db.query<{ id: string }>(
+      `insert into users (name, phone, password_hash, role, terms_accepted_at, privacy_accepted_at)
+       values ($1, $2, $3, 'cliente', now(), now()) on conflict do nothing returning id`,
+      [p.data.nome, zap, hash],
+    ).then((r) => r.rows[0]?.id);
+    if (!id) return reply.code(409).send({ erro: 'Este WhatsApp já tem cadastro. Entre com a sua senha.' });
+    const s = await createSession(db, id, req);
+    setSessionCookie(reply, s.token, s.expires, secure);
+    return reply.code(201).send({ ok: true });
+  });
+
+  app.post('/api/clientes/senha', { config: { rateLimit: { max: 8, timeWindow: '15 minutes' } } }, async (req, reply) => {
+    if (!req.user) return reply.code(401).send({ erro: 'Entre na sua conta para continuar.' });
+    const p = z.object({ atual: z.string().min(1).max(200), nova: z.string().min(6, 'A nova senha precisa ter pelo menos 6 caracteres.').max(200) }).safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
+    const u = (await db.query<any>('select password_hash from users where id = $1', [req.user.id])).rows[0];
+    if (!(await verifyPassword(p.data.atual, u.password_hash))) return reply.code(400).send({ erro: 'Senha atual incorreta.' });
+    await db.query('update users set password_hash = $2, must_change_password = false, updated_at = now() where id = $1', [req.user.id, await hashPassword(p.data.nova)]);
     return { ok: true };
   });
 
@@ -38,7 +77,11 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     return { ok: true };
   });
 
-  app.get('/api/auth/eu', async (req) => ({ usuario: req.user }));
+  app.get('/api/auth/eu', async (req) => {
+    if (!req.user) return { usuario: null };
+    const u = (await db.query<any>('select phone, must_change_password from users where id = $1', [req.user.id])).rows[0];
+    return { usuario: { ...req.user, whatsapp: u?.phone ?? null, trocarSenha: !!u?.must_change_password } };
+  });
 
   // ───── Tudo abaixo exige equipe logada ─────
   const equipe = { preHandler: requireRole('admin', 'atendente') };
@@ -372,6 +415,36 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     });
     if (!ok) return reply.code(404).send({ erro: 'Pergunta não encontrada.' });
     return { ok: true };
+  });
+
+  // ───── Clientes ─────
+  app.get<{ Querystring: { busca?: string } }>('/api/admin/clientes', equipe, async (req) => {
+    const busca = String(req.query.busca ?? '').trim().slice(0, 80);
+    const dig = busca.replace(/\D/g, '');
+    const r = await db.query<any>(
+      `select id, name, phone, email, created_at, blocked_at from users
+        where role = 'cliente' and deleted_at is null
+          and ($1 = '' or name ilike '%' || $1 || '%' or lower(coalesce(email, '')) like '%' || lower($1) || '%' or ($2 <> '' and phone like '%' || $2 || '%'))
+        order by created_at desc limit 200`,
+      [busca, dig.length >= 4 ? dig : ''],
+    );
+    const total = Number((await db.query<{ n: string }>(`select count(*)::text n from users where role = 'cliente' and deleted_at is null`)).rows[0]!.n);
+    return { total, clientes: r.rows.map((c) => ({ id: c.id, nome: c.name, whatsapp: c.phone, email: c.email, desde: c.created_at, bloqueada: !!c.blocked_at })) };
+  });
+
+  // Senha provisória para quem esqueceu: mostrada uma vez para a equipe mandar à cliente no WhatsApp.
+  app.post<{ Params: { id: string } }>('/api/admin/clientes/:id/senha-provisoria', equipe, async (req, reply) => {
+    if (!isUuid(req.params.id)) return reply.code(404).send({ erro: 'Cliente não encontrada.' });
+    const senha = randomCode(8);
+    const ok = await db.tx(async (t) => {
+      const r = await t.query(`update users set password_hash = $2, must_change_password = true, updated_at = now() where id = $1 and role = 'cliente' and deleted_at is null`, [req.params.id, await hashPassword(senha)]);
+      if (!r.rowCount) return false;
+      await t.query('delete from sessions where user_id = $1', [req.params.id]);
+      await audit(t, { ...actor(req), action: 'cliente.senha_provisoria', entity: 'users', entityId: req.params.id });
+      return true;
+    });
+    if (!ok) return reply.code(404).send({ erro: 'Cliente não encontrada.' });
+    return { senha };
   });
 
   // ───── Lista de interesse no VIP ─────

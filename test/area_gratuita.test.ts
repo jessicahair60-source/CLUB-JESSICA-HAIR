@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { setup, createStaff, login } from './helpers.js';
+import { setup, createStaff, login, cliente } from './helpers.js';
 
 let ctx: Awaited<ReturnType<typeof setup>>;
 beforeAll(async () => { ctx = await setup(); });
 
 describe('área gratuita: perguntas frequentes', () => {
   it('começa vazia, sem perguntas inventadas', async () => {
-    expect((await ctx.app.inject({ url: '/api/faq' })).json()).toEqual({ perguntas: [] });
+    expect((await ctx.app.inject({ url: '/api/faq', headers: await cliente(ctx.app) })).json()).toEqual({ perguntas: [] });
   });
 
   it('só admin cadastra; pergunta oculta não aparece; tudo vai para a auditoria', async () => {
@@ -16,7 +16,7 @@ describe('área gratuita: perguntas frequentes', () => {
     expect(a.statusCode).toBe(201);
     const b = await ctx.app.inject({ method: 'POST', url: '/api/admin/faq', headers: admin, payload: { pergunta: 'Pergunta oculta aqui', resposta: 'Resposta', ativa: false } });
     expect(b.statusCode).toBe(201);
-    expect((await ctx.app.inject({ url: '/api/faq' })).json().perguntas).toEqual([{ pergunta: 'Vocês trocam o cabelo?', resposta: 'Sim, dentro do prazo de troca.' }]);
+    expect((await ctx.app.inject({ url: '/api/faq', headers: await cliente(ctx.app, '37977776666') })).json().perguntas).toEqual([{ pergunta: 'Vocês trocam o cabelo?', resposta: 'Sim, dentro do prazo de troca.' }]);
     const ed = await ctx.app.inject({ method: 'PUT', url: `/api/admin/faq/${a.json().id}`, headers: admin, payload: { pergunta: 'Vocês trocam o cabelo?', resposta: 'Sim, em até 7 dias.', posicao: 1 } });
     expect(ed.statusCode).toBe(200);
     expect((await ctx.app.inject({ method: 'DELETE', url: `/api/admin/faq/${b.json().id}`, headers: admin })).statusCode).toBe(200);

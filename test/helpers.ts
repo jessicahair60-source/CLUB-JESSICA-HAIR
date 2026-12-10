@@ -42,3 +42,11 @@ export function multipart(fields: Record<string, string>, files: { name: string;
 }
 
 export const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64, 1)]);
+
+/** Cria o cadastro de uma cliente (WhatsApp + senha) e devolve o cookie da sessão. */
+export async function cliente(app: Awaited<ReturnType<typeof setup>>['app'], whatsapp = '37988887777') {
+  const r = await app.inject({ method: 'POST', url: '/api/clientes/cadastro', payload: { nome: 'Cliente Teste', whatsapp, senha: 'minhasenha', aceite: true } });
+  if (r.statusCode !== 201) throw new Error('cadastro falhou: ' + r.body);
+  const c = r.cookies.find((x) => x.name === 'jh_sessao')!;
+  return { cookie: `jh_sessao=${c.value}` };
+}

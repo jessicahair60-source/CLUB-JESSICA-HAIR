@@ -28,6 +28,7 @@ const I = {
   caixa: svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
   sacola: svg('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
   pergunta: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.5"/>'),
+  pessoa: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', 'stroke-width="2.2"'),
 };
 const coroaCheia = '<svg viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>';
@@ -52,7 +53,12 @@ async function api(path, opts = {}) {
   let res;
   try { res = await fetch(path, init); } catch { throw new Error('Sem conexão com a internet. Confira e tente de novo.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(data.erro || 'Não foi possível concluir. Tente de novo.'); e.status = res.status; throw e; }
+  if (!res.ok) {
+    const e = new Error(data.erro || 'Não foi possível concluir. Tente de novo.'); e.status = res.status;
+    // Sessão expirou: volta para a tela de entrar.
+    if (res.status === 401 && USUARIO && !path.startsWith('/api/auth/') && !path.startsWith('/api/clientes/')) { USUARIO = null; setTimeout(() => ir('/entrar'), 0); }
+    throw e;
+  }
   return data;
 }
 
@@ -158,7 +164,7 @@ async function paginaInicio() {
       <p>Sua central de cuidados, atendimento e benefícios exclusivos.</p>
     </section>
     <h2 class="secao">Área gratuita</h2>
-    <p class="secao-sub">Para todas as clientes, sem cadastro.</p>
+    <p class="secao-sub">Para todas as clientes cadastradas, sem pagar nada.</p>
     <div class="gratis">
       ${AREA_GRATUITA.map(([href, titulo, icone]) => `<a class="card-gratis" href="${href}"><span class="ic">${I[icone]}</span><strong>${titulo}</strong></a>`).join('')}
     </div>
@@ -210,8 +216,8 @@ async function paginaVip() {
     <h2 class="secao">As assinaturas abrem em breve</h2>
     <form class="form" id="form-interesse" novalidate>
       <p style="margin:0">Deixe seu WhatsApp e avisamos você assim que o clube abrir.</p>
-      <div class="campo"><label for="i-nome">Seu nome</label><input id="i-nome" name="nome" type="text" autocomplete="name" required maxlength="120"></div>
-      <div class="campo"><label for="i-zap">WhatsApp com DDD</label><input id="i-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321" required></div>
+      <div class="campo"><label for="i-nome">Seu nome</label><input id="i-nome" name="nome" type="text" autocomplete="name" required maxlength="120" value="${h(USUARIO?.name || '')}"></div>
+      <div class="campo"><label for="i-zap">WhatsApp com DDD</label><input id="i-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321" required value="${h(fone(USUARIO?.whatsapp || ''))}"></div>
       <label class="aceite"><input type="checkbox" name="aceite" required> <span>Aceito receber o aviso da Jessica Hair no WhatsApp. Veja a <a href="/privacidade">política de privacidade</a>.</span></label>
       <p class="erro-form" role="alert"></p>
       <button class="botao botao-rosa" type="submit">ME AVISE QUANDO ABRIR</button>
@@ -457,6 +463,151 @@ async function paginaLegal(tipo) {
   app.innerHTML = html ? `<div class="legal" style="margin-top:20px">${html}</div>` : '<div class="vazio" style="margin-top:20px">Não foi possível carregar. Tente de novo.</div>';
 }
 
+// ───── Cadastro e entrada (obrigatórios para usar o app) ─────
+let USUARIO = null;
+let SESSAO_LIDA = false;
+async function carregarSessao() {
+  if (SESSAO_LIDA) return USUARIO;
+  try { USUARIO = (await api('/api/auth/eu')).usuario; SESSAO_LIDA = true; }
+  catch (e) { if (e.status) SESSAO_LIDA = true; throw e; }
+  return USUARIO;
+}
+const destinoDepois = () => {
+  const d = new URLSearchParams(location.search).get('volta') || '/';
+  return d.startsWith('/') && !d.startsWith('//') && !/^\/(entrar|cadastro)/.test(d) ? d : '/';
+};
+const campoSenha = (id, rotulo, auto) => `
+  <div class="campo"><label for="${id}">${rotulo}</label><input id="${id}" name="${id}" type="password" autocomplete="${auto}" required minlength="6" maxlength="200"></div>`;
+const formatarZap = (input) => input.addEventListener('input', () => {
+  const d = input.value.replace(/\D/g, '').slice(0, 11);
+  input.value = d.length > 6 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : d;
+});
+
+async function paginaEntrar() {
+  if (USUARIO) return ir(destinoDepois());
+  const c = await config();
+  const volta = location.search;
+  app.innerHTML = `
+    <div class="entrada">
+      <h1 class="pagina-titulo">Bem-vinda!</h1>
+      <p class="pagina-sub">Entre com o seu WhatsApp e a sua senha.</p>
+      <form class="form" id="form-entrar" novalidate>
+        <div class="campo"><label for="e-zap">WhatsApp com DDD</label><input id="e-zap" name="whatsapp" type="tel" inputmode="numeric" autocomplete="username" placeholder="(37) 99999-9999" required></div>
+        ${campoSenha('e-senha', 'Senha', 'current-password')}
+        <p class="erro-form" role="alert"></p>
+        <button class="botao botao-rosa" type="submit">ENTRAR</button>
+        <button class="link-simples" type="button" id="esqueci">Esqueci minha senha</button>
+      </form>
+      <p class="troca">Ainda não tem cadastro? <a href="/cadastro${h(volta)}">Criar meu cadastro</a></p>
+    </div>`;
+  const f = $('#form-entrar');
+  formatarZap(f.whatsapp);
+  $('#esqueci').addEventListener('click', () => {
+    if (!c.whatsapp) { toast('Fale com a Jessica Hair para receber uma senha nova.'); return; }
+    window.open(linkZap(c.whatsapp, 'Olá! Esqueci a senha do aplicativo Jessica Hair Club. Meu WhatsApp do cadastro é '), '_blank', 'noopener');
+  });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('.erro-form', f); erro.textContent = '';
+    if (f.whatsapp.value.replace(/\D/g, '').length < 10) { erro.textContent = 'Informe seu WhatsApp com DDD.'; return; }
+    if (!f['e-senha'].value) { erro.textContent = 'Informe sua senha.'; return; }
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+    try {
+      await api('/api/auth/entrar', { method: 'POST', body: { whatsapp: f.whatsapp.value, senha: f['e-senha'].value } });
+      SESSAO_LIDA = false; await carregarSessao();
+      ir(USUARIO?.trocarSenha ? '/conta/senha' : destinoDepois());
+    } catch (err) { erro.textContent = err.message; btn.disabled = false; }
+  });
+}
+
+async function paginaCadastro() {
+  if (USUARIO) return ir(destinoDepois());
+  app.innerHTML = `
+    <div class="entrada">
+      <h1 class="pagina-titulo">Criar meu cadastro</h1>
+      <p class="pagina-sub">É rápido e gratuito. Com o cadastro você acessa o manual, o suporte e todas as novidades.</p>
+      <form class="form" id="form-cadastro" novalidate>
+        <div class="campo"><label for="c-nome">Seu nome</label><input id="c-nome" name="nome" type="text" autocomplete="name" required maxlength="120"></div>
+        <div class="campo"><label for="c-zap">WhatsApp com DDD</label><input id="c-zap" name="whatsapp" type="tel" inputmode="numeric" autocomplete="username" placeholder="(37) 99999-9999" required></div>
+        ${campoSenha('c-senha', 'Crie uma senha <span class="dica">(mínimo 6 caracteres)</span>', 'new-password')}
+        ${campoSenha('c-senha2', 'Repita a senha', 'new-password')}
+        <label class="aceite"><input type="checkbox" name="aceite" required> <span>Li e aceito os <a href="/termos" target="_blank">termos de uso</a> e a <a href="/privacidade" target="_blank">política de privacidade</a>.</span></label>
+        <p class="erro-form" role="alert"></p>
+        <button class="botao botao-rosa" type="submit">CRIAR CADASTRO</button>
+      </form>
+      <p class="troca">Já tem cadastro? <a href="/entrar${h(location.search)}">Entrar</a></p>
+    </div>`;
+  const f = $('#form-cadastro');
+  formatarZap(f.whatsapp);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('.erro-form', f); erro.textContent = '';
+    const senha = f['c-senha'].value;
+    if (f.nome.value.trim().length < 3) { erro.textContent = 'Informe seu nome completo.'; return; }
+    if (f.whatsapp.value.replace(/\D/g, '').length < 10) { erro.textContent = 'Informe seu WhatsApp com DDD.'; return; }
+    if (senha.length < 6) { erro.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+    if (senha !== f['c-senha2'].value) { erro.textContent = 'As duas senhas não são iguais.'; return; }
+    if (!f.aceite.checked) { erro.textContent = 'Para criar o cadastro, aceite os termos de uso e a política de privacidade.'; return; }
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+    try {
+      await api('/api/clientes/cadastro', { method: 'POST', body: { nome: f.nome.value, whatsapp: f.whatsapp.value, senha, aceite: true } });
+      SESSAO_LIDA = false; await carregarSessao();
+      toast('Cadastro criado! Seja bem-vinda.');
+      ir(destinoDepois());
+    } catch (err) {
+      erro.innerHTML = h(err.message) + (err.status === 409 ? ` <a href="/entrar${h(location.search)}">Entrar</a>` : '');
+      btn.disabled = false;
+    }
+  });
+}
+
+async function paginaConta() {
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Minha conta</h1>
+    <div class="cartao conta-dados" style="margin-top:18px">
+      <strong>${h(USUARIO.name)}</strong>
+      <small>WhatsApp: ${h(fone(USUARIO.whatsapp || '')) || '—'}</small>
+    </div>
+    <div class="grupo-botoes">
+      <a class="botao botao-claro" href="/conta/senha">Trocar minha senha</a>
+      <button class="botao botao-rosa" type="button" id="sair">SAIR DA CONTA</button>
+    </div>
+    <p style="color:var(--texto-suave);font-size:14px;margin-top:18px">Para mudar seu nome ou WhatsApp, fale com o <a href="/suporte">suporte</a>.</p>`;
+  $('#sair').addEventListener('click', async () => {
+    await api('/api/auth/sair', { method: 'POST', body: {} }).catch(() => {});
+    USUARIO = null;
+    ir('/entrar');
+  });
+}
+
+async function paginaTrocarSenha() {
+  const obrigatoria = !!USUARIO.trocarSenha;
+  app.innerHTML = `
+    <h1 class="pagina-titulo">${obrigatoria ? 'Crie uma senha nova' : 'Trocar minha senha'}</h1>
+    <p class="pagina-sub">${obrigatoria ? 'Você entrou com uma senha provisória. Escolha agora a sua senha.' : 'Digite a senha atual e escolha a nova.'}</p>
+    <form class="form" id="form-senha" novalidate>
+      ${campoSenha('s-atual', obrigatoria ? 'Senha provisória' : 'Senha atual', 'current-password')}
+      ${campoSenha('s-nova', 'Nova senha <span class="dica">(mínimo 6 caracteres)</span>', 'new-password')}
+      ${campoSenha('s-nova2', 'Repita a nova senha', 'new-password')}
+      <p class="erro-form" role="alert"></p>
+      <button class="botao botao-rosa" type="submit">SALVAR SENHA</button>
+    </form>`;
+  const f = $('#form-senha');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('.erro-form', f); erro.textContent = '';
+    if (f['s-nova'].value.length < 6) { erro.textContent = 'A nova senha precisa ter pelo menos 6 caracteres.'; return; }
+    if (f['s-nova'].value !== f['s-nova2'].value) { erro.textContent = 'As duas senhas não são iguais.'; return; }
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+    try {
+      await api('/api/clientes/senha', { method: 'POST', body: { atual: f['s-atual'].value, nova: f['s-nova'].value } });
+      USUARIO.trocarSenha = false;
+      toast('Senha salva!');
+      ir(obrigatoria ? '/' : '/conta');
+    } catch (err) { erro.textContent = err.message; btn.disabled = false; }
+  });
+}
+
 // ───────────── Navegação ─────────────
 const MENU = [
   ['/', 'Início', I.inicio], ['/manual', 'Manual', I.livro], ['/suporte', 'Suporte', I.suporte],
@@ -475,8 +626,12 @@ const ROTAS = [
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
   [/^\/vip\/?$/, paginaVip, 'Jessica Hair VIP'],
   [/^\/instalar\/?$/, paginaInstalar, 'Instalar aplicativo'],
-  [/^\/privacidade\/?$/, () => paginaLegal('privacidade'), 'Política de privacidade'],
-  [/^\/termos\/?$/, () => paginaLegal('termos'), 'Termos de uso'],
+  [/^\/entrar\/?$/, paginaEntrar, 'Entrar', true],
+  [/^\/cadastro\/?$/, paginaCadastro, 'Criar cadastro', true],
+  [/^\/conta\/?$/, paginaConta, 'Minha conta'],
+  [/^\/conta\/senha\/?$/, paginaTrocarSenha, 'Trocar senha'],
+  [/^\/privacidade\/?$/, () => paginaLegal('privacidade'), 'Política de privacidade', true],
+  [/^\/termos\/?$/, () => paginaLegal('termos'), 'Termos de uso', true],
 ];
 
 function desenharMenu(path) {
@@ -488,17 +643,34 @@ function desenharMenu(path) {
 
 async function rotear() {
   const path = location.pathname.replace(/\/+$/, '') || '/';
+  document.querySelectorAll('.gaveta-fundo').forEach((g) => g.remove());
+  try { await carregarSessao(); }
+  catch (err) {
+    app.innerHTML = `<div class="vazio" style="margin-top:24px">${I.info}<p><strong>Não foi possível carregar</strong><br>${h(err.message)}</p><div class="grupo-botoes"><button class="botao botao-claro" type="button" id="tentar">Tentar de novo</button></div></div>`;
+    $('#tentar').addEventListener('click', rotear);
+    return;
+  }
+  const rota = ROTAS.find(([re]) => re.test(path));
+  // Sem cadastro, só as telas de entrar, cadastrar e as páginas legais abrem.
+  if (!USUARIO && !(rota && rota[3])) {
+    history.replaceState(null, '', path === '/' ? '/entrar' : `/entrar?volta=${encodeURIComponent(path + location.search)}`);
+    return rotear();
+  }
+  if (USUARIO?.trocarSenha && path !== '/conta/senha' && !(rota && rota[3])) { history.replaceState(null, '', '/conta/senha'); return rotear(); }
+  document.body.classList.toggle('sem-login', !USUARIO);
+  $('#conta').hidden = !USUARIO;
+  $('#conta').toggleAttribute('aria-current', path.startsWith('/conta'));
   desenharMenu(path);
   const voltar = $('#voltar');
-  voltar.hidden = path === '/';
-  document.querySelectorAll('.gaveta-fundo').forEach((g) => g.remove());
-  for (const [re, fn, titulo] of ROTAS) {
+  voltar.hidden = path === '/' || (!USUARIO && /^\/(entrar|cadastro)$/.test(path));
+  if (rota) {
+    const [re, fn, titulo] = rota;
     const m = re.exec(path);
-    if (!m) continue;
     document.title = titulo ? (titulo === 'Jessica Hair Club' ? titulo : `${titulo} · Jessica Hair Club`) : 'Jessica Hair Club';
     app.innerHTML = '<div class="carregando" aria-label="Carregando"></div>';
     try { await fn(...m.slice(1).map(decodeURIComponent)); }
     catch (err) {
+      if (err.status === 401) return;
       app.innerHTML = `<div class="vazio" style="margin-top:24px">${I.info}<p><strong>${err.status === 404 ? 'Página não encontrada' : 'Não foi possível carregar'}</strong><br>${h(err.status === 404 ? 'Este conteúdo não está disponível.' : err.message)}</p><div class="grupo-botoes"><a class="botao botao-claro" href="/">Voltar ao início</a></div></div>`;
     }
     return;
@@ -524,6 +696,7 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('popstate', rotear);
 $('#voltar').innerHTML = I.voltar;
+$('#conta').innerHTML = I.pessoa;
 $('#voltar').addEventListener('click', () => (history.length > 1 ? history.back() : ir('/')));
 
 const atualizarConexao = () => { $('#offline').hidden = navigator.onLine; };

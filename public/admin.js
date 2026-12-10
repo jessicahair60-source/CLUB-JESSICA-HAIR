@@ -56,6 +56,7 @@ const ABAS = [
   ['chamados', 'Chamados', ['admin', 'atendente']],
   ['manual', 'Manual', ['admin']],
   ['perguntas', 'Perguntas', ['admin']],
+  ['clientes', 'Clientes', ['admin', 'atendente']],
   ['interesse', 'Lista VIP', ['admin']],
   ['config', 'Configurações', ['admin']],
   ['auditoria', 'Auditoria', ['admin']],
@@ -78,6 +79,7 @@ async function rotear() {
     else if (permitida === 'chamados') resto[0] ? await telaChamado(resto[0]) : await telaChamados();
     else if (permitida === 'manual') resto[0] === 'artigo' ? await telaArtigo(resto[1]) : resto[0] === 'categoria' ? await telaCategoria(resto[1]) : await telaManual();
     else if (permitida === 'perguntas') await telaPerguntas();
+    else if (permitida === 'clientes') await telaClientes();
     else if (permitida === 'interesse') await telaInteresse();
     else if (permitida === 'config') await telaConfig();
     else if (permitida === 'auditoria') await telaAuditoria();
@@ -375,6 +377,29 @@ async function telaPerguntas() {
       try { await api(`/api/admin/faq/${id}`, { method: 'DELETE' }); toast('Pergunta excluída.'); rotear(); } catch (err) { toast(err.message); }
     });
   });
+}
+
+// ───── Clientes cadastradas ─────
+async function telaClientes(busca = '') {
+  const { total, clientes } = await api('/api/admin/clientes?busca=' + encodeURIComponent(busca));
+  main.innerHTML = `
+    <h1 class="pagina-titulo">Clientes cadastradas</h1>
+    <p class="pagina-sub">${total} cadastro(s) no aplicativo. Se uma cliente esqueceu a senha, gere uma senha provisória e mande para ela no WhatsApp.</p>
+    <form class="form" id="form-busca" style="margin-bottom:16px"><div class="campo"><label for="b-cli">Buscar por nome ou WhatsApp</label><input id="b-cli" name="busca" type="text" value="${h(busca)}"></div><button class="botao botao-claro pequeno" type="submit">Buscar</button></form>
+    ${clientes.length ? `<table class="tabela responsiva"><thead><tr><th>Nome</th><th>WhatsApp</th><th>Desde</th><th></th></tr></thead><tbody>
+      ${clientes.map((c) => `<tr><td data-r="Nome">${h(c.nome)}</td><td data-r="WhatsApp">${c.whatsapp ? `<a href="https://wa.me/55${h(c.whatsapp)}" target="_blank" rel="noopener">${h(fone(c.whatsapp))}</a>` : '—'}</td><td data-r="Desde">${h(dataHora(c.desde))}</td>
+        <td><button class="botao botao-claro pequeno" type="button" data-senha="${h(c.id)}" data-zap="${h(c.whatsapp || '')}" data-nome="${h(c.nome)}">Senha provisória</button></td></tr>`).join('')}
+    </tbody></table>` : '<div class="vazio">Nenhuma cliente encontrada.</div>'}`;
+  $('#form-busca').addEventListener('submit', (e) => { e.preventDefault(); telaClientes($('#b-cli').value); });
+  main.querySelectorAll('[data-senha]').forEach((b) => b.addEventListener('click', async () => {
+    if (!confirm(`Gerar uma senha provisória para ${b.dataset.nome}? A senha atual dela deixa de funcionar.`)) return;
+    try {
+      const { senha } = await api(`/api/admin/clientes/${b.dataset.senha}/senha-provisoria`, { method: 'POST', body: {} });
+      const texto = `Olá, ${b.dataset.nome}! Sua senha provisória do aplicativo Jessica Hair Club é: ${senha}\nAo entrar, o app vai pedir para você criar uma senha nova.`;
+      const cel = b.closest('td');
+      cel.innerHTML = `<strong style="font-size:18px;letter-spacing:2px">${h(senha)}</strong><br>${b.dataset.zap ? `<a class="botao botao-rosa pequeno" href="https://wa.me/55${h(b.dataset.zap)}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>` : ''}`;
+    } catch (err) { toast(err.message); }
+  }));
 }
 
 // ───── Lista de interesse VIP ─────
