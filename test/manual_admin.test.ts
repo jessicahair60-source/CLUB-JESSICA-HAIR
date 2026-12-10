@@ -20,6 +20,7 @@ describe('manual de cuidados e painel', () => {
     expect(v.filter((x: any) => x.passo === 2).every((x: any) => x.passoAPasso.filter((e: any) => e.secao).length >= 4 && x.passoAPasso.every((e: any) => e.secao || (e.desenho && e.texto)))).toBe(true);
     expect(v[0].passoAPasso).toEqual([]);
     expect(v[2].apoio).toContain('100 ml de queratina líquida');
+    expect(v[4].apoio).toContain('pelo menos 2 vezes por semana');
     expect(v[2].produtos).toHaveLength(7);
     expect(r.json().produtos).toHaveLength(6);
     for (const p of r.json().produtos) expect((await ctx.app.inject({ url: p.foto })).statusCode).toBe(200);
