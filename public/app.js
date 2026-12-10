@@ -295,8 +295,9 @@ async function paginaManual() {
         <div class="aula-bloco">
           <a class="aula" href="https://www.youtube.com/watch?v=${h(v.youtube)}" target="_blank" rel="noopener" data-video="${h(v.youtube)}" data-titulo="${h(v.titulo)}">
             <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
-            ${v.legenda ? `<small>${h(v.legenda)}</small>` : ''}
+            ${v.legenda && !v.apoio ? `<small>${h(v.legenda)}</small>` : ''}
           </a>
+          ${v.apoio ? `<div class="apoio texto">${textoParaHtml(v.apoio)}</div>` : ''}
         </div>`).join('')}</div>`).join('')}
     ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
       <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
@@ -342,11 +343,13 @@ function textoParaHtml(texto) {
   const blocos = String(texto || '').replace(/\r/g, '').split(/\n\s*\n/);
   return blocos.map((b) => {
     const linhas = b.split('\n').filter((l) => l.trim());
-    if (linhas.length === 1 && /^##\s+/.test(linhas[0])) return `<h2>${h(linhas[0].replace(/^##\s+/, ''))}</h2>`;
+    let titulo = '';
+    if (linhas.length && /^##\s+/.test(linhas[0])) titulo = `<h2>${h(linhas.shift().replace(/^##\s+/, ''))}</h2>`;
+    if (!linhas.length) return titulo;
     if (linhas.length && linhas.every((l) => /^\s*[-•*]\s+/.test(l))) {
-      return `<ul>${linhas.map((l) => `<li>${h(l.replace(/^\s*[-•*]\s+/, ''))}</li>`).join('')}</ul>`;
+      return `${titulo}<ul>${linhas.map((l) => `<li>${h(l.replace(/^\s*[-•*]\s+/, ''))}</li>`).join('')}</ul>`;
     }
-    return linhas.length ? `<p>${linhas.map(h).join('<br>')}</p>` : '';
+    return `${titulo}<p>${linhas.map(h).join('<br>')}</p>`;
   }).join('');
 }
 
