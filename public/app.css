@@ -614,3 +614,55 @@ h2.secao { font-size: 22px; }
   .botao-ouro::after, .cartao-vip::after { animation: none; display: none; }
   .ab-coroa, .ab-nome, .ab-club { animation: none; }
 }
+
+/* ───── Refino (10/12/2026): menos caixas, mais elegância ───── */
+:root { --fundo: #FAF5F1; }
+body { background: var(--fundo); }
+
+/* Benefícios VIP num painel escuro só */
+.h-beneficios { margin-top: 30px; padding: 26px 18px 18px; border-radius: 24px; color: #F6E7B4;
+  background: radial-gradient(100% 70% at 100% 0%, rgba(126, 20, 67, 0.9) 0%, rgba(126, 20, 67, 0) 60%), linear-gradient(165deg, #2B0618, #3D0A22 70%, #24060F);
+  border: 1px solid rgba(233, 207, 134, 0.3); box-shadow: 0 24px 40px -26px rgba(61, 10, 34, 0.9); }
+.h-beneficios h2 { margin: 6px 0 18px; font-family: var(--serifa); font-size: 27px; color: #fff; }
+.h-beneficios .h-olho { color: #E9CF86; letter-spacing: 0.24em; font-size: 11.5px; }
+.h-beneficios .h-vantagens { gap: 0; border-top: 1px solid rgba(233, 207, 134, 0.18); }
+.h-beneficios .h-vant { background: transparent; box-shadow: none; border: 0; border-radius: 0; color: #F6E7B4; padding: 18px 8px; align-items: flex-start; text-align: left; gap: 4px; border-bottom: 1px solid rgba(233, 207, 134, 0.18); }
+.h-beneficios .h-vant:nth-child(odd) { border-right: 1px solid rgba(233, 207, 134, 0.18); padding-right: 14px; }
+.h-beneficios .h-vant:nth-child(even) { padding-left: 16px; }
+.h-beneficios .h-vant:nth-child(n+3) { border-bottom: 0; }
+.h-beneficios .h-vant .ic { width: auto; height: auto; background: none; border: 0; box-shadow: none; color: #E9CF86; margin-bottom: 4px; }
+.h-beneficios .h-vant .ic svg { width: 24px; height: 24px; }
+.h-beneficios .h-vant strong { font-size: 22px; color: #fff; }
+.h-beneficios .h-vant small { color: rgba(246, 231, 180, 0.75); font-size: 13px; }
+
+/* Área gratuita como lista elegante */
+.h-lista { background: #fff; border-radius: 22px; border: 1px solid rgba(169, 127, 44, 0.22); box-shadow: 0 16px 34px -26px rgba(61, 10, 34, 0.55); overflow: hidden; }
+.h-lista a { display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-decoration: none; color: var(--vinho); }
+.h-lista a + a { border-top: 1px solid #F1E6E0; }
+.h-lista a:active { background: #FBF5F0; }
+.h-lista .ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #A97F2C; border: 1px solid rgba(169, 127, 44, 0.4); }
+.h-lista .ic svg { width: 20px; height: 20px; }
+.h-lista strong { flex: 1; font-family: var(--serifa); font-size: 17px; font-weight: 600; }
+.h-lista .seta { color: #C9A04A; display: flex; }
+.h-lista .seta svg { width: 18px; height: 18px; }
+
+/* Cartão fidelidade mais limpo: 10 selos numa linha */
+.h-fidelidade { background: #fff; border: 1px solid rgba(169, 127, 44, 0.25); box-shadow: 0 16px 34px -26px rgba(61, 10, 34, 0.55); }
+.h-selos { grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.h-selos span { box-shadow: none; background: #FBF5F0; border: 1px solid rgba(169, 127, 44, 0.3); color: #C9A04A; }
+.h-selos span svg { width: 55%; height: 55%; }
+.h-fidelidade > strong { color: var(--magenta); }
+
+/* Títulos de seção com respiro */
+.h-titulo { font-size: 25px; }
+.h-sub { color: #8B6F78; }
+.h-beneficios .h-vant strong { font-size: 20px; white-space: nowrap; }
+/* Sorteio claro, para não empilhar três blocos escuros */
+.h-sorteio { background: linear-gradient(160deg, #FFFDF8, #F8EEDC); border: 1px solid rgba(169, 127, 44, 0.35); color: var(--vinho); box-shadow: 0 16px 34px -26px rgba(61, 10, 34, 0.55); }
+.h-sorteio h2 { color: var(--vinho); }
+.h-sorteio p { color: #6B4A56; }
+.h-sorteio .h-olho, .h-sorteio small { color: #A97F2C; }
+.h-sorteio .h-sorteio-ic { color: #C9A04A; opacity: .35; }
+.h-instalar, .h-ganhe { box-shadow: 0 16px 34px -26px rgba(61, 10, 34, 0.55); }
+.h-instalar { border: 1px solid rgba(169, 127, 44, 0.22); }
+.h-instalar .ic, .h-ganhe .ic { background: transparent; color: #A97F2C; border: 1px solid rgba(169, 127, 44, 0.45); }
