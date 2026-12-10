@@ -155,7 +155,11 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const selos = await db.query<{ n: number }>(
       `select count(*)::int as n from loyalty_stamps st join loyalty_cycles c on c.id = st.cycle_id
         where st.user_id = $1 and st.status = 'valido' and c.completed_at is null`, [id]);
-    return { vip: !!ate, vipAte: ate, selos: selos.rows[0]?.n ?? 0, selosNecessarios: Number(s.loyalty_stamps_required) || 10 };
+    // "Membro desde": início da assinatura VIP que está valendo agora.
+    const desde = ate ? (await db.query<{ d: string }>(
+      `select created_at as d from subscriptions
+        where user_id = $1 and status = 'ativa' and current_period_end > now() order by created_at asc limit 1`, [id])).rows[0]?.d ?? null : null;
+    return { vip: !!ate, vipAte: ate, vipDesde: desde, selos: selos.rows[0]?.n ?? 0, selosNecessarios: Number(s.loyalty_stamps_required) || 10 };
   });
 
   app.get('/api/pedidos', logada, async (req) => {

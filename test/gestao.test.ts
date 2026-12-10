@@ -68,6 +68,17 @@ describe('área administrativa (/gestao)', () => {
     expect((await ctx.app.inject({ method: 'POST', url: `/api/gestao/clientes/${idMaria}/vip`, headers: admin, payload: { meses: 1 } })).statusCode).toBe(200);
   });
 
+  it('cartão VIP: a cliente vê desde quando é membro', async () => {
+    const c = await cliente(ctx.app, '37977778888');
+    const antes = (await ctx.app.inject({ url: '/api/clube/meu', headers: c })).json();
+    expect(antes).toMatchObject({ vip: false, vipDesde: null });
+    const id = (await ctx.db.query<{ id: string }>(`select id from users where phone = '37977778888'`)).rows[0]!.id;
+    expect((await ctx.app.inject({ method: 'POST', url: `/api/gestao/clientes/${id}/vip`, headers: admin, payload: { meses: 1 } })).statusCode).toBe(200);
+    const meu = (await ctx.app.inject({ url: '/api/clube/meu', headers: c })).json();
+    expect(meu.vip).toBe(true);
+    expect(Math.abs(new Date(meu.vipDesde).getTime() - Date.now())).toBeLessThan(60_000);
+  });
+
   it('não desativa assinatura paga por aqui', async () => {
     await ctx.db.query(`insert into subscriptions (user_id, provider, provider_subscription_id, status, amount_cents, current_period_end) values ($1, 'mercadopago', 'x1', 'ativa', 1490, now() + interval '20 days')`, [idAna]);
     const r = await ctx.app.inject({ method: 'DELETE', url: `/api/gestao/clientes/${idAna}/vip`, headers: admin });

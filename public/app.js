@@ -159,6 +159,22 @@ const primeiroNome = (n) => { const p = String(n).trim().split(/\s+/)[0] || ''; 
 
 const coracao = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mesAno = (d) => { const x = new Date(d); return `${MESES[x.getMonth()]}/${x.getFullYear()}`; };
+
+// Cartão VIP digital: só para quem é VIP de verdade (dados da própria assinatura).
+function cartaoVip(meu) {
+  return `
+    <section class="cartao-vip" aria-label="Seu cartão VIP">
+      <div class="cv-topo"><span class="cv-marca">${I.coroa} Jessica Hair <b>CLUB</b></span><span class="cv-selo">VIP</span></div>
+      <p class="cv-nome">${h(USUARIO?.name || '')}</p>
+      <div class="cv-rodape">
+        ${meu.vipDesde ? `<span><small>Membro desde</small>${h(mesAno(meu.vipDesde))}</span>` : ''}
+        ${meu.vipAte ? `<span><small>Válido até</small>${h(new Date(meu.vipAte).toLocaleDateString('pt-BR'))}</span>` : ''}
+      </div>
+    </section>`;
+}
+
 async function paginaInicio() {
   const [c, meu, cat] = await Promise.all([
     config(),
@@ -174,8 +190,10 @@ async function paginaInicio() {
     <section class="h-hero">
       <p class="h-ola">${saudacao()}${USUARIO?.name ? `, ${h(primeiroNome(USUARIO.name))}` : ''}!</p>
       <p class="h-olho">BELEZA, ECONOMIA E RECOMPENSAS</p>
-      <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
-      ${c.heroUrl ? `<img class="h-foto" src="${h(c.heroUrl)}" alt="">` : ''}
+      <div class="h-topo">
+        <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
+        <span class="h-retrato"><img src="${h(c.heroUrl || '/inicio/jessica.webp')}" alt="Jessica, da Jessica Hair"></span>
+      </div>
       ${meu.vip ? `
         <p class="h-texto">Você é VIP! Aproveite seus descontos e recompensas.</p>
         <a class="botao botao-ouro" href="/catalogo">${I.coroa} COMPRAR COM DESCONTO</a>` : `
@@ -183,6 +201,8 @@ async function paginaInicio() {
         <p class="h-preco">Por apenas <b>${h(brl(c.vipPriceCents))}</b> <span>/mês</span></p>
         <a class="botao botao-ouro" href="/vip">${I.coroa} QUERO SER VIP</a>`}
     </section>
+
+    ${meu.vip ? cartaoVip(meu) : ''}
 
     <h2 class="h-titulo">Ser VIP vale a pena!</h2>
     <div class="h-vantagens">
@@ -970,10 +990,22 @@ async function rotear() {
   app.innerHTML = `<div class="vazio" style="margin-top:24px">${I.info}<p><strong>Página não encontrada</strong></p><div class="grupo-botoes"><a class="botao botao-claro" href="/">Voltar ao início</a></div></div>`;
 }
 
+// Seções aparecem com suavidade ao rolar (desligado para quem pede menos movimento).
+const revelar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); revelar.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' })
+  : null;
+function prepararRevelar() {
+  if (!revelar) return;
+  app.querySelectorAll('.h-titulo, .h-vantagens, .h-ganhe, .h-sorteio, .h-economia, .h-fidelidade, .h-gratis, .h-instalar').forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return; // o que já está na tela não pisca
+    el.classList.add('revelar'); revelar.observe(el);
+  });
+}
+
 function ir(url) {
   history.pushState(null, '', url);
   window.scrollTo(0, 0);
-  rotear().then(() => app.focus({ preventScroll: true }));
+  rotear().then(() => { prepararRevelar(); app.focus({ preventScroll: true }); });
 }
 
 document.addEventListener('click', (e) => {
@@ -986,7 +1018,7 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (url.pathname + url.search !== location.pathname + location.search) ir(url.pathname + url.search);
 });
-window.addEventListener('popstate', rotear);
+window.addEventListener('popstate', () => rotear().then(prepararRevelar));
 $('#voltar').innerHTML = I.voltar;
 $('#conta').innerHTML = I.pessoa;
 $('#voltar').addEventListener('click', () => (history.length > 1 ? history.back() : ir('/')));
@@ -1000,4 +1032,11 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
-rotear();
+// Tela de abertura (coroa dourada): some quando a primeira tela fica pronta.
+const inicioAbertura = Date.now();
+rotear().then(() => {
+  prepararRevelar();
+  const ab = document.getElementById('abertura');
+  if (!ab) return;
+  setTimeout(() => { ab.classList.add('saindo'); setTimeout(() => ab.remove(), 450); }, Math.max(0, 900 - (Date.now() - inicioAbertura)));
+});
