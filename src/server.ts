@@ -11,12 +11,17 @@ import { loadUser, SESSION_COOKIE } from './auth.js';
 import { publicRoutes } from './routes/public.js';
 import { adminRoutes } from './routes/admin.js';
 import { gestaoRoutes } from './routes/gestao.js';
+import { Nuvemshop } from './nuvemshop.js';
 
 export interface AppDeps {
   db: Db;
   env: Env;
   /** Só para testes: substitui o fetch usado para falar com a Frenet. */
   fetchFrenet?: typeof fetch;
+  /** Só para testes: substitui o fetch usado para falar com a Nuvemshop. */
+  fetchNuvemshop?: typeof fetch;
+  /** Preenchido pelo buildApp quando há token da Nuvemshop no .env. */
+  nuvemshop?: Nuvemshop | null;
 }
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -39,6 +44,11 @@ const CSP = [
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { env, db } = deps;
+  if (deps.nuvemshop === undefined) {
+    deps.nuvemshop = env.NUVEMSHOP_TOKEN && env.NUVEMSHOP_LOJA_ID
+      ? new Nuvemshop({ token: env.NUVEMSHOP_TOKEN, lojaId: env.NUVEMSHOP_LOJA_ID, fetch: deps.fetchNuvemshop })
+      : null;
+  }
   const app = Fastify({
     logger: env.NODE_ENV === 'test' ? false : { level: 'info', redact: ['req.headers.cookie', 'req.headers.authorization'] },
     trustProxy: true, // atrás do proxy HTTPS (Dokploy/Traefik)

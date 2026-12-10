@@ -4,6 +4,7 @@ import type { AppDeps } from '../server.js';
 import { requireRole } from '../auth.js';
 import { audit } from '../audit.js';
 import { getSettings } from '../settings.js';
+import { apagarCupomVip, sincronizarPedidos } from '../clube.js';
 
 /**
  * Área administrativa da Jessica (página /gestao, pedido em 10/12/2026):
@@ -43,7 +44,9 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
               (select count(distinct s.user_id)::int from subscriptions s join users u on u.id = s.user_id
                 where s.status = 'ativa' and s.current_period_end > now() and u.deleted_at is null) as vip`,
     );
+    const { nuvemshop_sync_at } = await getSettings(db, ['nuvemshop_sync_at']);
     return {
+      nuvemshop: { conectada: !!deps.nuvemshop, ultimaSincronizacao: nuvemshop_sync_at ?? null },
       total: n.rows[0]!.total,
       vip: n.rows[0]!.vip,
       clientes: r.rows.map((c) => ({
@@ -101,7 +104,18 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
     });
     if (res === 'nao_vip') return reply.code(409).send({ erro: 'Esta cliente não é VIP.' });
     if (res === 'paga') return reply.code(409).send({ erro: 'Esta assinatura é paga. Cancele no provedor de pagamento para parar a cobrança.' });
+    await apagarCupomVip(db, deps.nuvemshop ?? null, req.params.id);
     return { ok: true };
+  });
+
+  app.post('/api/gestao/nuvemshop/sincronizar', { ...soAdmin, config: { rateLimit: { max: 6, timeWindow: '10 minutes' } } }, async (req, reply) => {
+    if (!deps.nuvemshop) return reply.code(409).send({ erro: 'A Nuvemshop ainda não está conectada.' });
+    try {
+      return await sincronizarPedidos(db, deps.nuvemshop);
+    } catch (e) {
+      req.log.warn({ err: String(e) }, 'sincronização manual falhou');
+      return reply.code(502).send({ erro: 'A Nuvemshop não respondeu. Tente de novo em alguns minutos.' });
+    }
   });
 
   app.get<{ Params: { id: string } }>('/api/gestao/clientes/:id/indicacoes', soAdmin, async (req, reply) => {

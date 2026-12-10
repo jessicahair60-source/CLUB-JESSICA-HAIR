@@ -368,3 +368,27 @@ ul.etapas.cartao { padding: 16px; }
 .passo-inst p { margin:4px 0 0; font-size:14px; color:var(--texto-suave); }
 .passo-icone { width:40px; height:40px; border-radius:12px; background:var(--rosa-claro); color:var(--rosa); display:grid; place-items:center; }
 .passo-icone svg { width:22px; height:22px; }
+
+/* Catálogo da Nuvemshop */
+.aviso-vip { display:flex; gap:10px; align-items:center; background:linear-gradient(135deg,#FFF3D6,#FFE7B8); color:#4A002B; border-radius:var(--raio-p); padding:12px 14px; margin:10px 0 16px; font-size:14px; }
+.aviso-vip svg { width:26px; height:26px; flex:none; color:#B8860B; }
+.vitrine { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.produto-loja { background:var(--branco); border-radius:var(--raio-p); box-shadow:var(--sombra); overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; padding-bottom:12px; }
+.produto-loja .foto { aspect-ratio:1; background:var(--rosa-claro); display:grid; place-items:center; color:var(--rosa); }
+.produto-loja .foto img { width:100%; height:100%; object-fit:cover; display:block; }
+.produto-loja .foto svg { width:40px; height:40px; }
+.produto-loja .nome { font-size:14px; line-height:1.3; margin:10px 10px 6px; }
+.produto-loja .preco { font-size:14px; margin:0 10px; }
+.produto-loja .preco s { color:var(--texto-suave); font-size:12px; }
+.produto-loja .preco.riscado { text-decoration:line-through; color:var(--texto-suave); font-size:13px; }
+.produto-loja .preco-vip { margin:4px 10px 0; font-weight:800; color:var(--rosa); font-size:15px; display:flex; align-items:center; gap:4px; }
+.produto-loja .preco-vip svg { width:16px; height:16px; color:#B8860B; }
+/* Indique e ganhe */
+.numeros-cliente { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+.numeros-cliente div { background:var(--branco); border-radius:var(--raio-p); box-shadow:var(--sombra); padding:14px; display:flex; flex-direction:column; gap:4px; }
+.numeros-cliente b { font-size:22px; color:var(--rosa); }
+.numeros-cliente span { font-size:13px; color:var(--texto-suave); }
+.lista-amigas { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.lista-amigas li { background:var(--branco); border-radius:var(--raio-p); box-shadow:var(--sombra); padding:12px 14px; display:flex; flex-direction:column; gap:2px; }
+.lista-amigas span { font-size:13px; color:var(--texto-suave); }
+.grupo-botoes .botao svg { width:18px; height:18px; vertical-align:-3px; }

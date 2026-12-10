@@ -70,6 +70,12 @@ async function telaClientes() {
       <div class="numero"><b>${r.total}</b><span>Clientes cadastradas</span></div>
       <div class="numero"><b>${r.vip}</b><span>Membros VIP ativas</span></div>
     </div>
+    <div class="cartao g-loja">
+      ${r.nuvemshop.conectada
+        ? `<span><strong>Nuvemshop conectada.</strong> Pedidos conferidos ${r.nuvemshop.ultimaSincronizacao ? 'em ' + h(new Date(r.nuvemshop.ultimaSincronizacao).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'ainda não'}. O app confere sozinho a cada 15 minutos.</span>
+           <button class="botao botao-claro pequeno" type="button" id="sincronizar">Conferir pedidos agora</button>`
+        : '<span><strong>Nuvemshop ainda não conectada.</strong> Quando conectar, os preços VIP, os cupons e as comissões de indicação passam a funcionar.</span>'}
+    </div>
     <div class="g-abas" role="tablist">
       <button type="button" role="tab" data-filtro="todas" aria-selected="${ESTADO.filtro === 'todas'}">Todas</button>
       <button type="button" role="tab" data-filtro="vip" aria-selected="${ESTADO.filtro === 'vip'}">Membros VIP</button>
@@ -79,6 +85,14 @@ async function telaClientes() {
       : `<div class="vazio">${ESTADO.filtro === 'vip' ? 'Nenhuma membro VIP ainda.' : 'Nenhuma cliente encontrada.'}</div>`}`;
   main.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => { ESTADO.filtro = b.dataset.filtro; telaClientes().catch((e) => toast(e.message)); }));
   $('#busca').addEventListener('submit', (e) => { e.preventDefault(); ESTADO.busca = e.target.busca.value.trim(); telaClientes().catch((er) => toast(er.message)); });
+  $('#sincronizar')?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try {
+      const s = await api('/api/gestao/nuvemshop/sincronizar', { method: 'POST', body: {} });
+      toast(`${s.pedidos} pedido(s) conferido(s). ${s.novasComissoes} indicação(ões) nova(s).`);
+      await telaClientes();
+    } catch (err) { e.target.disabled = false; toast(err.message); }
+  });
   const porId = Object.fromEntries(r.clientes.map((c) => [c.id, c]));
   main.querySelectorAll('[data-ativar]').forEach((b) => b.addEventListener('click', () => janelaAtivar(porId[b.dataset.ativar])));
   main.querySelectorAll('[data-desativar]').forEach((b) => b.addEventListener('click', () => janelaDesativar(porId[b.dataset.desativar])));

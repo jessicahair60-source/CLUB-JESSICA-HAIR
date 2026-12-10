@@ -6,6 +6,8 @@ import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
 import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
+import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
+import { vipAte, cupomVip, codigoIndicacao } from '../clube.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
 export async function countActiveVip(db: AppDeps['db']): Promise<number> {
@@ -105,6 +107,64 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Perguntas frequentes (público) ─────
+  // ───── Catálogo da Nuvemshop: preço normal e preço VIP ─────
+  let cacheProdutos: { em: number; lista: ProdutoLoja[] } | null = null;
+  app.get('/api/catalogo', logada, async (req) => {
+    const ns = deps.nuvemshop;
+    const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
+    const { vip_discount_cents } = await getSettings(db, ['vip_discount_cents']);
+    const desconto = Number(vip_discount_cents) || 1000;
+    const ate = await vipAte(db, req.user!.id);
+    if (!ns) return { conectada: false, vip: !!ate, descontoVipCentavos: desconto, produtos: [] };
+    if (!cacheProdutos || Date.now() - cacheProdutos.em > 10 * 60_000) {
+      try { cacheProdutos = { em: Date.now(), lista: await ns.produtos() }; }
+      catch (e) { req.log.warn({ err: String(e) }, 'produtos da Nuvemshop indisponíveis'); if (!cacheProdutos) return { conectada: true, erro: true, vip: !!ate, descontoVipCentavos: desconto, produtos: [] }; }
+    }
+    let cupom: string | null = null;
+    if (ate) cupom = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
+    return {
+      conectada: true,
+      vip: !!ate,
+      cupomAplicado: !!cupom,
+      descontoVipCentavos: desconto,
+      lojaComDesconto: cupom ? linkComCupom(loja, cupom) : null,
+      produtos: cacheProdutos.lista.map((p) => {
+        const preco = p.precoPromoCentavos ?? p.precoCentavos;
+        return {
+          nome: p.nome,
+          foto: p.foto,
+          precoCentavos: preco,
+          precoAntigoCentavos: p.precoPromoCentavos ? p.precoCentavos : null,
+          precoVipCentavos: Math.max(preco - desconto, 0),
+          link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
+        };
+      }),
+    };
+  });
+
+  // ───── Indique e ganhe (painel da cliente) ─────
+  app.get('/api/indicacao', logada, async (req) => {
+    const id = req.user!.id;
+    const ate = await vipAte(db, id);
+    const s = await getSettings(db, ['referral_commission_cents', 'referral_release_days']);
+    const base = { vip: !!ate, comissaoCentavos: Number(s.referral_commission_cents) || 1000, diasLiberacao: Number(s.referral_release_days) || 7 };
+    const amigas = await db.query<any>(
+      `select u.name, u.created_at, r.status, r.amount_cents from users u
+         left join referrals r on r.referred_user_id = u.id and r.referrer_id = $1
+        where u.referred_by = $1 and u.deleted_at is null order by u.created_at desc limit 200`, [id]);
+    const soma = await db.query<{ status: string; total: number }>(
+      `select status, coalesce(sum(amount_cents), 0)::int as total from wallet_entries where user_id = $1 and kind = 'comissao' group by status`, [id]);
+    const totais = Object.fromEntries(soma.rows.map((x) => [x.status, x.total]));
+    return {
+      ...base,
+      link: ate ? `${env.PUBLIC_URL.replace(/\/$/, '')}/cadastro?indica=${await codigoIndicacao(db, id)}` : null,
+      // Só o primeiro nome da amiga, para preservar a privacidade dela.
+      amigas: amigas.rows.map((a) => ({ nome: String(a.name).trim().split(/\s+/)[0], desde: a.created_at, comissao: a.status ?? null })),
+      pendenteCentavos: totais.pendente ?? 0,
+      liberadaCentavos: totais.disponivel ?? 0,
+    };
+  });
+
   // Rastreio próprio pela Frenet. Sem token configurado, o app usa o site dos Correios.
   app.get<{ Params: { codigo: string } }>('/api/rastreio/:codigo', { ...logada, config: { rateLimit: { max: 30, timeWindow: '10 minutes' } } }, async (req, reply) => {
     if (!env.FRENET_TOKEN) return { ativo: false };

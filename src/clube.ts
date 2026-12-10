@@ -1,0 +1,125 @@
+import type { Db } from './db.js';
+import type { Nuvemshop, PedidoLoja } from './nuvemshop.js';
+import { getSettings } from './settings.js';
+import { randomCode } from './security.js';
+import { normalizePhone } from './util.js';
+
+/** Fim do VIP em vigor da cliente, ou null. */
+export async function vipAte(db: Db, userId: string): Promise<Date | null> {
+  const r = await db.query<{ ate: string }>(
+    `select current_period_end as ate from subscriptions
+      where user_id = $1 and status = 'ativa' and current_period_end > now() order by current_period_end desc limit 1`, [userId]);
+  return r.rows[0] ? new Date(r.rows[0].ate) : null;
+}
+
+/** Código de indicação da cliente (criado na primeira vez). */
+export async function codigoIndicacao(db: Db, userId: string): Promise<string> {
+  for (let i = 0; i < 5; i++) {
+    const atual = (await db.query<{ referral_code: string | null }>('select referral_code from users where id = $1', [userId])).rows[0]?.referral_code;
+    if (atual) return atual;
+    await db.query(`update users set referral_code = $2 where id = $1 and referral_code is null
+                     and not exists (select 1 from users where referral_code = $2)`, [userId, randomCode(6)]);
+  }
+  throw new Error('não foi possível criar o código de indicação');
+}
+
+/** Cupom VIP pessoal na Nuvemshop (R$ de desconto por compra). Cria se ainda não existir. */
+export async function cupomVip(db: Db, ns: Nuvemshop, userId: string): Promise<string | null> {
+  const ate = await vipAte(db, userId);
+  if (!ate) return null;
+  const u = (await db.query<{ vip_coupon_code: string | null }>('select vip_coupon_code from users where id = $1', [userId])).rows[0];
+  if (u?.vip_coupon_code) return u.vip_coupon_code;
+  const { vip_discount_cents } = await getSettings(db, ['vip_discount_cents']);
+  const codigo = 'VIP' + randomCode(7);
+  const id = await ns.criarCupom(codigo, Number(vip_discount_cents) || 1000, ate);
+  await db.query('update users set vip_coupon_code = $2, vip_coupon_id = $3 where id = $1', [userId, codigo, id]);
+  return codigo;
+}
+
+/** Apaga o cupom VIP (quando o VIP é desativado). Se a Nuvemshop falhar, o cupom vence sozinho na data final. */
+export async function apagarCupomVip(db: Db, ns: Nuvemshop | null, userId: string): Promise<void> {
+  const u = (await db.query<{ vip_coupon_id: string | null }>('select vip_coupon_id from users where id = $1', [userId])).rows[0];
+  if (!u?.vip_coupon_id) return;
+  if (ns) await ns.apagarCupom(u.vip_coupon_id).catch(() => {});
+  await db.query('update users set vip_coupon_code = null, vip_coupon_id = null where id = $1', [userId]);
+}
+
+export interface ResultadoSync { pedidos: number; novasComissoes: number; liberadas: number; canceladas: number }
+
+/**
+ * Traz os pedidos da Nuvemshop e cuida das comissões de indicação:
+ * - a amiga se cadastrou pelo link de uma VIP (users.referred_by);
+ * - na PRIMEIRA compra paga da amiga, a VIP (se estiver com o VIP em dia) ganha a comissão, que fica pendente;
+ * - depois do prazo de devolução (referral_release_days), a comissão é liberada;
+ * - pedido cancelado ou devolvido antes disso cancela a comissão.
+ */
+export async function sincronizarPedidos(db: Db, ns: Nuvemshop, agora = new Date()): Promise<ResultadoSync> {
+  const s = await getSettings(db, ['nuvemshop_sync_at', 'referral_commission_cents', 'referral_release_days']);
+  const desde = s.nuvemshop_sync_at ? new Date(new Date(String(s.nuvemshop_sync_at)).getTime() - 60 * 60 * 1000) : new Date(agora.getTime() - 30 * 86400000);
+  const pedidos = await ns.pedidosDesde(desde);
+  const comissao = Number(s.referral_commission_cents) || 1000;
+  const dias = Number(s.referral_release_days) || 7;
+  let novasComissoes = 0;
+  let canceladas = 0;
+  for (const p of pedidos) {
+    const r = await db.tx(async (t) => registrarPedido(t, p, comissao, dias));
+    novasComissoes += r.nova ? 1 : 0;
+    canceladas += r.cancelou ? 1 : 0;
+  }
+  const lib = await db.tx(async (t) => {
+    const r = await t.query<{ id: string }>(
+      `update referrals set status = 'liberada', updated_at = now() where status = 'pendente' and release_at <= $1 returning id`, [agora.toISOString()]);
+    if (r.rows.length) await t.query(`update wallet_entries set status = 'disponivel' where status = 'pendente' and referral_id = any($1)`, [r.rows.map((x) => x.id)]);
+    return r.rows.length;
+  });
+  await db.query(`update settings set value = $1::jsonb, updated_at = now() where key = 'nuvemshop_sync_at'`, [JSON.stringify(agora.toISOString())]);
+  return { pedidos: pedidos.length, novasComissoes, liberadas: lib, canceladas };
+}
+
+async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: number): Promise<{ nova: boolean; cancelou: boolean }> {
+  const tel = p.telefone ? normalizePhone(p.telefone) : null;
+  const dona = tel ? (await t.query<{ id: string; referred_by: string | null }>(
+    `select id, referred_by from users where phone = $1 and deleted_at is null and role = 'cliente'`, [tel])).rows[0] : undefined;
+  const status = p.cancelado ? 'cancelado' : p.pago ? 'pago' : 'pendente';
+  const o = await t.query<{ id: string }>(
+    `insert into orders (source, external_id, number, user_id, customer_email, customer_phone, total_cents, payment_status, referral_code, paid_at, cancelled_at)
+     values ('nuvemshop', $1, $2, $3, $4, $5, $6, $7, $8, $9, case when $7 = 'cancelado' then now() end)
+     on conflict (source, external_id) do update set
+       user_id = coalesce(orders.user_id, excluded.user_id), total_cents = excluded.total_cents,
+       payment_status = excluded.payment_status, paid_at = coalesce(orders.paid_at, excluded.paid_at),
+       cancelled_at = case when excluded.payment_status = 'cancelado' then coalesce(orders.cancelled_at, now()) else orders.cancelled_at end,
+       updated_at = now()
+     returning id`,
+    [p.id, p.numero, dona?.id ?? null, p.email, tel, p.totalCentavos, status, p.cupons[0] ?? null, p.pago ? (p.pagoEm ?? new Date().toISOString()) : null],
+  );
+  const orderId = o.rows[0]!.id;
+
+  if (status === 'cancelado') {
+    const c = await t.query<{ id: string }>(
+      `update referrals set status = 'cancelada', cancel_reason = 'pedido cancelado ou devolvido', updated_at = now()
+        where order_id = $1 and status = 'pendente' returning id`, [orderId]);
+    if (c.rows.length) await t.query(`update wallet_entries set status = 'cancelado' where referral_id = $1 and status = 'pendente'`, [c.rows[0]!.id]);
+    return { nova: false, cancelou: c.rows.length > 0 };
+  }
+  if (status !== 'pago' || !dona?.referred_by) return { nova: false, cancelou: false };
+
+  // Só a primeira compra paga de cada amiga gera comissão.
+  const ja = await t.query('select 1 from referrals where referred_user_id = $1', [dona.id]);
+  if (ja.rows.length) return { nova: false, cancelou: false };
+  const vip = await t.query(
+    `select 1 from subscriptions where user_id = $1 and status = 'ativa' and current_period_end > now()`, [dona.referred_by]);
+  if (!vip.rows.length) return { nova: false, cancelou: false };
+  const pagoEm = new Date(p.pagoEm ?? Date.now());
+  const ref = await t.query<{ id: string }>(
+    `insert into referrals (referrer_id, referred_user_id, order_id, amount_cents, release_at)
+     values ($1, $2, $3, $4, $5) on conflict (order_id) do nothing returning id`,
+    [dona.referred_by, dona.id, orderId, comissao, new Date(pagoEm.getTime() + dias * 86400000).toISOString()],
+  );
+  if (!ref.rows.length) return { nova: false, cancelou: false };
+  await t.query(
+    `insert into wallet_entries (user_id, kind, amount_cents, status, referral_id, idempotency_key, note)
+     values ($1, 'comissao', $2, 'pendente', $3, $4, $5) on conflict (idempotency_key) do nothing`,
+    [dona.referred_by, comissao, ref.rows[0]!.id, 'indicacao:' + ref.rows[0]!.id, 'Indicação: pedido ' + p.numero],
+  );
+  return { nova: true, cancelou: false };
+}

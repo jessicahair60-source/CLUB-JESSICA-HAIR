@@ -484,21 +484,74 @@ function dataRastreio(v) {
 
 // ───── Catálogo ─────
 async function paginaCatalogo() {
-  const c = await config();
-  app.innerHTML = `
-    <h1 class="pagina-titulo">Catálogo de produtos</h1>
-    <p class="pagina-sub">Clique no link para acessar o catálogo da loja.</p>
-    ${c.storeUrl ? `
+  const [c, cat] = await Promise.all([config(), api('/api/catalogo').catch(() => ({ conectada: false, produtos: [] }))]);
+  const desconto = brl(cat.descontoVipCentavos || 1000);
+  const chamadaVip = `
+    <a class="cartao" href="/vip" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit">
+      <span style="color:var(--rosa);flex:none;width:32px">${I.coroa}</span>
+      <span style="font-size:15px"><strong>Quer ser VIP e ter mais descontos?</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Clique aqui</span></span>
+    </a>`;
+  const linkLoja = c.storeUrl ? `
     <a class="sucesso" href="${h(c.storeUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
       <span class="ok">${I.sacola}</span>
       <strong style="font-size:20px">Loja Jessica Hair</strong>
       <span class="botao botao-rosa">ACESSAR O CATÁLOGO</span>
     </a>` : `<div class="vazio">${I.sacola}<p style="margin:0"><strong>Catálogo em preparação</strong><br>Enquanto isso, peça o catálogo pelo WhatsApp.</p></div>
-    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">PEDIR O CATÁLOGO NO WHATSAPP</a></div>` : ''}`}
-    <a class="cartao" href="/beneficios" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit">
-      <span style="color:var(--rosa);flex:none;width:32px">${I.coroa}</span>
-      <span style="font-size:15px"><strong>Quer ser VIP e ter mais descontos?</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Clique aqui</span></span>
-    </a>`;
+    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">PEDIR O CATÁLOGO NO WHATSAPP</a></div>` : ''}`;
+
+  if (!cat.conectada || !cat.produtos.length) {
+    app.innerHTML = `
+      <h1 class="pagina-titulo">Catálogo de produtos</h1>
+      <p class="pagina-sub">Clique no link para acessar o catálogo da loja.</p>
+      ${linkLoja}
+      ${cat.vip ? '' : chamadaVip}`;
+    return;
+  }
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Catálogo de produtos</h1>
+    ${cat.vip
+      ? `<div class="aviso-vip">${I.coroa}<span><strong>Você é VIP!</strong> Seu desconto de ${h(desconto)} ${cat.cupomAplicado ? 'já vai aplicado no carrinho' : 'aparece no carrinho'} quando você compra por aqui.</span></div>`
+      : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)} por compra.</p>`}
+    <div class="vitrine">${cat.produtos.map((p) => `
+      <a class="produto-loja" href="${h(p.link)}" target="_blank" rel="noopener">
+        <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}</span>
+        <strong class="nome">${h(p.nome)}</strong>
+        <span class="preco ${cat.vip ? 'riscado' : ''}">${p.precoAntigoCentavos ? `<s>${h(brl(p.precoAntigoCentavos))}</s> ` : ''}${h(brl(p.precoCentavos))}</span>
+        <span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>
+      </a>`).join('')}</div>
+    ${cat.vip && cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">VER A LOJA COM MEU DESCONTO</a></div>` : ''}
+    ${cat.vip ? `<a class="cartao" href="/indicar" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="color:var(--rosa);flex:none;width:32px">${I.presente}</span><span style="font-size:15px"><strong>Indique uma amiga e ganhe</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Pegar meu link</span></span></a>` : chamadaVip}`;
+}
+
+// ───── Indique e ganhe ─────
+async function paginaIndicar() {
+  const r = await api('/api/indicacao');
+  const STATUS = { pendente: 'comprou · aguardando o prazo de troca', liberada: 'comprou · comissão liberada', cancelada: 'pedido cancelado' };
+  if (!r.vip) {
+    app.innerHTML = `
+      <h1 class="pagina-titulo">Indique e ganhe</h1>
+      <p class="pagina-sub">Clientes VIP ganham ${h(brl(r.comissaoCentavos))} para cada amiga indicada que fizer a primeira compra na loja.</p>
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP ${I.seta}</a></div>`;
+    return;
+  }
+  const texto = `Oi! Conheça a Jessica Hair: cabelos lindos e um app com manual de cuidados. Faça seu cadastro pelo meu link: ${r.link}`;
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Indique e ganhe</h1>
+    <p class="pagina-sub">Mande seu link para as amigas. Quando uma amiga se cadastrar por ele e fizer a primeira compra na loja, você ganha <strong>${h(brl(r.comissaoCentavos))}</strong>.</p>
+    <div class="cartao" style="display:flex;flex-direction:column;gap:12px">
+      <span style="font-size:13px;color:var(--texto-suave)">Seu link de indicação</span>
+      <div class="protocolo" style="font-size:15px;word-break:break-all">${h(r.link)}</div>
+      <a class="botao botao-rosa" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">ENVIAR NO WHATSAPP</a>
+      <button class="botao botao-claro" type="button" id="copiar-link">${I.copiar} Copiar link</button>
+    </div>
+    <div class="numeros-cliente">
+      <div><b>${h(brl(r.pendenteCentavos))}</b><span>Aguardando (${r.diasLiberacao} dias após a compra)</span></div>
+      <div><b>${h(brl(r.liberadaCentavos))}</b><span>Liberado para você</span></div>
+    </div>
+    <h2 class="secao">Suas indicações (${r.amigas.length})</h2>
+    ${r.amigas.length ? `<ul class="lista-amigas">${r.amigas.map((a) => `<li><strong>${h(a.nome)}</strong><span>${a.comissao ? h(STATUS[a.comissao] || a.comissao) : 'cadastrou · ainda não comprou'}</span></li>`).join('')}</ul>`
+      : '<div class="vazio">Nenhuma amiga se cadastrou pelo seu link ainda.</div>'}`;
+  $('#copiar-link').addEventListener('click', () => copiar(r.link));
 }
 
 // ───── Perguntas frequentes ─────
@@ -674,7 +727,7 @@ async function paginaCadastro() {
     if (!f.aceite.checked) { erro.textContent = 'Para criar o cadastro, aceite os termos de uso e a política de privacidade.'; return; }
     const btn = $('button[type=submit]', f); btn.disabled = true;
     try {
-      await api('/api/clientes/cadastro', { method: 'POST', body: { nome: f.nome.value, whatsapp: f.whatsapp.value, senha, aceite: true } });
+      await api('/api/clientes/cadastro', { method: 'POST', body: { nome: f.nome.value, whatsapp: f.whatsapp.value, senha, aceite: true, indica: new URLSearchParams(location.search).get('indica') || undefined } });
       SESSAO_LIDA = false; await carregarSessao();
       toast('Cadastro criado! Seja bem-vinda.');
       ir(destinoDepois());
@@ -693,6 +746,7 @@ async function paginaConta() {
       <small>WhatsApp: ${h(fone(USUARIO.whatsapp || '')) || '—'}</small>
     </div>
     <div class="grupo-botoes">
+      <a class="botao botao-claro" href="/indicar">${I.presente} Indique e ganhe</a>
       <a class="botao botao-claro" href="/conta/senha">Trocar minha senha</a>
       <button class="botao botao-rosa" type="button" id="sair">SAIR DA CONTA</button>
     </div>
@@ -746,6 +800,7 @@ const ROTAS = [
   [/^\/suporte\/?$/, paginaSuporte, 'Suporte'],
   [/^\/rastreio\/?$/, paginaRastreio, 'Rastrear pedido'],
   [/^\/catalogo\/?$/, paginaCatalogo, 'Catálogo de produtos'],
+  [/^\/indicar\/?$/, paginaIndicar, 'Indique e ganhe'],
   [/^\/perguntas\/?$/, paginaPerguntas, 'Perguntas frequentes'],
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
   [/^\/vip\/?$/, paginaVip, 'Jessica Hair VIP'],

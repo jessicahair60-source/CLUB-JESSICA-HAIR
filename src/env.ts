@@ -21,6 +21,13 @@ const schema = z.object({
   /** Códigos de serviço da Frenet tentados no rastreio, em ordem (separe por vírgula). */
   FRENET_SERVICOS: z.string().default('03298,03220,04510,04014'),
   FRENET_URL: z.string().default('https://api.frenet.com.br'),
+  /** Nuvemshop: token de acesso do aplicativo e número da loja (user_id que vem junto com o token). */
+  NUVEMSHOP_TOKEN: z.string().default(''),
+  NUVEMSHOP_LOJA_ID: z.string().default(''),
+  /** Endereço da loja, usado nos links com cupom. */
+  NUVEMSHOP_LOJA_URL: z.string().default('https://www.jessicahair.com.br'),
+  /** De quantos em quantos minutos o app busca pedidos novos na Nuvemshop (0 desliga). */
+  NUVEMSHOP_SYNC_MINUTOS: z.coerce.number().int().min(0).default(15),
 });
 
 export type Env = z.infer<typeof schema>;

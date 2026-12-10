@@ -45,6 +45,7 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
       whatsapp: z.string(),
       senha: z.string().min(6, 'A senha precisa ter pelo menos 6 caracteres.').max(200),
       aceite: z.literal(true, { message: 'Para criar o cadastro, aceite os termos de uso e a política de privacidade.' }),
+      indica: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4,12}$/).optional().catch(undefined),
     }).safeParse(req.body);
     if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
     const zap = normalizePhone(p.data.whatsapp);
@@ -56,6 +57,11 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
       [p.data.nome, zap, hash],
     ).then((r) => r.rows[0]?.id);
     if (!id) return reply.code(409).send({ erro: 'Este WhatsApp já tem cadastro. Entre com a sua senha.' });
+    // Veio pelo link de indicação de uma cliente: grava quem indicou (uma vez só, no cadastro).
+    if (p.data.indica) {
+      await db.query(`update users set referred_by = (select id from users where referral_code = $2 and deleted_at is null and id <> $1)
+                       where id = $1 and referred_by is null`, [id, p.data.indica]);
+    }
     const s = await createSession(db, id, req);
     setSessionCookie(reply, s.token, s.expires, secure);
     return reply.code(201).send({ ok: true });

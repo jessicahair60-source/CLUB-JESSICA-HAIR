@@ -18,3 +18,5 @@
 .janela select { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--rosa-claro); width: 100%; }
 .janela ul { margin: 8px 0 0; padding-left: 18px; }
 .janela li { margin-bottom: 6px; }
+.g-loja { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; }
+.g-loja span { flex: 1; min-width: 220px; }
