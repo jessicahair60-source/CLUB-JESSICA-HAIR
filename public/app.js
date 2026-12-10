@@ -278,10 +278,12 @@ async function paginaManual() {
         <div class="aula-bloco">
           <a class="aula" href="https://www.youtube.com/watch?v=${h(v.youtube)}" target="_blank" rel="noopener" data-video="${h(v.youtube)}" data-titulo="${h(v.titulo)}">
             <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
-            ${v.legenda && !v.passoAPasso?.length ? `<small>${h(v.legenda)}</small>` : ''}
+            ${v.legenda ? `<small>${h(v.legenda)}</small>` : ''}
           </a>
-          ${v.passoAPasso?.length ? `<details class="guia" open><summary>Passo a passo</summary><ol class="etapas">${v.passoAPasso.map(passoComDesenho).join('')}</ol></details>` : ''}
         </div>`).join('')}</div>`).join('')}
+    ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
+      <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
+        <details class="guia" open><summary>${h(v.titulo)}</summary><ol class="etapas">${v.passoAPasso.map(passoComDesenho).join('')}</ol></details>`).join('')}</div>` : ''}
     ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.
