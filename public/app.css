@@ -338,3 +338,4 @@ ul.etapas.cartao { padding: 16px; }
 .produto img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
 .produto figcaption { font-size: 12px; line-height: 1.3; font-weight: 600; margin-top: 4px; }
 .aviso-produtos { margin-top: 14px !important; padding: 12px; border-radius: 12px; background: #FFF6E0; font-size: 14px; }
+.nota-grupo { font-size: 13px; color: var(--texto-suave); margin: -4px 0 8px !important; font-style: italic; }

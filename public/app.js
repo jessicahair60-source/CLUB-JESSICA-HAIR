@@ -282,8 +282,8 @@ function produtosSugeridos(v) {
   if (!v.produtos?.length) return '';
   const grupos = [...new Set(v.produtos.map((p) => p.grupo))];
   return `<h2>Sugestões de produtos</h2>
-    ${grupos.map((g) => `<p class="grupo-produto">${h(g)}</p><div class="produtos">${v.produtos.filter((p) => p.grupo === g).map((p) => `
-      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"><figcaption>${h(p.nome)}</figcaption></figure>`).join('')}</div>`).join('')}
+    ${grupos.map((g) => { const nota = v.produtos.find((p) => p.grupo === g && p.notaGrupo)?.notaGrupo; return `<p class="grupo-produto">${h(g)}</p>${nota ? `<p class="nota-grupo">${h(nota)}</p>` : ''}<div class="produtos">${v.produtos.filter((p) => p.grupo === g).map((p) => `
+      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"><figcaption>${h(p.nome)}</figcaption></figure>`).join('')}</div>`; }).join('')}
     ${v.avisoProdutos ? `<p class="aviso-produtos">${h(v.avisoProdutos)}</p>` : ''}`;
 }
 
@@ -296,7 +296,9 @@ async function paginaManual() {
   const { videos = [], dicas = [], produtos = [] } = await api('/api/manual');
   const passos = [...new Set(videos.map((v) => v.passo))];
   // Todas as sugestões juntas, logo depois dos vídeos (pedido da Jessica).
-  const todosProdutos = [...videos.flatMap((v) => v.produtos || []), ...produtos];
+  const ORDEM = ['Shampoo e condicionador', 'Máscara ou creme de pentear', 'Queratina líquida', 'Óleo siliconado', 'Para finalizar os cachos', 'Escova vazada para desembaraçar', 'Para dormir'];
+  const pos = (g) => (ORDEM.indexOf(g) < 0 ? 99 : ORDEM.indexOf(g));
+  const todosProdutos = [...videos.flatMap((v) => v.produtos || []), ...produtos].sort((a, b) => pos(a.grupo) - pos(b.grupo));
   app.innerHTML = `
     <h1 class="pagina-titulo">Manual de cuidados</h1>
     <p class="pagina-sub">Aulas em vídeo para cuidar do seu cabelo em casa e mantê-lo sempre lindo e duradouro.</p>

@@ -21,7 +21,7 @@ describe('manual de cuidados e painel', () => {
     expect(v[0].passoAPasso).toEqual([]);
     expect(v[2].apoio).toContain('100 ml de queratina líquida');
     expect(v[2].produtos).toHaveLength(7);
-    expect(r.json().produtos).toHaveLength(3);
+    expect(r.json().produtos).toHaveLength(6);
     for (const p of r.json().produtos) expect((await ctx.app.inject({ url: p.foto })).statusCode).toBe(200);
     for (const p of v[2].produtos) expect((await ctx.app.inject({ url: p.foto })).statusCode).toBe(200);
     expect(r.json().dicas.length).toBe(8);
