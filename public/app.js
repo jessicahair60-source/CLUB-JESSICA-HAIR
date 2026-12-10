@@ -175,92 +175,75 @@ function cartaoVip(meu) {
     </section>`;
 }
 
+const icoPorcento = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>';
+const icoEstrela = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+const icoCartao = '<svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="38" height="24" rx="4" transform="rotate(-12 23 18)"/><path d="M23 24s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.7 3.2 3.2 0 0 1 6 1.7C29 20.4 23 24 23 24z" fill="currentColor" stroke="none"/><path d="M9 20l4-1M33 15l4-1"/></svg>';
+
+// Página inicial: modelo final enviado pela Jessica em 10/12/2026 ("quero exatamente esse").
 async function paginaInicio() {
-  const [c, meu, cat] = await Promise.all([
+  const [c, meu] = await Promise.all([
     config(),
     api('/api/clube/meu').catch(() => ({ vip: false, selos: 0, selosNecessarios: 10 })),
-    api('/api/catalogo').catch(() => ({ conectada: false, produtos: [] })),
   ]);
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
-  // Exemplo de economia só com produto de verdade da loja (nada inventado).
-  const ex = (cat.produtos || []).find((p) => p.precoCentavos > p.precoVipCentavos);
-  const economia = ex ? ex.precoCentavos - ex.precoVipCentavos : 0;
+  const selos = Math.min(meu.selos || 0, n);
   app.innerHTML = `
-    <section class="h-hero">
-      <p class="h-ola">${saudacao()}${USUARIO?.name ? `, ${h(primeiroNome(USUARIO.name))}` : ''}!</p>
-      <p class="h-olho">BELEZA, ECONOMIA E RECOMPENSAS</p>
-      <div class="h-topo">
-        <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
-        <span class="h-retrato"><img src="${h(c.heroUrl || '/inicio/jessica.webp')}" alt="Jessica, da Jessica Hair"></span>
+    <section class="m-hero">
+      <img class="m-hero-foto" src="${h(c.heroUrl || '/inicio/topo.webp')}" alt="Jessica, da Jessica Hair">
+      <div class="m-hero-texto">
+        <p class="m-bemvinda">Bem-vinda ao</p>
+        <h1>Jessica Hair Club</h1>
+        <p class="m-sub">Beleza, economia e recompensas exclusivas para você!</p>
+        ${meu.vip ? `
+          <p class="m-pilula"><small>Você é</small><b>VIP</b></p>
+          <a class="botao botao-ouro m-botao" href="/catalogo">${I.coroa} COMPRAR <span class="m-seta">${I.seta}</span></a>` : `
+          <p class="m-pilula"><small>Por apenas</small><b>${h(brl(c.vipPriceCents))}</b><span>/mês</span></p>
+          <a class="botao botao-ouro m-botao" href="/vip">${I.coroa} QUERO SER VIP <span class="m-seta">${I.seta}</span></a>`}
       </div>
-      ${meu.vip ? `
-        <p class="h-texto">Você é VIP! Aproveite seus descontos e recompensas.</p>
-        <a class="botao botao-ouro" href="/catalogo">${I.coroa} COMPRAR COM DESCONTO</a>` : `
-        <p class="h-texto">Seja VIP e transforme suas compras em economia e recompensas.</p>
-        <p class="h-preco">Por apenas <b>${h(brl(c.vipPriceCents))}</b> <span>/mês</span></p>
-        <a class="botao botao-ouro" href="/vip">${I.coroa} QUERO SER VIP</a>`}
     </section>
 
     ${meu.vip ? cartaoVip(meu) : ''}
 
-    <h2 class="h-titulo">Ser VIP vale a pena!</h2>
-    <div class="h-vantagens">
-      <button type="button" class="h-vant" data-beneficio="ofertas"><span class="ic">${I.etiqueta}</span><strong>${h(brl(c.vipDiscountCents || 1000))} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits por mês</small></button>
-      <button type="button" class="h-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></button>
-      <a class="h-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
-      <a class="h-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
+    <h2 class="m-titulo"><span>Vantagens exclusivas do Clube VIP</span></h2>
+    <div class="m-vantagens">
+      <button type="button" class="m-vant" data-beneficio="ofertas"><span class="ic">${icoPorcento}</span><strong>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits todos os meses</small></button>
+      <button type="button" class="m-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></button>
+      <a class="m-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique e ganhe</strong><small>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')} por cabelo indicado</small></a>
+      <a class="m-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
     </div>
 
-    <a class="h-ganhe" href="/indicar">
-      <span class="ic">${I.pessoas}</span>
-      <span><strong>Ganhe dinheiro divulgando a Jessica Hair</strong><small>${h(brl(c.referralCommissionCents || 1000))} por cada cabelo indicado</small></span>
-      <span class="seta">${I.seta}</span>
-    </a>
-
-    <section class="h-sorteio">
-      <span class="h-sorteio-ic">${I.presente}</span>
-      <p class="h-olho">EM BREVE NO CLUBE VIP</p>
-      <h2>Sorteios de cabelos!</h2>
-      <p>Uma nova oportunidade de ganhar seu cabelo dos sonhos todos os meses.</p>
-      <small>Campanhas sujeitas à autorização e regulamento.</small>
-    </section>
-
-    ${ex ? `
-    <section class="h-economia">
-      <h2 class="h-titulo" style="margin-top:0">Olha quanto você economiza!</h2>
-      <div class="h-eco-prod">
-        <span class="h-eco-foto">${ex.foto ? `<img src="${h(ex.foto)}" alt="" loading="lazy">` : I.sacola}</span>
-        <div>
-          <strong>${h(ex.nome)}</strong>
-          <small>Preço normal <s>${h(brl(ex.precoCentavos))}</s></small>
-          <small class="h-eco-vip">PREÇO VIP</small>
-          <b>${h(brl(ex.precoVipCentavos))}</b>
-          <em>Economize ${h(brl(economia))}</em>
-        </div>
+    <section class="m-sorteio">
+      <img src="/inicio/sorteio-presente.webp" alt="">
+      <div>
+        <p class="m-faixa">Sorteios Mensais</p>
+        <h2>Concorra a cabelos incríveis!</h2>
+        <p>Exclusivo para assinantes VIP</p>
+        <small>Em breve. Sujeito a regulamento.</small>
       </div>
-      ${economia > c.vipPriceCents ? '<p class="h-eco-nota">Com uma única compra elegível, você já economiza mais que o valor da mensalidade.</p>' : ''}
-      ${meu.vip ? '' : '<a class="botao botao-rosa" href="/vip">QUERO MINHAS VANTAGENS</a>'}
-    </section>` : ''}
-
-    <section class="h-fidelidade">
-      <h2>${coracao} Cartão fidelidade VIP</h2>
-      <p>${meu.vip ? `Você tem <b>${meu.selos} de ${n}</b> selos.` : 'Suas compras te aproximam da próxima recompensa.'}</p>
-      <div class="h-selos">${Array.from({ length: n }, (_, i) => `<span class="${i < meu.selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <strong>${pct}% de desconto</strong>
-      <small>Após completar ${n} kits elegíveis</small>
     </section>
 
-    <h2 class="h-titulo">Tudo que você precisa, em um só lugar</h2>
-    <p class="h-sub">Sua central de atendimento gratuita.</p>
-    <div class="h-gratis">
-      ${[['/manual', 'Manual de cuidados', 'livro'], ['/suporte', 'Suporte ao cliente', 'suporte'], ['/rastreio', 'Rastrear pedido', 'caminhao'],
-         ['/catalogo', 'Comprar cabelos', 'sacola'], ['/perguntas', 'Dúvidas frequentes', 'pergunta'], ['/pedidos', 'Meus pedidos', 'caixa']]
-        .map(([href, t, ic]) => `<a class="h-card" href="${href}"><span class="ic">${I[ic]}</span><strong>${t}</strong><small>Acesso gratuito</small></a>`).join('')}
+    <section class="m-fidelidade">
+      <span class="m-fid-ic">${icoCartao}</span>
+      <div class="m-fid-texto">
+        <h2>Cartão Fidelidade VIP</h2>
+        <p>Compre ${n} kits elegíveis e ganhe <b>${pct}% de desconto</b> no próximo!</p>
+      </div>
+      <div class="m-fid-selos" aria-label="${selos} de ${n} compras">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+      <p class="m-fid-conta"><span><b>${selos}</b> de ${n}</span><small>compras</small></p>
+    </section>
+
+    <h2 class="m-titulo"><span>Tudo que você precisa, em um só lugar</span></h2>
+    <div class="m-atalhos">
+      ${[['/catalogo', 'Comprar Cabelos', I.sacola], ['/manual', 'Manual de Cuidados', I.livro], ['/rastreio', 'Rastrear Pedido', I.caminhao],
+         ['/suporte', 'Suporte ao Cliente', I.suporte], ['/perguntas', 'Dúvidas Frequentes', icoEstrela], ['/pedidos', 'Meus Pedidos', I.caixa]]
+        .map(([href, t, ic]) => `<a href="${href}"><span class="ic">${ic}</span><strong>${t}</strong></a>`).join('')}
     </div>
-    <a class="h-instalar" href="/instalar">
-      <span class="ic">${I.baixar}</span>
-      <span><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span>
+
+    <a class="m-app" href="/instalar">
+      <img src="/inicio/app-celular.webp" alt="">
+      <span><strong>Baixe o nosso aplicativo</strong><small>Tenha o Jessica Hair Club na palma da sua mão, com ainda mais praticidade!</small></span>
+      <span class="m-app-botao">${I.baixar} Instalar</span>
     </a>
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
 }
@@ -996,7 +979,7 @@ const revelar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduce
   : null;
 function prepararRevelar() {
   if (!revelar) return;
-  app.querySelectorAll('.h-titulo, .h-vantagens, .h-gratis, .h-ganhe, .h-sorteio, .h-economia, .h-fidelidade, .h-instalar').forEach((el) => {
+  app.querySelectorAll('.m-titulo, .m-vantagens, .m-sorteio, .m-fidelidade, .m-atalhos, .m-app').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // o que já está na tela não pisca
     el.classList.add('revelar'); revelar.observe(el);
   });
