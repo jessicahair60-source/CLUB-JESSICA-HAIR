@@ -1,0 +1,3 @@
+-- Sugestões para finalizar e pentear (fotos enviadas pela Jessica em 10/12/2026), mostradas no fim do manual.
+insert into settings (key, value) values ('manual_produtos', '[{"grupo": "Para finalizar os cachos", "nome": "Gelatina Salon Line #todecacho", "foto": "/produtos/gelatina-salon-line-todecacho.webp"}, {"grupo": "Escova vazada para desembaraçar", "nome": "Escova vazada", "foto": "/produtos/escovas-vazadas-coloridas.webp"}, {"grupo": "Escova vazada para desembaraçar", "nome": "Escova vazada flexível", "foto": "/produtos/escova-vazada-flexivel.webp"}]'::jsonb)
+on conflict (key) do update set value = excluded.value, updated_at = now();

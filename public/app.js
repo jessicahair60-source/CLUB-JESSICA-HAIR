@@ -293,7 +293,7 @@ const PASSOS_VIDEO = {
 };
 
 async function paginaManual() {
-  const { videos = [], dicas = [] } = await api('/api/manual');
+  const { videos = [], dicas = [], produtos = [] } = await api('/api/manual');
   const passos = [...new Set(videos.map((v) => v.passo))];
   app.innerHTML = `
     <h1 class="pagina-titulo">Manual de cuidados</h1>
@@ -311,6 +311,7 @@ async function paginaManual() {
     ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
       <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
         <details class="guia" open><summary>${h(v.titulo)}</summary><div class="guia-corpo">${guiaEmEtapas(v.passoAPasso)}</div></details>`).join('')}</div>` : ''}
+    ${produtos.length ? `<h2 class="secao">Sugestões para finalizar e pentear</h2><div class="apoio texto">${produtosSugeridos({ produtos }).replace(/^\s*<h2>[^<]*<\/h2>/, '')}</div>` : ''}
     ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.

@@ -61,9 +61,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
         group by c.id order by c.position, c.title`,
     );
     const v = await db.query<any>('select step, label, title, caption, youtube_id, guide, support_text, products, products_note from manual_videos where active order by step, position, created_at');
-    const { manual_dicas } = await getSettings(db, ['manual_dicas']);
+    const { manual_dicas, manual_produtos } = await getSettings(db, ['manual_dicas', 'manual_produtos']);
     return {
       videos: v.rows.map((x) => ({ passo: x.step, rotulo: x.label, titulo: x.title, legenda: x.caption, youtube: x.youtube_id, apoio: x.support_text || '', produtos: Array.isArray(x.products) ? x.products : [], avisoProdutos: x.products_note || '', passoAPasso: String(x.guide || '').split('\n').filter(Boolean).map(etapa) })),
+      produtos: Array.isArray(manual_produtos) ? manual_produtos : [],
       dicas: Array.isArray(manual_dicas) ? manual_dicas.map((d) => etapa(String(d))) : [],
       categorias: r.rows.map((c: any) => ({ slug: c.slug, titulo: c.title, descricao: c.description, capa: mediaUrl(c.cover_media_id), artigos: c.artigos })),
     };
