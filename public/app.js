@@ -160,70 +160,88 @@ const primeiroNome = (n) => { const p = String(n).trim().split(/\s+/)[0] || ''; 
 const coracao = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
 async function paginaInicio() {
-  const [c, meu] = await Promise.all([
+  const [c, meu, cat] = await Promise.all([
     config(),
     api('/api/clube/meu').catch(() => ({ vip: false, selos: 0, selosNecessarios: 10 })),
+    api('/api/catalogo').catch(() => ({ conectada: false, produtos: [] })),
   ]);
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
-  const foto = c.heroUrl || '/inicio/clientes.webp';
+  // Exemplo de economia só com produto de verdade da loja (nada inventado).
+  const ex = (cat.produtos || []).find((p) => p.precoCentavos > p.precoVipCentavos);
+  const economia = ex ? ex.precoCentavos - ex.precoVipCentavos : 0;
   app.innerHTML = `
-    <section class="i-hero">
-      <img class="i-hero-foto" src="${h(foto)}" alt="">
-      <div class="i-hero-texto">
-        <p class="i-ola">${saudacao()}${USUARIO?.name ? `, ${h(primeiroNome(USUARIO.name))}` : ''}!</p>
-        <h1>Seu Clube de <em>Vantagens</em> Jessica Hair</h1>
-        <p>Economize, acumule recompensas e concorra a cabelos incríveis!</p>
-        <span class="i-traco"></span>
-      </div>
-      <div class="i-hero-acoes">
-        ${meu.vip ? `
-          <span class="i-preco i-preco-vip">${I.coroa}<span>Você é<br><b>VIP</b></span></span>
-          <a class="i-cta" href="/catalogo">COMPRAR ${I.seta}</a>` : `
-          <span class="i-preco"><small>Por apenas</small><b>${h(brl(c.vipPriceCents)).replace(/\s/g, '')}</b><small>/mês</small></span>
-          <a class="i-cta" href="/vip">${I.coroa} QUERO SER VIP ${I.seta}</a>`}
-      </div>
+    <section class="h-hero">
+      <p class="h-ola">${saudacao()}${USUARIO?.name ? `, ${h(primeiroNome(USUARIO.name))}` : ''}!</p>
+      <p class="h-olho">BELEZA, ECONOMIA E RECOMPENSAS</p>
+      <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
+      ${c.heroUrl ? `<img class="h-foto" src="${h(c.heroUrl)}" alt="">` : ''}
+      ${meu.vip ? `
+        <p class="h-texto">Você é VIP! Aproveite seus descontos e recompensas.</p>
+        <a class="botao botao-ouro" href="/catalogo">${I.coroa} COMPRAR COM DESCONTO</a>` : `
+        <p class="h-texto">Seja VIP e transforme suas compras em economia e recompensas.</p>
+        <p class="h-preco">Por apenas <b>${h(brl(c.vipPriceCents))}</b> <span>/mês</span></p>
+        <a class="botao botao-ouro" href="/vip">${I.coroa} QUERO SER VIP</a>`}
     </section>
 
-    <div class="i-vantagens">
-      <button type="button" class="i-vant" data-beneficio="ofertas">${I.etiqueta}<strong>${h(brl(c.vipDiscountCents || 1000)).replace(/,00$/, '')} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits por mês</small></button>
-      <button type="button" class="i-vant" data-beneficio="fidelidade">${I.presente}<strong>${pct}% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></button>
-      <a class="i-vant" href="/indicar">${I.pessoas}<strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
-      <a class="i-vant" href="/catalogo">${I.coroa}<strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
+    <h2 class="h-titulo">Ser VIP vale a pena!</h2>
+    <div class="h-vantagens">
+      <button type="button" class="h-vant" data-beneficio="ofertas"><span class="ic">${I.etiqueta}</span><strong>${h(brl(c.vipDiscountCents || 1000))} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits por mês</small></button>
+      <button type="button" class="h-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></button>
+      <a class="h-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
+      <a class="h-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
     </div>
 
-    <button type="button" class="i-sorteio" data-beneficio="sorteio">
-      <img src="/inicio/sorteio.webp" alt="">
-      <span class="i-sorteio-texto">
-        <span class="i-tag">SORTEIOS MENSAIS</span>
-        <strong>Concorra a cabelos <em>incríveis!</em></strong>
-        <small>Exclusivo para assinantes VIP.</small>
-      </span>
-    </button>
+    <a class="h-ganhe" href="/indicar">
+      <span class="ic">${I.pessoas}</span>
+      <span><strong>Ganhe dinheiro divulgando a Jessica Hair</strong><small>${h(brl(c.referralCommissionCents || 1000))} por cada cabelo indicado</small></span>
+      <span class="seta">${I.seta}</span>
+    </a>
 
-    <section class="i-fidelidade">
-      <div class="i-fid-topo">
-        <span class="i-fid-ic">${coracao}</span>
-        <div><strong>Cartão Fidelidade VIP</strong><p>Compre ${n} kits elegíveis e ganhe <b>${pct}% de desconto no próximo!</b></p></div>
-      </div>
-      <div class="i-fid-baixo">
-        <div class="i-coracoes">${Array.from({ length: n }, (_, i) => `<span class="${i < meu.selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-        <span class="i-contagem"><b>${meu.selos}</b> de ${n}<small>compras</small></span>
-      </div>
+    <section class="h-sorteio">
+      <span class="h-sorteio-ic">${I.presente}</span>
+      <p class="h-olho">EM BREVE NO CLUBE VIP</p>
+      <h2>Sorteios de cabelos!</h2>
+      <p>Uma nova oportunidade de ganhar seu cabelo dos sonhos todos os meses.</p>
+      <small>Campanhas sujeitas à autorização e regulamento.</small>
     </section>
 
-    <a class="i-ganhe" href="/indicar">${I.pessoas}<span><strong>Ganhe dinheiro divulgando a Jessica Hair</strong><small>${h(brl(c.referralCommissionCents || 1000))} por cada cabelo indicado</small></span>${I.seta}</a>
+    ${ex ? `
+    <section class="h-economia">
+      <h2 class="h-titulo" style="margin-top:0">Olha quanto você economiza!</h2>
+      <div class="h-eco-prod">
+        <span class="h-eco-foto">${ex.foto ? `<img src="${h(ex.foto)}" alt="" loading="lazy">` : I.sacola}</span>
+        <div>
+          <strong>${h(ex.nome)}</strong>
+          <small>Preço normal <s>${h(brl(ex.precoCentavos))}</s></small>
+          <small class="h-eco-vip">PREÇO VIP</small>
+          <b>${h(brl(ex.precoVipCentavos))}</b>
+          <em>Economize ${h(brl(economia))}</em>
+        </div>
+      </div>
+      ${economia > c.vipPriceCents ? '<p class="h-eco-nota">Com uma única compra elegível, você já economiza mais que o valor da mensalidade.</p>' : ''}
+      ${meu.vip ? '' : '<a class="botao botao-rosa" href="/vip">QUERO MINHAS VANTAGENS</a>'}
+    </section>` : ''}
 
-    <div class="i-secao">
-      <span class="i-secao-ic">${I.presente}</span>
-      <div><h2>Tudo que você precisa, em um só lugar!</h2><p>Acesso gratuito para todas as clientes.</p></div>
-    </div>
-    <div class="i-gratis">
+    <section class="h-fidelidade">
+      <h2>${coracao} Cartão fidelidade VIP</h2>
+      <p>${meu.vip ? `Você tem <b>${meu.selos} de ${n}</b> selos.` : 'Suas compras te aproximam da próxima recompensa.'}</p>
+      <div class="h-selos">${Array.from({ length: n }, (_, i) => `<span class="${i < meu.selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+      <strong>${pct}% de desconto</strong>
+      <small>Após completar ${n} kits elegíveis</small>
+    </section>
+
+    <h2 class="h-titulo">Tudo que você precisa, em um só lugar</h2>
+    <p class="h-sub">Sua central de atendimento gratuita.</p>
+    <div class="h-gratis">
       ${[['/manual', 'Manual de cuidados', 'livro'], ['/suporte', 'Suporte ao cliente', 'suporte'], ['/rastreio', 'Rastrear pedido', 'caminhao'],
          ['/catalogo', 'Comprar cabelos', 'sacola'], ['/perguntas', 'Dúvidas frequentes', 'pergunta'], ['/pedidos', 'Meus pedidos', 'caixa']]
-        .map(([href, t, ic]) => `<a class="i-card" href="${href}">${I[ic]}<strong>${t}</strong></a>`).join('')}
+        .map(([href, t, ic]) => `<a class="h-card" href="${href}"><span class="ic">${I[ic]}</span><strong>${t}</strong><small>Acesso gratuito</small></a>`).join('')}
     </div>
-    <a class="i-instalar" href="/instalar">${I.baixar}<span><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span></a>
+    <a class="h-instalar" href="/instalar">
+      <span class="ic">${I.baixar}</span>
+      <span><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span>
+    </a>
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
 }
 
@@ -882,8 +900,8 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/manual', 'Manual', I.livro], ['/beneficios', 'Clube VIP', I.coroa],
-  ['/suporte', 'Suporte', I.suporte], ['/conta', 'Minha conta', I.pessoa],
+  ['/', 'Início', I.inicio], ['/manual', 'Manual', I.livro], ['/suporte', 'Suporte', I.suporte],
+  ['/beneficios', 'Clube VIP', I.coroa], ['/instalar', 'Instalar', I.baixar],
 ];
 
 const ROTAS = [
