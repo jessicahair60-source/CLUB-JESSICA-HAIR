@@ -13,9 +13,9 @@ describe('manual de cuidados e painel', () => {
     expect(r.json().categorias.every((c: any) => c.artigos === 0)).toBe(true);
     // As 8 aulas em vídeo da Jessica, na ordem: 4 no passo 1 e 4 no passo 2.
     const v = r.json().videos;
-    expect(v).toHaveLength(8);
-    expect(v.filter((x: any) => x.passo === 1).map((x: any) => x.youtube)).toEqual(['in0BagvzHKk', 'UqNP1R6jgHY', 'FDL83gxUhdQ', 'FqjdN2AqhW8']);
-    expect(v[7]).toMatchObject({ passo: 2, titulo: 'Fibra lisa', youtube: 'RClYwVD1S18' });
+    expect(v).toHaveLength(9);
+    expect(v.filter((x: any) => x.passo === 1).map((x: any) => x.youtube)).toEqual(['in0BagvzHKk', 'UqNP1R6jgHY', 'FDL83gxUhdQ', 'FqjdN2AqhW8', 'lkiG7zsXVhs']);
+    expect(v[8]).toMatchObject({ passo: 2, titulo: 'Fibra lisa', youtube: 'RClYwVD1S18' });
     // Cada fibra tem passo a passo curto com desenho; as aulas do passo 1 não têm.
     expect(v.filter((x: any) => x.passo === 2).every((x: any) => x.passoAPasso.filter((e: any) => e.secao).length >= 4 && x.passoAPasso.every((e: any) => e.secao || (e.desenho && e.texto)))).toBe(true);
     expect(v[0].passoAPasso).toEqual([]);
