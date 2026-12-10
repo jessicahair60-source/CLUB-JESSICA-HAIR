@@ -10,6 +10,8 @@ const schema = z.object({
   DATA_DIR: z.string().default('./data'),
   /** Endereço público do app, com https (ex.: https://app.jessicahair.com.br). */
   PUBLIC_URL: z.string().default('http://localhost:3000'),
+  /** Quantos proxies ficam na frente do app (Traefik do Dokploy = 1). Só confia no IP informado por eles. */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(1),
   /** Segredo longo e aleatório para proteger os cookies de login. */
   SESSION_SECRET: z.string().default(''),
   /** Tamanho máximo de cada anexo do suporte, em MB. */
@@ -39,6 +41,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     if (env.DATABASE_URL === 'memory') erros.push('DATABASE_URL precisa apontar para um Postgres de verdade em produção.');
     if (env.SESSION_SECRET.length < 32) erros.push('SESSION_SECRET precisa ter pelo menos 32 caracteres em produção.');
     if (!env.PUBLIC_URL.startsWith('https://')) erros.push('PUBLIC_URL precisa começar com https:// em produção.');
+    if (/troque|exemplo|changeme|secret/i.test(env.SESSION_SECRET)) erros.push('SESSION_SECRET ainda é o texto de exemplo. Gere um segredo novo.');
     if (erros.length) throw new Error('Configuração inválida:\n- ' + erros.join('\n- '));
   }
   return env;

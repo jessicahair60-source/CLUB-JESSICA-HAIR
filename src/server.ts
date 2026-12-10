@@ -51,7 +51,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   }
   const app = Fastify({
     logger: env.NODE_ENV === 'test' ? false : { level: 'info', redact: ['req.headers.cookie', 'req.headers.authorization'] },
-    trustProxy: true, // atrás do proxy HTTPS (Dokploy/Traefik)
+    trustProxy: (_endereco: string, salto: number) => salto < env.TRUST_PROXY, // só o(s) proxy(s) HTTPS da frente (Dokploy/Traefik); impede falsificar o IP
     bodyLimit: 256 * 1024,
   });
 
@@ -59,15 +59,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await app.register(multipart);
   await app.register(rateLimit, { global: true, max: 300, timeWindow: '1 minute' });
 
+  const publicHost = (() => { try { return new URL(env.PUBLIC_URL).host; } catch { return ''; } })();
   app.decorateRequest('user', null);
   app.addHook('onRequest', async (req, reply) => {
     // Proteção contra envio de formulário por outro site (CSRF): pedidos que alteram dados precisam vir do próprio app.
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.url.startsWith('/api/')) {
       const origin = req.headers.origin;
-      const host = req.headers['x-forwarded-host'] ?? req.headers.host;
+      const host = env.NODE_ENV === 'production' ? publicHost : (req.headers['x-forwarded-host'] ?? req.headers.host);
       if (origin && (() => { try { return new URL(origin).host !== host; } catch { return true; } })()) {
         return reply.code(403).send({ erro: 'Origem não permitida.' });
       }
+      if (req.headers['sec-fetch-site'] === 'cross-site') return reply.code(403).send({ erro: 'Origem não permitida.' });
     }
     req.user = await loadUser(db, req.cookies[SESSION_COOKIE]);
   });
@@ -80,6 +82,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const type = String(reply.getHeader('content-type') ?? '');
     if (type.startsWith('text/html')) reply.header('content-security-policy', CSP);
     if (req.url.startsWith('/api/')) reply.header('cache-control', 'no-store');
+    // Páginas da equipe não aparecem no Google.
+    if (/^\/(admin|gestao)(\/|$|\?)/.test(req.url)) reply.header('x-robots-tag', 'noindex, nofollow');
     return payload;
   });
 

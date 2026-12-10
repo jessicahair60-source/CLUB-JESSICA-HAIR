@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import type { AppDeps } from '../server.js';
 import { requireRole, createSession, setSessionCookie, destroySession, SESSION_COOKIE } from '../auth.js';
-import { verifyPassword, hashPassword, randomCode } from '../security.js';
+import { verifyPassword, hashPassword, randomCode, sha256 } from '../security.js';
 import { audit } from '../audit.js';
 import { mediaUrl, saveUpload, UploadError } from '../uploads.js';
 import { slugify, normalizePhone } from '../util.js';
@@ -13,6 +13,21 @@ const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 const uuidOrNull = z.string().regex(/^[0-9a-f-]{36}$/).nullable().optional();
 
 // Senha falsa para gastar o mesmo tempo quando o e-mail não existe (não revela quais e-mails têm conta).
+// Trava por conta: 10 senhas erradas em 15 minutos bloqueiam aquela conta por 15 minutos (mesmo vindo de vários aparelhos).
+const erros = new Map<string, { n: number; desde: number }>();
+const JANELA = 15 * 60_000;
+function contaTravada(chave: string) {
+  const e = erros.get(chave);
+  if (e && Date.now() - e.desde > JANELA) { erros.delete(chave); return false; }
+  return !!e && e.n >= 10;
+}
+function registrarErro(chave: string) {
+  const e = erros.get(chave);
+  if (!e || Date.now() - e.desde > JANELA) erros.set(chave, { n: 1, desde: Date.now() });
+  else e.n++;
+  if (erros.size > 50_000) erros.clear();
+}
+
 const DUMMY_HASH = 'scrypt$AAAAAAAAAAAAAAAAAAAAAA==$' + Buffer.alloc(64).toString('base64');
 
 export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
@@ -32,8 +47,14 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
           : 'select id, password_hash, blocked_at from users where lower(email) = $1 and deleted_at is null',
       [zap ?? p.data.email],
     )).rows[0];
+    const chave = zap ?? p.data.email!;
+    if (contaTravada(chave)) return reply.code(429).send({ erro: 'Muitas tentativas nesta conta. Aguarde 15 minutos e tente de novo.' });
     const ok = await verifyPassword(p.data.senha, u?.password_hash ?? DUMMY_HASH);
-    if (!u || !ok || u.blocked_at) return reply.code(401).send({ erro: zap ? 'WhatsApp ou senha incorretos.' : 'E-mail ou senha incorretos.' });
+    if (!u || !ok || u.blocked_at) {
+      registrarErro(chave);
+      return reply.code(401).send({ erro: zap ? 'WhatsApp ou senha incorretos.' : 'E-mail ou senha incorretos.' });
+    }
+    erros.delete(chave);
     const s = await createSession(db, u.id, req);
     setSessionCookie(reply, s.token, s.expires, secure);
     return { ok: true };
@@ -74,6 +95,8 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     const u = (await db.query<any>('select password_hash from users where id = $1', [req.user.id])).rows[0];
     if (!(await verifyPassword(p.data.atual, u.password_hash))) return reply.code(400).send({ erro: 'Senha atual incorreta.' });
     await db.query('update users set password_hash = $2, must_change_password = false, updated_at = now() where id = $1', [req.user.id, await hashPassword(p.data.nova)]);
+    // Trocou a senha: os outros aparelhos conectados saem da conta.
+    await db.query('delete from sessions where user_id = $1 and id <> $2', [req.user.id, sha256(req.cookies[SESSION_COOKIE] ?? '')]);
     return { ok: true };
   });
 

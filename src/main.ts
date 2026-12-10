@@ -21,8 +21,14 @@ if (deps.nuvemshop && env.NUVEMSHOP_SYNC_MINUTOS > 0) {
   sync = setInterval(rodar, env.NUVEMSHOP_SYNC_MINUTOS * 60_000);
 }
 
+// Limpeza diária de logins vencidos.
+const limpar = () => db.query('delete from sessions where expires_at < now()').catch(() => {});
+setTimeout(limpar, 60_000);
+const limpeza = setInterval(limpar, 24 * 60 * 60_000);
+
 const stop = async () => {
   if (sync) clearInterval(sync);
+  clearInterval(limpeza);
   await app.close();
   await db.close();
   process.exit(0);

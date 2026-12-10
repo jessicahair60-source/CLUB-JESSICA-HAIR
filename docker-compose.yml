@@ -8,8 +8,9 @@ services:
       DATA_DIR: /data
     volumes:
       - arquivos:/data
+    # Só o próprio servidor enxerga a porta 3000. Na internet o acesso é pelo domínio com HTTPS (Dokploy/Traefik).
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
