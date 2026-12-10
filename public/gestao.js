@@ -79,11 +79,12 @@ async function telaClientes() {
     <div class="g-abas" role="tablist">
       <button type="button" role="tab" data-filtro="todas" aria-selected="${ESTADO.filtro === 'todas'}">Todas</button>
       <button type="button" role="tab" data-filtro="vip" aria-selected="${ESTADO.filtro === 'vip'}">Membros VIP</button>
+      <button type="button" role="tab" data-filtro="saques" aria-selected="false">Saques</button>
     </div>
     <form class="filtros" id="busca"><input name="busca" type="search" placeholder="Buscar por nome ou WhatsApp" value="${h(ESTADO.busca)}" aria-label="Buscar"><button class="botao botao-claro pequeno" type="submit">Buscar</button></form>
     ${r.clientes.length ? `<div class="g-lista">${r.clientes.map(cartao).join('')}</div>`
       : `<div class="vazio">${ESTADO.filtro === 'vip' ? 'Nenhuma membro VIP ainda.' : 'Nenhuma cliente encontrada.'}</div>`}`;
-  main.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => { ESTADO.filtro = b.dataset.filtro; telaClientes().catch((e) => toast(e.message)); }));
+  main.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => { ESTADO.filtro = b.dataset.filtro; (ESTADO.filtro === 'saques' ? telaSaques() : telaClientes()).catch((e) => toast(e.message)); }));
   $('#busca').addEventListener('submit', (e) => { e.preventDefault(); ESTADO.busca = e.target.busca.value.trim(); telaClientes().catch((er) => toast(er.message)); });
   $('#sincronizar')?.addEventListener('click', async (e) => {
     e.target.disabled = true;
@@ -97,6 +98,79 @@ async function telaClientes() {
   main.querySelectorAll('[data-ativar]').forEach((b) => b.addEventListener('click', () => janelaAtivar(porId[b.dataset.ativar])));
   main.querySelectorAll('[data-desativar]').forEach((b) => b.addEventListener('click', () => janelaDesativar(porId[b.dataset.desativar])));
   main.querySelectorAll('[data-indic]').forEach((b) => b.addEventListener('click', () => janelaIndicacoes(porId[b.dataset.indic])));
+}
+
+const TIPO_PIX = { cpf: 'CPF', telefone: 'Celular', email: 'E-mail', aleatoria: 'Chave aleatória' };
+const STATUS_SAQUE = { solicitado: 'Aguardando pagamento', aprovado: 'Aguardando pagamento', pago: 'Pago', recusado: 'Recusado' };
+
+async function telaSaques(todos = false) {
+  const r = await api('/api/gestao/saques' + (todos ? '?status=todos' : ''));
+  const hoje = Date.now();
+  main.innerHTML = `
+    <h1 class="pagina-titulo">Saques por Pix</h1>
+    <div class="g-abas" role="tablist">
+      <button type="button" role="tab" data-filtro="todas" aria-selected="false">Todas</button>
+      <button type="button" role="tab" data-filtro="vip" aria-selected="false">Membros VIP</button>
+      <button type="button" role="tab" data-filtro="saques" aria-selected="true">Saques</button>
+    </div>
+    <p class="pagina-sub">Prazo de pagamento: ${r.prazoDias} dias. Antes de pagar, confira no seu banco se o nome que aparece no Pix é o mesmo da cliente.</p>
+    <label class="aceite" style="margin:6px 0 12px"><input type="checkbox" id="ver-todos" ${todos ? 'checked' : ''}> <span>Mostrar também os já pagos e recusados</span></label>
+    ${r.saques.length ? `<div class="g-lista">${r.saques.map((x) => {
+      const aberto = x.status === 'solicitado' || x.status === 'aprovado';
+      const atrasado = aberto && new Date(x.prazo).getTime() < hoje;
+      return `
+      <div class="g-cliente">
+        <div>
+          <div class="nome">${h(x.cliente)} <span class="tag ${x.status === 'pago' ? 'verde' : x.status === 'recusado' ? 'cinza' : ''}">${h(STATUS_SAQUE[x.status])}</span>${atrasado ? '<span class="tag" style="background:#FFE1E1;color:#B00020">Prazo vencido</span>' : ''}</div>
+          <div class="info">
+            <strong style="color:var(--texto);font-size:18px">${h(reais(x.valorCentavos))}</strong>
+            ${x.whatsapp ? `<a href="https://wa.me/55${h(x.whatsapp)}" target="_blank" rel="noopener">${h(fone(x.whatsapp))}</a>` : ''}
+          </div>
+          <div class="info">
+            <span>Pix (${h(TIPO_PIX[x.tipoPix] || x.tipoPix)}): <strong style="color:var(--texto)">${h(x.chavePix)}</strong></span>
+            <span>Titular: <strong style="color:var(--texto)">${h(x.titular)}</strong></span>
+          </div>
+          <div class="info">
+            <span>Pedido em ${h(data(x.pedidoEm))}</span>
+            ${aberto ? `<span>Pagar até ${h(data(x.prazo))}</span>` : ''}
+            ${x.status === 'pago' ? `<span>Pago em ${h(data(x.pagoEm))}</span>` : ''}
+            ${x.status === 'recusado' ? `<span>Motivo: ${h(x.motivo)}</span>` : ''}
+          </div>
+        </div>
+        ${aberto ? `<div class="acoes">
+          <button class="botao botao-rosa" type="button" data-pago="${h(x.id)}">Marcar como pago</button>
+          <button class="botao botao-claro" type="button" data-recusar="${h(x.id)}">Recusar</button>
+        </div>` : ''}
+      </div>`; }).join('')}</div>` : `<div class="vazio">${todos ? 'Nenhum saque ainda.' : 'Nenhum saque aguardando pagamento.'}</div>`}`;
+  main.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => { ESTADO.filtro = b.dataset.filtro; (ESTADO.filtro === 'saques' ? telaSaques() : telaClientes()).catch((e) => toast(e.message)); }));
+  $('#ver-todos').addEventListener('change', (e) => telaSaques(e.target.checked).catch((er) => toast(er.message)));
+  const porId = Object.fromEntries(r.saques.map((x) => [x.id, x]));
+  main.querySelectorAll('[data-pago]').forEach((b) => b.addEventListener('click', () => {
+    const x = porId[b.dataset.pago];
+    abrir(`
+      <h2>Marcar como pago</h2>
+      <p style="margin:0">Você já fez o Pix de <strong>${h(reais(x.valorCentavos))}</strong> para <strong>${h(x.titular)}</strong> e o nome no banco era o dela?</p>
+      <div class="linha-acoes"><button class="botao botao-rosa pequeno" type="button" id="confirmar">Sim, já paguei</button><button class="botao botao-claro pequeno" type="button" data-fechar>Cancelar</button></div>`);
+    $('#confirmar', janela).addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      try { await api(`/api/gestao/saques/${x.id}/pago`, { method: 'POST', body: {} }); janela.close(); toast('Saque marcado como pago.'); await telaSaques(todos); }
+      catch (err) { e.target.disabled = false; toast(err.message); }
+    });
+  }));
+  main.querySelectorAll('[data-recusar]').forEach((b) => b.addEventListener('click', () => {
+    const x = porId[b.dataset.recusar];
+    abrir(`
+      <h2>Recusar saque</h2>
+      <p style="margin:0 0 10px">O valor de <strong>${h(reais(x.valorCentavos))}</strong> volta para o saldo de ${h(x.cliente)}, e ela vê o motivo no app.</p>
+      <label for="motivo" style="font-weight:600">Motivo</label>
+      <select id="motivo"><option>A chave Pix não está no nome da cliente.</option><option>A chave Pix não existe ou está errada.</option></select>
+      <div class="linha-acoes"><button class="botao botao-rosa pequeno" type="button" id="confirmar">Recusar</button><button class="botao botao-claro pequeno" type="button" data-fechar>Cancelar</button></div>`);
+    $('#confirmar', janela).addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      try { await api(`/api/gestao/saques/${x.id}/recusar`, { method: 'POST', body: { motivo: $('#motivo', janela).value } }); janela.close(); toast('Saque recusado. O valor voltou para a cliente.'); await telaSaques(todos); }
+      catch (err) { e.target.disabled = false; toast(err.message); }
+    });
+  }));
 }
 
 function cartao(c) {

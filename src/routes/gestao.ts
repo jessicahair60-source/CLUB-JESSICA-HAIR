@@ -5,6 +5,7 @@ import { requireRole } from '../auth.js';
 import { audit } from '../audit.js';
 import { getSettings } from '../settings.js';
 import { apagarCupomVip, sincronizarPedidos } from '../clube.js';
+import { marcarSaquePago, recusarSaque } from '../saque.js';
 
 /**
  * Área administrativa da Jessica (página /gestao, pedido em 10/12/2026):
@@ -133,5 +134,51 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
       pessoas: pessoas.rows.map((p) => ({ nome: p.name, whatsapp: p.phone, desde: p.created_at })),
       comissoes: comissoes.rows.map((c) => ({ valorCentavos: c.amount_cents, status: c.status, liberaEm: c.release_at, em: c.created_at, indicada: c.indicada })),
     };
+  });
+
+  // ───── Saques por Pix ─────
+  app.get<{ Querystring: { status?: string } }>('/api/gestao/saques', soAdmin, async (req) => {
+    const abertos = req.query.status !== 'todos';
+    const { payout_days } = await getSettings(db, ['payout_days']);
+    const dias = Number(payout_days) || 5;
+    const r = await db.query<any>(
+      `select p.id, p.amount_cents, p.pix_key_type, p.pix_key, p.holder_name, p.status, p.admin_note, p.created_at, p.paid_at,
+              u.name, u.phone
+         from payout_requests p join users u on u.id = p.user_id
+        where (not $1 or p.status in ('solicitado', 'aprovado'))
+        order by p.created_at ${abertos ? 'asc' : 'desc'} limit 300`, [abertos]);
+    return {
+      prazoDias: dias,
+      saques: r.rows.map((x) => ({
+        id: x.id, cliente: x.name, whatsapp: x.phone, valorCentavos: x.amount_cents,
+        tipoPix: x.pix_key_type, chavePix: x.pix_key, titular: x.holder_name,
+        status: x.status, motivo: x.admin_note, pedidoEm: x.created_at, pagoEm: x.paid_at,
+        prazo: new Date(new Date(x.created_at).getTime() + dias * 86400000).toISOString(),
+      })),
+    };
+  });
+
+  app.post<{ Params: { id: string } }>('/api/gestao/saques/:id/pago', soAdmin, async (req, reply) => {
+    if (!isUuid(req.params.id)) return reply.code(404).send({ erro: 'Saque não encontrado.' });
+    const ok = await db.tx(async (t) => {
+      const feito = await marcarSaquePago(t, req.params.id, req.user!.id);
+      if (feito) await audit(t, { ...actor(req), action: 'saque.pago', entity: 'payout_requests', entityId: req.params.id });
+      return feito;
+    });
+    if (!ok) return reply.code(409).send({ erro: 'Este saque já foi resolvido.' });
+    return { ok: true };
+  });
+
+  app.post<{ Params: { id: string } }>('/api/gestao/saques/:id/recusar', soAdmin, async (req, reply) => {
+    const p = z.object({ motivo: z.string().trim().min(3, 'Escreva o motivo para a cliente.').max(300) }).safeParse(req.body ?? {});
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
+    if (!isUuid(req.params.id)) return reply.code(404).send({ erro: 'Saque não encontrado.' });
+    const ok = await db.tx(async (t) => {
+      const feito = await recusarSaque(t, req.params.id, req.user!.id, p.data.motivo);
+      if (feito) await audit(t, { ...actor(req), action: 'saque.recusado', entity: 'payout_requests', entityId: req.params.id, reason: p.data.motivo });
+      return feito;
+    });
+    if (!ok) return reply.code(409).send({ erro: 'Este saque já foi resolvido.' });
+    return { ok: true };
   });
 }

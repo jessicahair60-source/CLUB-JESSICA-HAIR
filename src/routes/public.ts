@@ -8,6 +8,7 @@ import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
 import { vipAte, cupomVip, codigoIndicacao } from '../clube.js';
+import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
 export async function countActiveVip(db: AppDeps['db']): Promise<number> {
@@ -146,8 +147,11 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   app.get('/api/indicacao', logada, async (req) => {
     const id = req.user!.id;
     const ate = await vipAte(db, id);
-    const s = await getSettings(db, ['referral_commission_cents', 'referral_release_days']);
-    const base = { vip: !!ate, comissaoCentavos: Number(s.referral_commission_cents) || 1000, diasLiberacao: Number(s.referral_release_days) || 7 };
+    const s = await getSettings(db, ['referral_commission_cents', 'referral_release_days', 'payout_min_cents', 'payout_days']);
+    const base = { vip: !!ate, comissaoCentavos: Number(s.referral_commission_cents) || 1000, diasLiberacao: Number(s.referral_release_days) || 7,
+      saqueMinimoCentavos: Number(s.payout_min_cents) || 2000, prazoSaqueDias: Number(s.payout_days) || 5 };
+    const saques = await db.query<any>(
+      `select amount_cents, pix_key_type, status, admin_note, created_at, paid_at from payout_requests where user_id = $1 order by created_at desc limit 50`, [id]);
     const amigas = await db.query<any>(
       `select u.name, u.created_at, r.status, r.amount_cents from users u
          left join referrals r on r.referred_user_id = u.id and r.referrer_id = $1
@@ -162,7 +166,27 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       amigas: amigas.rows.map((a) => ({ nome: String(a.name).trim().split(/\s+/)[0], desde: a.created_at, comissao: a.status ?? null })),
       pendenteCentavos: totais.pendente ?? 0,
       liberadaCentavos: totais.disponivel ?? 0,
+      saldoCentavos: await saldoDisponivel(db, id),
+      saques: saques.rows.map((x) => ({ valorCentavos: x.amount_cents, tipoPix: x.pix_key_type, status: x.status, motivo: x.status === 'recusado' ? x.admin_note : null, em: x.created_at, pagoEm: x.paid_at })),
     };
+  });
+
+  // Saque por Pix: a chave precisa estar no nome da própria cliente (ela confirma; a equipe confere antes de pagar).
+  app.post('/api/indicacao/saque', { ...logada, config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const p = z.object({
+      tipo: z.enum(['cpf', 'email', 'telefone', 'aleatoria']),
+      chave: z.string().max(140),
+      emMeuNome: z.literal(true, { message: 'Confirme que a chave Pix está no seu nome.' }),
+    }).safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]?.path[0] === 'emMeuNome' ? 'Confirme que a chave Pix está no seu nome.' : 'Escolha o tipo e digite a chave Pix.' });
+    const chave = chavePix(p.data.tipo as TipoPix, p.data.chave);
+    if (!chave) return reply.code(400).send({ erro: 'Chave Pix inválida. Confira e tente de novo.' });
+    try {
+      return await pedirSaque(db, req.user!.id, p.data.tipo as TipoPix, chave);
+    } catch (e) {
+      if (e instanceof SaqueErro) return reply.code(409).send({ erro: e.message });
+      throw e;
+    }
   });
 
   // Rastreio próprio pela Frenet. Sem token configurado, o app usa o site dos Correios.

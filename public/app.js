@@ -88,8 +88,7 @@ const BENEFICIOS = (c) => [
   {
     id: 'sorteio', icone: I.presente, titulo: 'Sorteio mensal', curto: 'Concorra a um cabelo exclusivo',
     texto: 'Assinantes VIP participam das campanhas mensais de sorteio de cabelos.',
-    itens: [`As campanhas começam quando o clube atingir ${c.raffleGoal} clientes VIP, após a regularização necessária.`, 'Cada campanha terá regulamento, prêmio e data divulgados aqui no app.'],
-    progresso: true,
+    itens: ['Cada campanha terá regulamento, prêmio e data divulgados aqui no app.'],
   },
   {
     id: 'ofertas', icone: I.etiqueta, titulo: 'Ofertas VIP', curto: 'Condições especiais para você',
@@ -546,12 +545,48 @@ async function paginaIndicar() {
     </div>
     <div class="numeros-cliente">
       <div><b>${h(brl(r.pendenteCentavos))}</b><span>Aguardando (${r.diasLiberacao} dias após a compra)</span></div>
-      <div><b>${h(brl(r.liberadaCentavos))}</b><span>Liberado para você</span></div>
+      <div><b>${h(brl(r.saldoCentavos))}</b><span>Disponível para saque</span></div>
     </div>
+    <div class="cartao saque" style="margin-top:12px">
+      ${r.saques.some((x) => x.status === 'solicitado' || x.status === 'aprovado')
+        ? `<p style="margin:0"><strong>Saque pedido!</strong> Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</p>`
+        : r.saldoCentavos >= r.saqueMinimoCentavos
+          ? `<button class="botao botao-ouro" type="button" id="abrir-saque">SACAR ${h(brl(r.saldoCentavos))}</button>
+             <small>Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`
+          : `<button class="botao botao-claro" type="button" disabled>SACAR</button>
+             <small>O saque fica disponível a partir de ${h(brl(r.saqueMinimoCentavos))}. Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`}
+      <form class="form" id="form-saque" hidden novalidate style="margin-top:14px;box-shadow:none;padding:0">
+        <div class="campo"><label for="pix-tipo">Tipo da chave Pix</label>
+          <select id="pix-tipo" name="tipo"><option value="cpf">CPF</option><option value="telefone">Celular</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
+        <div class="campo"><label for="pix-chave">Chave Pix</label><input id="pix-chave" name="chave" type="text" autocomplete="off" maxlength="140" required></div>
+        <div class="aviso" role="note">${I.check}<span>O Pix precisa estar no seu nome: <strong>${h(USUARIO.name)}</strong>. Não pagamos para chave de outra pessoa.</span></div>
+        <label class="aceite"><input type="checkbox" name="emMeuNome" required> <span>Confirmo que esta chave Pix está no meu nome.</span></label>
+        <p class="erro-form" role="alert"></p>
+        <button class="botao botao-rosa" type="submit">CONFIRMAR SAQUE</button>
+      </form>
+    </div>
+    ${r.saques.length ? `<h2 class="secao">Seus saques</h2><ul class="lista-amigas">${r.saques.map((x) => `<li><strong>${h(brl(x.valorCentavos))}</strong><span>${
+      x.status === 'pago' ? `Pago em ${h(new Date(x.pagoEm).toLocaleDateString('pt-BR'))}`
+      : x.status === 'recusado' ? `Não pago: ${h(x.motivo || '')} O valor voltou para o seu saldo.`
+      : `Pedido em ${h(new Date(x.em).toLocaleDateString('pt-BR'))} · aguardando pagamento`}</span></li>`).join('')}</ul>` : ''}
     <h2 class="secao">Suas indicações (${r.amigas.length})</h2>
     ${r.amigas.length ? `<ul class="lista-amigas">${r.amigas.map((a) => `<li><strong>${h(a.nome)}</strong><span>${a.comissao ? h(STATUS[a.comissao] || a.comissao) : 'cadastrou · ainda não comprou'}</span></li>`).join('')}</ul>`
       : '<div class="vazio">Nenhuma amiga se cadastrou pelo seu link ainda.</div>'}`;
   $('#copiar-link').addEventListener('click', () => copiar(r.link));
+  const fs = $('#form-saque');
+  $('#abrir-saque')?.addEventListener('click', (e) => { e.currentTarget.remove(); fs.hidden = false; fs.chave.focus(); });
+  fs.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('.erro-form', fs); erro.textContent = '';
+    if (!fs.chave.value.trim()) { erro.textContent = 'Digite a sua chave Pix.'; return; }
+    if (!fs.emMeuNome.checked) { erro.textContent = 'Confirme que a chave Pix está no seu nome.'; return; }
+    const btn = $('button[type=submit]', fs); btn.disabled = true;
+    try {
+      const s = await api('/api/indicacao/saque', { method: 'POST', body: { tipo: fs.tipo.value, chave: fs.chave.value, emMeuNome: true } });
+      toast(`Saque de ${brl(s.valorCentavos)} pedido! Pagamos em até ${s.prazoDias} dias.`);
+      paginaIndicar();
+    } catch (err) { erro.textContent = err.message; btn.disabled = false; }
+  });
 }
 
 // ───── Perguntas frequentes ─────

@@ -392,3 +392,6 @@ ul.etapas.cartao { padding: 16px; }
 .lista-amigas li { background:var(--branco); border-radius:var(--raio-p); box-shadow:var(--sombra); padding:12px 14px; display:flex; flex-direction:column; gap:2px; }
 .lista-amigas span { font-size:13px; color:var(--texto-suave); }
 .grupo-botoes .botao svg { width:18px; height:18px; vertical-align:-3px; }
+.cartao.saque { display:flex; flex-direction:column; gap:8px; }
+.cartao.saque small { color:var(--texto-suave); font-size:13px; text-align:center; }
+.cartao.saque select { font:inherit; padding:12px; border-radius:12px; border:2px solid var(--rosa-claro); background:#fff; width:100%; }
