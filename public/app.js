@@ -313,10 +313,6 @@ async function paginaManual() {
           ${v.apoio ? `<div class="apoio texto">${textoParaHtml(v.apoio)}</div>` : ''}
         </div>`).join('')}</div>`).join('')}
     ${todosProdutos.length ? `<h2 class="secao">Sugestões de produtos</h2><div class="apoio texto">${produtosSugeridos({ produtos: todosProdutos, avisoProdutos: videos.find((v) => v.avisoProdutos)?.avisoProdutos }).replace(/^\s*<h2>[^<]*<\/h2>/, '')}</div>` : ''}
-    ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
-      <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
-        <details class="guia" open><summary>${h(v.titulo)}</summary><div class="guia-corpo">${guiaEmEtapas(v.passoAPasso)}</div></details>`).join('')}</div>` : ''}
-    ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.
   app.querySelectorAll('.aula').forEach((a) => a.addEventListener('click', (e) => {
