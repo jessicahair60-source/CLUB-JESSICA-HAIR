@@ -10,6 +10,7 @@ import type { Env } from './env.js';
 import { loadUser, SESSION_COOKIE } from './auth.js';
 import { publicRoutes } from './routes/public.js';
 import { adminRoutes } from './routes/admin.js';
+import { gestaoRoutes } from './routes/gestao.js';
 
 export interface AppDeps {
   db: Db;
@@ -87,6 +88,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   await publicRoutes(app, deps);
   await adminRoutes(app, deps);
+  await gestaoRoutes(app, deps);
 
   await app.register(fastifyStatic, {
     root: PUBLIC_DIR,
@@ -106,6 +108,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (path.startsWith('api/')) return reply.code(404).send({ erro: 'Não encontrado.' });
     // Painel da equipe e app das clientes são páginas separadas.
     if (path === 'admin' || path.startsWith('admin/')) return reply.type('text/html').sendFile('admin.html');
+    if (path === 'gestao' || path === 'gestao/') return reply.type('text/html').sendFile('gestao.html');
     return reply.type('text/html').sendFile('index.html');
   });
 
