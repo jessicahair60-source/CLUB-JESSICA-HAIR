@@ -280,7 +280,7 @@ async function paginaManual() {
             <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
             ${v.legenda && !v.passoAPasso?.length ? `<small>${h(v.legenda)}</small>` : ''}
           </a>
-          ${v.passoAPasso?.length ? `<details class="guia"><summary>Ver o passo a passo</summary><ol class="etapas">${v.passoAPasso.map(passoComDesenho).join('')}</ol></details>` : ''}
+          ${v.passoAPasso?.length ? `<details class="guia" open><summary>Passo a passo</summary><ol class="etapas">${v.passoAPasso.map(passoComDesenho).join('')}</ol></details>` : ''}
         </div>`).join('')}</div>`).join('')}
     ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
