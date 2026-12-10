@@ -16,6 +16,10 @@ describe('manual de cuidados e painel', () => {
     expect(v).toHaveLength(8);
     expect(v.filter((x: any) => x.passo === 1).map((x: any) => x.youtube)).toEqual(['in0BagvzHKk', 'UqNP1R6jgHY', 'FDL83gxUhdQ', 'FqjdN2AqhW8']);
     expect(v[7]).toMatchObject({ passo: 2, titulo: 'Fibra lisa', youtube: 'RClYwVD1S18' });
+    // Cada fibra tem passo a passo curto com desenho; as aulas do passo 1 não têm.
+    expect(v.filter((x: any) => x.passo === 2).every((x: any) => x.passoAPasso.length >= 5 && x.passoAPasso.every((e: any) => e.desenho && e.texto))).toBe(true);
+    expect(v[0].passoAPasso).toEqual([]);
+    expect(r.json().dicas.length).toBe(5);
   });
 
   it('painel exige login e papel certo', async () => {

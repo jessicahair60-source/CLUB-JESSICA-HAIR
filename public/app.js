@@ -239,34 +239,53 @@ async function paginaVip() {
 }
 
 // ───── Manual ─────
+// ───── Desenhos do passo a passo do manual ─────
+const desenho = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const R = 'fill="#FBD3E4"', O = 'fill="#F6DFA4"';
+const ILUSTRA = {
+  shampoo: desenho(`<path d="M20 8h8M24 8v5M21 13h6v4h-6z" ${O}/><path d="M17 17h14a2 2 0 0 1 2 2v19a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V19a2 2 0 0 1 2-2z" ${R}/><path d="M19 26h10M19 31h7"/><circle cx="36" cy="11" r="2.5"/><circle cx="40" cy="18" r="1.8"/>`),
+  condicionador: desenho(`<path d="M18 6h12v6H18z" ${O}/><path d="M16 12h16l-2 28a3 3 0 0 1-3 2h-6a3 3 0 0 1-3-2z" ${R}/><path d="M20 22h8M21 27h6"/>`),
+  toalha: desenho(`<path d="M8 14h32v20H8z" ${R}/><path d="M8 20h32M8 28h32"/><path d="M14 34v6M22 34v6M30 34v6M36 34v6" stroke-width="1.6"/>`),
+  escova: desenho(`<rect x="13" y="5" width="22" height="24" rx="11" ${R}/><path d="M24 29v14"/><path d="M21 33h6v10h-6z" ${O}/><g stroke-width="2.4"><path d="M19 12v.1M24 10v.1M29 12v.1M18 17v.1M24 16v.1M30 17v.1M19 22v.1M24 22v.1M29 22v.1"/></g>`),
+  pente: desenho(`<path d="M6 16h36v8H6z" ${O}/><path d="M10 24v14M15 24v14M20 24v14M25 24v14M30 24v14M35 24v10M39 24v8"/>`),
+  chapinha: desenho(`<path d="M8 38 30 10l4 3-20 28z" ${R}/><path d="M14 41 36 14l4 3-20 27z" ${O}/><path d="M33 9l3-4M39 16l4-2"/>`),
+  babyliss: desenho(`<path d="M10 38l6-6" stroke-width="4"/><rect x="17" y="12" width="9" height="22" rx="4.5" transform="rotate(45 21.5 23)" ${R}/><path d="M28 8c4 0 6 3 4 6s-6 3-4 7 6 3 4 7" stroke-width="1.8"/>`),
+  secador: desenho(`<path d="M8 16a10 10 0 0 1 10-8h14v16H18A10 10 0 0 1 8 16z" ${R}/><circle cx="18" cy="16" r="4"/><path d="M32 10l6-2v16l-6-2"/><path d="M22 24l-2 16h6l2-16" ${O}/><path d="M42 12h3M42 16h4M42 20h3"/>`),
+  creme: desenho(`<path d="M10 22h28v14a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" ${R}/><path d="M9 18h30v4H9z" ${O}/><path d="M18 18c0-5 3-8 6-8s4 2 3 4-4 1-3 4"/><path d="M17 30h14"/>`),
+  borrifador: desenho(`<path d="M16 20h14v18a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" ${R}/><path d="M19 12h9l4 4h-6v4h-6z" ${O}/><path d="M36 10l4-2M36 15h5M36 20l4 2" stroke-width="1.8"/>`),
+  lua: desenho(`<path d="M30 8a14 14 0 1 0 10 22A12 12 0 0 1 30 8z" ${O}/><path d="M12 10v4M10 12h4M38 6v3M36.5 7.5h3" stroke-width="1.8"/>`),
+  dedos: desenho(`<path d="M16 26V12a3 3 0 0 1 6 0v10M22 20v-6a3 3 0 0 1 6 0v8M28 20a3 3 0 0 1 6 0v8c0 8-5 14-12 14-5 0-8-3-10-7l-4-7a3 3 0 0 1 5-3l3 4" ${R}/>`),
+  termometro: desenho(`<path d="M20 30V10a4 4 0 0 1 8 0v20a8 8 0 1 1-8 0z" ${R}/><circle cx="24" cy="36" r="4" fill="#B5005A" stroke="none"/><path d="M24 34V18"/><path d="M32 12h6M32 18h4M32 24h6"/>`),
+  tesoura: desenho(`<circle cx="14" cy="34" r="5" ${R}/><circle cx="26" cy="38" r="5" ${R}/><path d="M17 30 32 8M23 34 36 14"/><path d="M34 26l10 10M44 26 34 36" stroke="#B5005A" stroke-width="3"/>`),
+  onda: desenho(`<path d="M4 30c4-4 8-4 12 0s8 4 12 0 8-4 12 0 4 2 4 2v10H4z" ${R}/><path d="M4 20c4-4 8-4 12 0s8 4 12 0 8-4 12 0"/><circle cx="36" cy="9" r="4" ${O}/>`),
+};
+const passoComDesenho = (e) => `<li>${ILUSTRA[e.desenho] ? `<span class="desenho">${ILUSTRA[e.desenho]}</span>` : '<span class="desenho"></span>'}<span>${h(e.texto)}</span></li>`;
+
 const PASSOS_VIDEO = {
   1: ['Comece por aqui', 'Assista na ordem, do primeiro ao último.'],
   2: ['Cuidados com a sua fibra no dia a dia', 'Assista só o vídeo da fibra que você comprou.'],
 };
 
 async function paginaManual() {
-  const { categorias, videos = [] } = await api('/api/manual');
+  const { videos = [], dicas = [] } = await api('/api/manual');
   const passos = [...new Set(videos.map((v) => v.passo))];
   app.innerHTML = `
     <h1 class="pagina-titulo">Manual de cuidados</h1>
     <p class="pagina-sub">Aulas em vídeo para cuidar do seu cabelo em casa e mantê-lo sempre lindo e duradouro.</p>
     ${passos.map((n) => `
       <div class="passo-video"><span class="num">${n}</span><div><small>PASSO ${n}</small><h2>${h(PASSOS_VIDEO[n]?.[0] || '')}</h2><p>${h(PASSOS_VIDEO[n]?.[1] || '')}</p></div></div>
-      <div class="videos">${videos.filter((v) => v.passo === n).map((v) => `
-        <a class="video" href="https://www.youtube.com/watch?v=${h(v.youtube)}" target="_blank" rel="noopener" data-video="${h(v.youtube)}" data-titulo="${h(v.titulo)}">
-          <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
-          ${v.legenda ? `<small>${h(v.legenda)}</small>` : ''}
-        </a>`).join('')}</div>`).join('')}
-    <h2 class="secao">Mais conteúdos</h2>
-    <div class="lista">${categorias.map((c) => `
-      <a class="item" href="/manual/${encodeURIComponent(c.slug)}">
-        ${c.capa ? `<img class="mini" src="${h(c.capa)}" alt="" loading="lazy">` : `<span class="mini">${I.livro}</span>`}
-        <span class="txt"><strong>${h(c.titulo)}</strong><small>${c.artigos ? `${c.artigos} ${c.artigos === 1 ? 'conteúdo' : 'conteúdos'}` : 'Em breve'}</small></span>
-        ${I.seta}
-      </a>`).join('')}</div>
+      <div class="aulas">${videos.filter((v) => v.passo === n).map((v) => `
+        <div class="aula-bloco">
+          <a class="aula" href="https://www.youtube.com/watch?v=${h(v.youtube)}" target="_blank" rel="noopener" data-video="${h(v.youtube)}" data-titulo="${h(v.titulo)}">
+            <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
+            ${v.legenda && !v.passoAPasso?.length ? `<small>${h(v.legenda)}</small>` : ''}
+          </a>
+          ${v.passoAPasso?.length ? `<details class="guia"><summary>Ver o passo a passo</summary><ol class="etapas">${v.passoAPasso.map(passoComDesenho).join('')}</ol></details>` : ''}
+        </div>`).join('')}</div>`).join('')}
+    ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.
-  app.querySelectorAll('.video').forEach((a) => a.addEventListener('click', (e) => {
+  app.querySelectorAll('.aula').forEach((a) => a.addEventListener('click', (e) => {
     if (a.classList.contains('tocando')) return;
     e.preventDefault();
     const f = document.createElement('iframe');
@@ -304,6 +323,7 @@ function textoParaHtml(texto) {
   const blocos = String(texto || '').replace(/\r/g, '').split(/\n\s*\n/);
   return blocos.map((b) => {
     const linhas = b.split('\n').filter((l) => l.trim());
+    if (linhas.length === 1 && /^##\s+/.test(linhas[0])) return `<h2>${h(linhas[0].replace(/^##\s+/, ''))}</h2>`;
     if (linhas.length && linhas.every((l) => /^\s*[-•*]\s+/.test(l))) {
       return `<ul>${linhas.map((l) => `<li>${h(l.replace(/^\s*[-•*]\s+/, ''))}</li>`).join('')}</ul>`;
     }
