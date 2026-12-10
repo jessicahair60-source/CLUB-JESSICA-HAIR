@@ -283,7 +283,7 @@ function produtosSugeridos(v) {
   const grupos = [...new Set(v.produtos.map((p) => p.grupo))];
   return `<h2>Sugestões de produtos</h2>
     ${grupos.map((g) => { const nota = v.produtos.find((p) => p.grupo === g && p.notaGrupo)?.notaGrupo; return `<p class="grupo-produto">${h(g)}</p>${nota ? `<p class="nota-grupo">${h(nota)}</p>` : ''}<div class="produtos">${v.produtos.filter((p) => p.grupo === g).map((p) => `
-      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"><figcaption>${h(p.nome)}</figcaption></figure>`).join('')}</div>`; }).join('')}
+      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"></figure>`).join('')}</div>`; }).join('')}
     ${v.avisoProdutos ? `<p class="aviso-produtos">${h(v.avisoProdutos)}</p>` : ''}`;
 }
 
