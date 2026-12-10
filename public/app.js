@@ -487,18 +487,18 @@ async function paginaCatalogo() {
   const c = await config();
   app.innerHTML = `
     <h1 class="pagina-titulo">Catálogo de produtos</h1>
-    <p class="pagina-sub">Veja todos os cabelos da Jessica Hair, com fotos, preços e formas de pagamento.</p>
+    <p class="pagina-sub">Clique no link para acessar o catálogo da loja.</p>
     ${c.storeUrl ? `
     <a class="sucesso" href="${h(c.storeUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
       <span class="ok">${I.sacola}</span>
       <strong style="font-size:20px">Loja Jessica Hair</strong>
-      <span class="botao botao-rosa">VER CATÁLOGO COMPLETO</span>
-    </a>` : `<div class="vazio">${I.sacola}<p style="margin:0"><strong>Catálogo em preparação</strong><br>Enquanto isso, peça o catálogo pelo WhatsApp.</p></div>`}
-    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">TIRAR DÚVIDAS NO WHATSAPP</a></div>` : ''}
-    <div class="cartao" style="margin-top:18px;display:flex;gap:12px;align-items:center">
+      <span class="botao botao-rosa">ACESSAR O CATÁLOGO</span>
+    </a>` : `<div class="vazio">${I.sacola}<p style="margin:0"><strong>Catálogo em preparação</strong><br>Enquanto isso, peça o catálogo pelo WhatsApp.</p></div>
+    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">PEDIR O CATÁLOGO NO WHATSAPP</a></div>` : ''}`}
+    <a class="cartao" href="/beneficios" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit">
       <span style="color:var(--rosa);flex:none;width:32px">${I.coroa}</span>
-      <span style="font-size:14px">Clientes VIP têm preços especiais em produtos selecionados. <a href="/beneficios">Conheça o clube</a>.</span>
-    </div>`;
+      <span style="font-size:15px"><strong>Quer ser VIP e ter mais descontos?</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Clique aqui</span></span>
+    </a>`;
 }
 
 // ───── Perguntas frequentes ─────
