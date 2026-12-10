@@ -458,3 +458,106 @@ ul.etapas.cartao { padding: 16px; }
 .h-ganhe strong { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; }
 .h-ganhe small { font-size: 15px; font-weight: 700; color: var(--rosa); }
 .h-ganhe .seta { margin-left: auto; width: 22px; flex: none; }
+
+/* ═════════════ Acabamento premium (pedido da Jessica em 10/12/2026) ═════════════ */
+:root {
+  --vinho: #3D0A22;
+  --vinho-2: #5C0631;
+  --magenta: #A51D5A;
+  --rosa: #A51D5A;
+  --texto: #4A1230;
+  --texto-suave: #8A5A70;
+  --fundo: #FBF3F6;
+  --rosa-claro: #F6D9E6;
+  --ouro: #E9CF86;
+  --ouro-escuro: #A97F2C;
+  --metal: linear-gradient(135deg, #8A6420 0%, #E9CF86 24%, #B48A35 46%, #F6E7B4 64%, #A97F2C 100%);
+  --fio-ouro: rgba(169, 127, 44, 0.22);
+  --sombra: 0 14px 34px -18px rgba(61, 10, 34, 0.28), 0 2px 6px rgba(61, 10, 34, 0.04);
+  --sombra-forte: 0 22px 44px -20px rgba(61, 10, 34, 0.45);
+  --raio: 22px;
+  --serifa: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+body { background: radial-gradient(120% 60% at 50% 0%, #FFF8FB 0%, var(--fundo) 55%) fixed, var(--fundo); letter-spacing: 0.005em; }
+
+/* Títulos com serifa elegante */
+.pagina-titulo, h2.secao, .h-titulo, .h-hero h1, .h-sorteio h2, .h-fidelidade h2, .h-economia .h-titulo,
+.entrada .pagina-titulo, .gaveta h2, .janela h2 { font-family: var(--serifa); font-weight: 700; letter-spacing: 0; color: var(--vinho); }
+.pagina-titulo { font-size: 30px; margin-top: 28px; }
+.pagina-titulo::after { content: ''; display: block; width: 56px; height: 2px; margin-top: 10px; background: var(--metal); border-radius: 2px; }
+.entrada .pagina-titulo::after { margin-left: auto; margin-right: auto; }
+h2.secao { font-size: 22px; }
+.h-olho { letter-spacing: 0.2em; font-size: 12px; background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Topo e menu */
+.topo { background: linear-gradient(115deg, #2B0618 0%, var(--vinho-2) 55%, #7E1443 100%); box-shadow: 0 8px 24px -10px rgba(43, 6, 24, 0.6); }
+.topo::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--metal); opacity: 0.7; }
+.logo .coroa { color: #E9CF86; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+.logo .club { color: #E9CF86; }
+.menu { background: rgba(43, 6, 24, 0.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 -10px 30px -12px rgba(43, 6, 24, 0.55); }
+.menu::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--metal); opacity: 0.55; }
+.menu a { color: rgba(255, 255, 255, 0.62); letter-spacing: 0.02em; }
+.menu a[aria-current=page] { color: #F6E7B4; }
+.menu a[aria-current=page] svg { color: #E9CF86; filter: drop-shadow(0 0 6px rgba(233, 207, 134, 0.45)); }
+
+/* Botões */
+.botao { border-radius: 999px; letter-spacing: 0.06em; transition: transform .15s ease, box-shadow .2s ease; }
+.botao:active { transform: translateY(1px) scale(0.99); }
+.botao-ouro { background: linear-gradient(135deg, #B48A35 0%, #F3DC98 30%, #E9CF86 52%, #C9A04A 78%, #F6E7B4 100%); color: #3D0A22; box-shadow: 0 10px 22px -10px rgba(140, 100, 32, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+.botao-rosa { background: linear-gradient(135deg, #7E1443 0%, var(--magenta) 55%, #C42A6E 100%); box-shadow: 0 12px 24px -12px rgba(126, 20, 67, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.botao-claro { background: linear-gradient(#fff, #fff) padding-box, var(--metal) border-box; border: 1.5px solid transparent; color: var(--vinho); }
+
+/* Cartões com fio dourado */
+.cartao, .form, .vazio, .sucesso, .h-vant, .h-card, .h-economia, .h-instalar, .produto-loja, .numeros-cliente div, .lista-amigas li, .faq-item {
+  border: 1px solid var(--fio-ouro); box-shadow: var(--sombra);
+}
+.h-vant, .h-card { padding: 22px 12px 18px; transition: transform .2s ease, box-shadow .2s ease; }
+.h-vant:active, .h-card:active { transform: scale(0.98); }
+.h-vant .ic, .h-instalar .ic, .h-ganhe .ic, .sucesso .ok, .passo-icone {
+  background: linear-gradient(#FBEAF2, #FBEAF2) padding-box, var(--metal) border-box; border: 1.5px solid transparent;
+}
+.h-card .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#FBEAF2, #FBEAF2) padding-box, var(--metal) border-box; border: 1.5px solid transparent; }
+.h-card .ic svg { width: 24px; height: 24px; }
+.h-vant strong { font-family: var(--serifa); font-size: 23px; color: var(--magenta); }
+.h-card strong { font-family: var(--serifa); font-size: 18px; color: var(--vinho); }
+.h-vant small, .h-card small { font-size: 13px; letter-spacing: 0.02em; }
+.h-card small { text-transform: uppercase; letter-spacing: 0.12em; font-size: 10.5px; color: var(--ouro-escuro); font-weight: 700; }
+
+/* Topo da página inicial */
+.h-hero { background: radial-gradient(120% 80% at 85% 0%, #8A1747 0%, rgba(138, 23, 71, 0) 60%), linear-gradient(180deg, #2B0618 0%, var(--vinho-2) 55%, #7E1443 100%); padding: 30px 22px 34px; position: relative; overflow: hidden; border-bottom-left-radius: 28px; border-bottom-right-radius: 28px; }
+.h-hero::before { content: ''; position: absolute; right: -40px; top: -30px; width: 220px; height: 140px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 16'%3E%3Cpath fill='%23E9CF86' d='M1 4l6 5 6-8 6 8 6-5-2 11H3z'/%3E%3C/svg%3E"); opacity: 0.07; transform: rotate(12deg); }
+.h-hero h1 { font-size: 34px; line-height: 1.1; color: #fff; }
+.h-hero h1::after { content: ''; display: block; width: 64px; height: 2px; margin-top: 14px; background: var(--metal); }
+.h-ola { font-family: var(--serifa); font-style: italic; font-weight: 600; font-size: 17px; color: #F6E7B4; opacity: 1; }
+.h-foto { border-radius: 22px; padding: 3px; background: var(--metal); }
+.h-preco { font-family: var(--serifa); }
+.h-preco b { font-family: var(--serifa); background: var(--metal); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.h-titulo { font-size: 26px; }
+
+/* Faixas especiais */
+.h-ganhe { background: linear-gradient(135deg, #FFF8E8 0%, #F6E7B4 45%, #E9CF86 100%); border: 1px solid rgba(169, 127, 44, 0.35); }
+.h-ganhe strong { font-family: var(--serifa); font-size: 19px; }
+.h-sorteio { background: radial-gradient(110% 90% at 100% 0%, #7E1443 0%, rgba(126, 20, 67, 0) 55%), linear-gradient(160deg, #3D0A22, #1C0410); border: 1px solid rgba(233, 207, 134, 0.25); }
+.h-sorteio h2 { color: #fff; font-size: 30px; }
+.h-sorteio small { color: #E9CF86; }
+.h-fidelidade { background: linear-gradient(160deg, #FCEAF2, #F6D9E6); border: 1px solid var(--fio-ouro); box-shadow: var(--sombra); }
+.h-fidelidade h2 { font-size: 24px; }
+.h-selos span { box-shadow: 0 6px 14px -8px rgba(61, 10, 34, 0.35); border: 1px solid rgba(169, 127, 44, 0.2); }
+.h-selos span.cheio { background: linear-gradient(135deg, #7E1443, var(--magenta)); border-color: #E9CF86; }
+.h-fidelidade > strong, .h-eco-prod b { font-family: var(--serifa); }
+.h-eco-prod strong { font-family: var(--serifa); font-size: 17px; }
+.aviso-vip { border: 1px solid rgba(169, 127, 44, 0.35); }
+.produto-loja .nome { font-family: var(--serifa); font-size: 15px; font-weight: 600; }
+.produto-loja .preco-vip { color: var(--magenta); }
+
+/* Campos */
+.campo input[type=text], .campo input[type=tel], .campo input[type=email], .campo input[type=password], .campo textarea, .campo select { border-radius: 14px; border-color: #EBD3DE; background: #FFFBFD; }
+.campo input:focus, .campo textarea:focus, .campo select:focus { border-color: #B48A35; box-shadow: 0 0 0 4px rgba(233, 207, 134, 0.25); }
+.aviso { background: #FBEAF2; border: 1px solid #F1D2E0; }
+
+/* Gaveta dos benefícios */
+.gaveta { border-top: 2px solid #E9CF86; }
+.h-instalar .ic { border-radius: 50%; display: grid; place-items: center; width: 52px; height: 52px; }
+.h-instalar .ic svg { width: 24px; height: 24px; }
+.h-instalar strong { font-family: var(--serifa); }
+.aula .tela { box-shadow: var(--sombra); }
