@@ -190,26 +190,37 @@ async function paginaInicio() {
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
   const selos = Math.min(meu.selos || 0, n);
+  const porDia = c.vipPriceCents ? Math.ceil(c.vipPriceCents / 30) : 0;
   app.innerHTML = `
     <section class="j-hero">
       <img class="j-hero-foto" src="${h(c.heroUrl || '/inicio/modelo-topo.webp')}" alt="">
       <div class="j-hero-texto">
-        <h1>Bem-vinda à<br>Jessica Hair!</h1>
-        <p>Sua central de cuidados, atendimento e benefícios exclusivos.</p>
+        <h1>Oi, seja muito bem-vinda${USUARIO?.name ? `, ${h(primeiroNome(USUARIO.name))}` : ''}!</h1>
+        <p>O manual de cuidados fica no final da página. Mas antes, dá uma olhadinha nesses benefícios.</p>
+        <button type="button" class="j-rolar" data-rolar="gratis">${I.livro} Ir para o manual</button>
       </div>
     </section>
 
-    <div class="j-gratis">
-      <a href="/manual"><span class="ic">${I.livro}</span><strong>Manual de Cuidados</strong><small>Acesso gratuito</small></a>
-      <a href="/suporte"><span class="ic">${I.suporte}</span><strong>Suporte ao Cliente</strong><small>Acesso gratuito</small></a>
-    </div>
-
-    ${meu.vip ? cartaoVip(meu) : `
+    ${meu.vip ? `
+    ${cartaoVip(meu)}
+    <section class="j-vip j-sou-vip">
+      <h2><span class="j-coroinha">${I.coroa}</span> Você é VIP!</h2>
+      <p>Seus descontos já estão valendo. Aproveite enquanto escolhe seu próximo cabelo.</p>
+      <a class="j-botao" href="/catalogo">COMPRAR COM DESCONTO <span>${I.seta}</span></a>
+    </section>` : `
     <section class="j-vip">
       <img class="j-vip-coroa" src="/inicio/coroa-vip.webp" alt="">
+      <p class="j-vip-selo">CLUBE VIP</p>
       <h2><span class="j-coroinha">${I.coroa}</span> Quer ser VIP?</h2>
-      <p>Ganhe dinheiro indicando amigas, economize nas suas compras e aproveite benefícios exclusivos!</p>
+      <p>Economize em todas as compras e ainda ganhe dinheiro indicando amigas!</p>
+      <ul class="j-vip-lista">
+        <li>${I.check} <span><b>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</b> em até ${c.vipKitsPorMes || 2} kits por mês</span></li>
+        <li>${I.check} <span><b>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')}</b> por cada compra de amiga indicada</span></li>
+        <li>${I.check} <span><b>${pct}% OFF</b> no kit depois de ${n} compras</span></li>
+        <li>${I.check} <span>Sorteio mensal de <b>cabelo</b></span></li>
+      </ul>
       <p class="j-preco">Apenas <b>${h(brl(c.vipPriceCents))}</b> por mês</p>
+      ${porDia && porDia <= 50 ? `<p class="j-por-dia">Menos de ${h(brl(50))} por dia</p>` : ''}
       <a class="j-botao" href="/vip">QUERO SER VIP <span>${I.seta}</span></a>
     </section>`}
 
@@ -221,6 +232,17 @@ async function paginaInicio() {
       <button type="button" data-beneficio="fidelidade"><span class="ic">${icoSelo}</span><strong>Cartão Fidelidade</strong><small>A cada compra, um selo. Na ${n}ª, <b>${pct}% OFF</b></small></button>
     </div>
 
+    ${meu.vip ? '' : `
+    <a class="j-faixa-vip" href="/vip">
+      <span><strong>Comece a economizar hoje</strong><small>Assine o Clube VIP por ${h(brl(c.vipPriceCents))}/mês</small></span>
+      <span class="j-faixa-botao">Assinar ${I.seta}</span>
+    </a>`}
+
+    <h2 class="j-titulo" id="gratis">Acesso gratuito</h2>
+    <div class="j-gratis">
+      <a href="/manual"><span class="ic">${I.livro}</span><strong>Manual de Cuidados</strong><small>Acesso gratuito</small></a>
+      <a href="/suporte"><span class="ic">${I.suporte}</span><strong>Suporte ao Cliente</strong><small>Acesso gratuito</small></a>
+    </div>
     <nav class="j-mais" aria-label="Mais atalhos">
       <a href="/rastreio">${I.caminhao} Rastrear pedido</a>
       <a href="/pedidos">${I.caixa} Meus pedidos</a>
@@ -961,7 +983,7 @@ const revelar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduce
   : null;
 function prepararRevelar() {
   if (!revelar) return;
-  app.querySelectorAll('.j-titulo, .j-beneficios, .j-mais').forEach((el) => {
+  app.querySelectorAll('.j-titulo, .j-beneficios, .j-faixa-vip, .j-gratis, .j-mais').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // o que já está na tela não pisca
     el.classList.add('revelar'); revelar.observe(el);
   });
@@ -974,6 +996,8 @@ function ir(url) {
 }
 
 document.addEventListener('click', (e) => {
+  const rolar = e.target.closest('[data-rolar]');
+  if (rolar) { document.getElementById(rolar.dataset.rolar)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const benef = e.target.closest('[data-beneficio]');
   if (benef) { abrirBeneficio(benef.dataset.beneficio); return; }
   const a = e.target.closest('a[href]');
