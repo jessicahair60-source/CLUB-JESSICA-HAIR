@@ -7,7 +7,7 @@ beforeAll(async () => { ctx = await setup(); });
 describe('área gratuita: perguntas frequentes', () => {
   it('começa com as 4 perguntas escritas pela Jessica, na ordem dela', async () => {
     const p = (await ctx.app.inject({ url: '/api/faq', headers: await cliente(ctx.app) })).json().perguntas;
-    expect(p.map((x: any) => x.pergunta)).toEqual(['Posso entrar no mar ou na piscina?', 'Posso passar tintura, botox ou progressiva?', 'Posso cortar a fibra?', 'Posso passar chapinha?', 'Quais são os métodos de colocação?']);
+    expect(p.map((x: any) => x.pergunta)).toEqual(['Posso entrar no mar ou na piscina?', 'Posso passar tintura, botox ou progressiva?', 'Posso cortar a fibra?', 'Posso passar chapinha?', 'Quais são os métodos de colocação?', 'Com que frequência devo lavar a fibra?', 'O que é o revitalizado e quando usar?', 'Como desembaraçar a fibra?', 'Como dormir com a fibra?', 'Posso dormir com a fibra molhada?', 'Qual a temperatura máxima da chapinha e do babyliss?', 'Quanto tempo dura a fibra?', 'Quantos kits eu preciso?', 'Posso reaproveitar a fibra em outra colocação?']);
   });
 
   it('só admin cadastra; pergunta oculta não aparece; tudo vai para a auditoria', async () => {

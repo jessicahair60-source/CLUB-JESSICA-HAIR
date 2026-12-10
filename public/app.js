@@ -293,7 +293,7 @@ const PASSOS_VIDEO = {
 };
 
 async function paginaManual() {
-  const { videos = [], dicas = [], produtos = [] } = await api('/api/manual');
+  const [{ videos = [], produtos = [] }, { perguntas = [] }] = await Promise.all([api('/api/manual'), api('/api/faq').catch(() => ({ perguntas: [] }))]);
   const passos = [...new Set(videos.map((v) => v.passo))];
   // Todas as sugestões juntas, logo depois dos vídeos (pedido da Jessica).
   const ORDEM = ['Shampoo e condicionador', 'Máscara, creme de pentear ou gelatina', 'Queratina líquida', 'Óleo siliconado', 'Escova vazada para desembaraçar', 'Para dormir'];
@@ -313,6 +313,7 @@ async function paginaManual() {
           ${v.apoio ? `<div class="apoio texto">${textoParaHtml(v.apoio)}</div>` : ''}
         </div>`).join('')}</div>`).join('')}
     ${todosProdutos.length ? `<h2 class="secao">Sugestões de produtos</h2><div class="apoio texto">${produtosSugeridos({ produtos: todosProdutos, avisoProdutos: videos.find((v) => v.avisoProdutos)?.avisoProdutos }).replace(/^\s*<h2>[^<]*<\/h2>/, '')}</div>` : ''}
+    ${perguntas.length ? `<h2 class="secao">Perguntas frequentes</h2>${listaPerguntas(perguntas)}` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.
   app.querySelectorAll('.aula').forEach((a) => a.addEventListener('click', (e) => {
@@ -471,13 +472,15 @@ async function paginaCatalogo() {
 }
 
 // ───── Perguntas frequentes ─────
+const listaPerguntas = (perguntas) => `<div class="faq">${perguntas.map((p) => `
+      <details class="faq-item"><summary>${h(p.pergunta)}</summary><div class="faq-resposta">${textoParaHtml(p.resposta)}</div></details>`).join('')}</div>`;
+
 async function paginaPerguntas() {
   const [{ perguntas }, c] = await Promise.all([api('/api/faq'), config()]);
   app.innerHTML = `
     <h1 class="pagina-titulo">Perguntas frequentes</h1>
     <p class="pagina-sub">As dúvidas mais comuns das nossas clientes.</p>
-    ${perguntas.length ? `<div class="faq">${perguntas.map((p) => `
-      <details class="faq-item"><summary>${h(p.pergunta)}</summary><div class="faq-resposta">${textoParaHtml(p.resposta)}</div></details>`).join('')}</div>`
+    ${perguntas.length ? listaPerguntas(perguntas)
       : `<div class="vazio">${I.pergunta}<p style="margin:0"><strong>Em preparação</strong><br>Estamos reunindo as perguntas mais comuns.</p></div>`}
     <h2 class="secao">Não achou sua resposta?</h2>
     <div class="grupo-botoes" style="margin-top:0">
