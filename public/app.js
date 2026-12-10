@@ -189,61 +189,56 @@ async function paginaInicio() {
   const pct = c.loyaltyDiscountPercent || 50;
   const selos = Math.min(meu.selos || 0, n);
   app.innerHTML = `
-    <section class="m-hero">
-      <img class="m-hero-foto" src="${h(c.heroUrl || '/inicio/topo.webp')}" alt="Jessica, da Jessica Hair">
-      <div class="m-hero-texto">
-        <p class="m-bemvinda">Bem-vinda ao</p>
+    <section class="l-hero">
+      <div class="l-foto"><img src="${h(c.heroUrl || '/inicio/topo.webp')}" alt="Jessica, da Jessica Hair"></div>
+      <div class="l-hero-texto">
+        <p class="l-rotulo">${USUARIO?.name ? `Olá, ${h(primeiroNome(USUARIO.name))}` : 'Bem-vinda'}</p>
         <h1>Jessica Hair Club</h1>
-        <p class="m-sub">Beleza, economia e recompensas exclusivas para você!</p>
+        <p class="l-sub">Beleza, economia e recompensas para você.</p>
         ${meu.vip ? `
-          <p class="m-pilula"><small>Você é</small><b>VIP</b></p>
-          <a class="botao botao-ouro m-botao" href="/catalogo">${I.coroa} COMPRAR <span class="m-seta">${I.seta}</span></a>` : `
-          <p class="m-pilula"><small>Por apenas</small><b>${h(brl(c.vipPriceCents))}</b><span>/mês</span></p>
-          <a class="botao botao-ouro m-botao" href="/vip">${I.coroa} QUERO SER VIP <span class="m-seta">${I.seta}</span></a>`}
+          <a class="l-botao" href="/catalogo">Comprar com desconto</a>` : `
+          <p class="l-preco"><span>VIP por</span> <b>${h(brl(c.vipPriceCents))}</b> <span>/mês</span></p>
+          <a class="l-botao" href="/vip">Quero ser VIP</a>`}
       </div>
     </section>
 
     ${meu.vip ? cartaoVip(meu) : ''}
 
-    <h2 class="m-titulo"><span>Vantagens exclusivas do Clube VIP</span></h2>
-    <div class="m-vantagens">
-      <button type="button" class="m-vant" data-beneficio="ofertas"><span class="ic">${icoPorcento}</span><strong>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits todos os meses</small></button>
-      <button type="button" class="m-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></button>
-      <a class="m-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique e ganhe</strong><small>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')} por cabelo indicado</small></a>
-      <a class="m-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
+    <p class="l-secao">Vantagens VIP</p>
+    <div class="l-vantagens">
+      <button type="button" class="l-vant" data-beneficio="ofertas"><span class="ic">${icoPorcento}</span><strong>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits por mês</small></button>
+      <button type="button" class="l-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>Após ${n} compras</small></button>
+      <a class="l-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique</strong><small>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')} por indicação</small></a>
+      <a class="l-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas</strong><small>Exclusivas VIP</small></a>
     </div>
 
-    <section class="m-sorteio">
+    <section class="l-sorteio">
       <img src="/inicio/sorteio-presente.webp" alt="">
       <div>
-        <p class="m-faixa">Sorteios Mensais</p>
-        <h2>Concorra a cabelos incríveis!</h2>
-        <p>Exclusivo para assinantes VIP</p>
-        <small>Em breve. Sujeito a regulamento.</small>
+        <p class="l-rotulo">Em breve</p>
+        <h2>Sorteios mensais de cabelos</h2>
+        <small>Exclusivo para VIP. Sujeito a regulamento.</small>
       </div>
     </section>
 
-    <section class="m-fidelidade">
-      <span class="m-fid-ic">${icoCartao}</span>
-      <div class="m-fid-texto">
-        <h2>Cartão Fidelidade VIP</h2>
-        <p>Compre ${n} kits elegíveis e ganhe <b>${pct}% de desconto</b> no próximo!</p>
+    <section class="l-fidelidade">
+      <div class="l-fid-topo">
+        <div><h2>Cartão fidelidade</h2><p>${n} compras = ${pct}% OFF na próxima</p></div>
+        <span class="l-fid-conta"><b>${selos}</b>/${n}</span>
       </div>
-      <div class="m-fid-selos" aria-label="${selos} de ${n} compras">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <p class="m-fid-conta"><span><b>${selos}</b> de ${n}</span><small>compras</small></p>
+      <div class="l-fid-selos" aria-label="${selos} de ${n} compras">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
     </section>
 
-    <h2 class="m-titulo"><span>Tudo que você precisa, em um só lugar</span></h2>
-    <div class="m-atalhos">
-      ${[['/catalogo', 'Comprar Cabelos', I.sacola], ['/manual', 'Manual de Cuidados', I.livro], ['/rastreio', 'Rastrear Pedido', I.caminhao],
-         ['/suporte', 'Suporte ao Cliente', I.suporte], ['/perguntas', 'Dúvidas Frequentes', icoEstrela], ['/pedidos', 'Meus Pedidos', I.caixa]]
+    <p class="l-secao">Acesso gratuito</p>
+    <div class="l-atalhos">
+      ${[['/catalogo', 'Comprar', I.sacola], ['/manual', 'Manual', I.livro], ['/rastreio', 'Rastrear', I.caminhao],
+         ['/suporte', 'Suporte', I.suporte], ['/perguntas', 'Dúvidas', icoEstrela], ['/pedidos', 'Pedidos', I.caixa]]
         .map(([href, t, ic]) => `<a href="${href}"><span class="ic">${ic}</span><strong>${t}</strong></a>`).join('')}
     </div>
 
-    <a class="m-app" href="/instalar">
-      <img src="/inicio/app-celular.webp" alt="">
-      <span><strong>Baixe o nosso aplicativo</strong><small>Tenha o Jessica Hair Club na palma da sua mão, com ainda mais praticidade!</small></span>
-      <span class="m-app-botao">${I.baixar} Instalar</span>
+    <a class="l-app" href="/instalar">
+      <span><strong>Tenha o app no celular</strong><small>Instale grátis em poucos segundos.</small></span>
+      <span class="l-app-botao">${I.baixar}</span>
     </a>
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
 }
@@ -979,7 +974,7 @@ const revelar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduce
   : null;
 function prepararRevelar() {
   if (!revelar) return;
-  app.querySelectorAll('.m-titulo, .m-vantagens, .m-sorteio, .m-fidelidade, .m-atalhos, .m-app').forEach((el) => {
+  app.querySelectorAll('.l-secao, .l-vantagens, .l-sorteio, .l-fidelidade, .l-atalhos, .l-app').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // o que já está na tela não pisca
     el.classList.add('revelar'); revelar.observe(el);
   });

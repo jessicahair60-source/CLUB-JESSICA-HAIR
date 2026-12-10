@@ -584,3 +584,73 @@ body { background: linear-gradient(180deg, #FCE9F1 0%, #F8DCE8 100%) fixed; }
 .m-fid-conta b { font-size: 22px; }
 .m-fid-conta small { margin: 0; font-size: 12px; }
 .m-fid-conta span { white-space: nowrap; font-size: 14px; }
+
+/* ───── Rosa de luxo (10/12/2026, pedido da Jessica: degradê, foto organizada, respiro, escrita simples, rosa) ───── */
+:root { --l-rosa: #D6457F; --l-rosa-esc: #A8245C; --l-rosa-claro: #FBE4EE; --l-texto: #5A1B38; --l-suave: #9A6A80;
+  --l-degrade: linear-gradient(135deg, #F7C6D9 0%, #EE8FB4 45%, #D6457F 100%); --l-sombra: 0 14px 34px -18px rgba(168, 36, 92, 0.45); }
+body { background: linear-gradient(180deg, #FFF7FA 0%, #FDEFF4 100%) fixed; color: var(--l-texto); }
+.topo { background: linear-gradient(120deg, #E98AB0 0%, #D6457F 60%, #B8306B 100%); box-shadow: 0 6px 20px -10px rgba(168, 36, 92, 0.6); }
+.menu { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); box-shadow: 0 -8px 24px -14px rgba(168, 36, 92, 0.45); border-top: 1px solid #F6DCE7; }
+.menu a { color: #B48A9C; }
+.menu a[aria-current=page] { color: var(--l-rosa); }
+.menu a[aria-current=page] svg { color: var(--l-rosa); }
+
+.l-hero { margin: 18px 0 0; border-radius: 30px; overflow: hidden; background: var(--l-degrade); box-shadow: var(--l-sombra); color: #fff; }
+.l-foto { position: relative; aspect-ratio: 1 / 0.95; }
+.l-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; }
+.l-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(214, 69, 127, 0) 45%, rgba(214, 69, 127, 0.55) 75%, #D6457F 100%); }
+.l-hero-texto { position: relative; margin-top: -86px; padding: 0 24px 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: linear-gradient(180deg, rgba(214, 69, 127, 0) 0, #D6457F 86px, #C93C76 100%); }
+.l-rotulo { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.9; }
+.l-hero h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
+.l-sub { margin: 0; font-size: 15px; font-weight: 400; opacity: 0.95; }
+.l-preco { margin: 10px 0 0; display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
+.l-preco b { font-size: 28px; font-weight: 700; }
+.l-preco span { opacity: 0.9; }
+.l-botao { margin-top: 10px; align-self: stretch; text-align: center; text-decoration: none; padding: 16px; border-radius: 999px; background: #fff; color: var(--l-rosa-esc); font-weight: 700; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; box-shadow: 0 10px 24px -12px rgba(90, 27, 56, 0.6); }
+
+.l-secao { margin: 40px 4px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--l-rosa); }
+.l-vantagens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.l-vant { font: inherit; cursor: pointer; text-decoration: none; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 18px 16px; border-radius: 22px; border: 0; background: #fff; box-shadow: var(--l-sombra); color: var(--l-texto); }
+.l-vant .ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--l-degrade); color: #fff; margin-bottom: 8px; }
+.l-vant .ic svg { width: 22px; height: 22px; }
+.l-vant strong { font-size: 18px; font-weight: 700; }
+.l-vant small { font-size: 13px; color: var(--l-suave); }
+
+.l-sorteio { margin-top: 40px; display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 26px; background: linear-gradient(120deg, #FFFFFF 0%, #FBE4EE 100%); box-shadow: var(--l-sombra); }
+.l-sorteio img { width: 108px; height: 108px; flex: none; object-fit: cover; object-position: 35% 50%; border-radius: 20px; }
+.l-sorteio .l-rotulo { color: var(--l-rosa); font-size: 11px; }
+.l-sorteio h2 { margin: 4px 0 6px; font-size: 18px; font-weight: 700; line-height: 1.25; color: var(--l-texto); }
+.l-sorteio small { font-size: 12px; color: var(--l-suave); }
+
+.l-fidelidade { margin-top: 16px; padding: 22px 20px; border-radius: 26px; background: #fff; box-shadow: var(--l-sombra); }
+.l-fid-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.l-fidelidade h2 { margin: 0; font-size: 18px; font-weight: 700; color: var(--l-texto); }
+.l-fidelidade p { margin: 4px 0 0; font-size: 13px; color: var(--l-suave); }
+.l-fid-conta { flex: none; font-size: 14px; color: var(--l-suave); }
+.l-fid-conta b { font-size: 26px; font-weight: 700; color: var(--l-rosa); }
+.l-fid-selos { margin-top: 18px; display: flex; justify-content: space-between; }
+.l-fid-selos span { display: flex; color: #F0B7CD; }
+.l-fid-selos svg { width: 22px; height: 22px; }
+.l-fid-selos span.cheio { color: var(--l-rosa); }
+.l-fid-selos span.cheio svg { fill: currentColor; }
+
+.l-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.l-atalhos a { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 6px; border-radius: 22px; background: #fff; box-shadow: var(--l-sombra); text-decoration: none; color: var(--l-texto); }
+.l-atalhos .ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--l-rosa-claro); color: var(--l-rosa); }
+.l-atalhos .ic svg { width: 22px; height: 22px; }
+.l-atalhos strong { font-size: 13px; font-weight: 600; }
+
+.l-app { margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 22px 22px; border-radius: 26px; background: var(--l-degrade); color: #fff; text-decoration: none; box-shadow: var(--l-sombra); }
+.l-app strong { display: block; font-size: 17px; font-weight: 700; }
+.l-app small { display: block; margin-top: 2px; font-size: 13px; opacity: 0.92; }
+.l-app-botao { width: 48px; height: 48px; flex: none; border-radius: 50%; background: #fff; color: var(--l-rosa); display: grid; place-items: center; }
+.l-app-botao svg { width: 22px; height: 22px; }
+.h-rodape { margin-top: 36px; }
+
+/* Cartão VIP e abertura no rosa */
+.cartao-vip { background: linear-gradient(135deg, #B8306B 0%, #D6457F 55%, #EE8FB4 100%); border: 0; box-shadow: var(--l-sombra); margin-top: 16px; }
+.cv-marca svg, .cv-marca b, .cv-rodape small { color: #FFE3EE; }
+.cv-selo { background: #fff; color: var(--l-rosa-esc); }
+.abertura { background: linear-gradient(135deg, #F7C6D9 0%, #EE8FB4 40%, #D6457F 100%); }
+.ab-coroa, .ab-club { color: #fff; }
+.l-app { background: linear-gradient(120deg, #E06A98 0%, #D6457F 45%, #B8306B 100%); }
