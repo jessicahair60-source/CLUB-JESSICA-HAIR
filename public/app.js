@@ -204,16 +204,13 @@ async function paginaInicio() {
 
     ${meu.vip ? cartaoVip(meu) : ''}
 
-    <section class="h-beneficios">
-      <p class="h-olho">CLUBE VIP</p>
-      <h2>Ser VIP vale a pena</h2>
-      <div class="h-vantagens">
-        <button type="button" class="h-vant" data-beneficio="ofertas"><span class="ic">${I.etiqueta}</span><strong>${h(brl(c.vipDiscountCents || 1000))} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits por mês</small></button>
-        <button type="button" class="h-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>No kit após ${n} compras</small></button>
-        <a class="h-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique</strong><small>E ganhe por indicação</small></a>
-        <a class="h-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas</strong><small>Exclusivas para VIP</small></a>
-      </div>
-    </section>
+    <h2 class="h-titulo">Ser VIP vale a pena!</h2>
+    <div class="h-vantagens">
+      <button type="button" class="h-vant" data-beneficio="ofertas"><span class="ic">${I.etiqueta}</span><strong>${h(brl(c.vipDiscountCents || 1000))} OFF</strong><small>Em até ${c.vipKitsPorMes || 2} kits por mês</small></button>
+      <button type="button" class="h-vant" data-beneficio="fidelidade"><span class="ic">${I.presente}</span><strong>${pct}% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></button>
+      <a class="h-vant" href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
+      <a class="h-vant" href="/catalogo"><span class="ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
+    </div>
 
     <a class="h-ganhe" href="/indicar">
       <span class="ic">${I.pessoas}</span>
@@ -254,13 +251,13 @@ async function paginaInicio() {
       <small>Após completar ${n} kits elegíveis</small>
     </section>
 
-    <h2 class="h-titulo">Tudo em um só lugar</h2>
-    <p class="h-sub">Acesso gratuito para todas as clientes.</p>
-    <nav class="h-lista" aria-label="Área gratuita">
+    <h2 class="h-titulo">Tudo que você precisa, em um só lugar</h2>
+    <p class="h-sub">Sua central de atendimento gratuita.</p>
+    <div class="h-gratis">
       ${[['/manual', 'Manual de cuidados', 'livro'], ['/suporte', 'Suporte ao cliente', 'suporte'], ['/rastreio', 'Rastrear pedido', 'caminhao'],
          ['/catalogo', 'Comprar cabelos', 'sacola'], ['/perguntas', 'Dúvidas frequentes', 'pergunta'], ['/pedidos', 'Meus pedidos', 'caixa']]
-        .map(([href, t, ic]) => `<a href="${href}"><span class="ic">${I[ic]}</span><strong>${t}</strong><span class="seta">${I.seta}</span></a>`).join('')}
-    </nav>
+        .map(([href, t, ic]) => `<a class="h-card" href="${href}"><span class="ic">${I[ic]}</span><strong>${t}</strong><small>Acesso gratuito</small></a>`).join('')}
+    </div>
     <a class="h-instalar" href="/instalar">
       <span class="ic">${I.baixar}</span>
       <span><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span>
@@ -999,7 +996,7 @@ const revelar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduce
   : null;
 function prepararRevelar() {
   if (!revelar) return;
-  app.querySelectorAll('.h-titulo, .h-beneficios, .h-lista, .h-ganhe, .h-sorteio, .h-economia, .h-fidelidade, .h-instalar').forEach((el) => {
+  app.querySelectorAll('.h-titulo, .h-vantagens, .h-gratis, .h-ganhe, .h-sorteio, .h-economia, .h-fidelidade, .h-instalar').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // o que já está na tela não pisca
     el.classList.add('revelar'); revelar.observe(el);
   });
