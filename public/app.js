@@ -296,7 +296,7 @@ async function paginaManual() {
   const { videos = [], dicas = [], produtos = [] } = await api('/api/manual');
   const passos = [...new Set(videos.map((v) => v.passo))];
   // Todas as sugestões juntas, logo depois dos vídeos (pedido da Jessica).
-  const ORDEM = ['Shampoo e condicionador', 'Máscara ou creme de pentear', 'Queratina líquida', 'Óleo siliconado', 'Escova vazada para desembaraçar', 'Para dormir'];
+  const ORDEM = ['Shampoo e condicionador', 'Máscara, creme de pentear ou gelatina', 'Queratina líquida', 'Óleo siliconado', 'Escova vazada para desembaraçar', 'Para dormir'];
   const pos = (g) => (ORDEM.indexOf(g) < 0 ? 99 : ORDEM.indexOf(g));
   const todosProdutos = [...videos.flatMap((v) => v.produtos || []), ...produtos].sort((a, b) => pos(a.grupo) - pos(b.grupo));
   app.innerHTML = `
