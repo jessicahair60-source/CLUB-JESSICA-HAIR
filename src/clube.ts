@@ -23,16 +23,30 @@ export async function codigoIndicacao(db: Db, userId: string): Promise<string> {
   throw new Error('não foi possível criar o código de indicação');
 }
 
-/** Cupom VIP pessoal na Nuvemshop (R$ de desconto por compra). Cria se ainda não existir. */
-export async function cupomVip(db: Db, ns: Nuvemshop, userId: string): Promise<string | null> {
+/** Mês corrente no horário de Brasília (AAAA-MM) e o último dia dele. */
+function mesBrasilia(agora: Date): { mes: string; fim: Date } {
+  const br = new Date(agora.getTime() - 3 * 3600000);
+  const ano = br.getUTCFullYear();
+  const m = br.getUTCMonth();
+  return { mes: `${ano}-${String(m + 1).padStart(2, '0')}`, fim: new Date(Date.UTC(ano, m + 1, 0, 12)) };
+}
+
+/**
+ * Cupom VIP pessoal na Nuvemshop: R$ de desconto, no máximo vip_kits_per_month usos, válido até o fim do mês
+ * (ou do VIP, o que vier antes). Na virada do mês, o cupom antigo é apagado e um novo é criado.
+ */
+export async function cupomVip(db: Db, ns: Nuvemshop, userId: string, agora = new Date()): Promise<string | null> {
   const ate = await vipAte(db, userId);
   if (!ate) return null;
-  const u = (await db.query<{ vip_coupon_code: string | null }>('select vip_coupon_code from users where id = $1', [userId])).rows[0];
-  if (u?.vip_coupon_code) return u.vip_coupon_code;
-  const { vip_discount_cents } = await getSettings(db, ['vip_discount_cents']);
+  const { mes, fim } = mesBrasilia(agora);
+  const u = (await db.query<{ vip_coupon_code: string | null; vip_coupon_id: string | null; vip_coupon_month: string | null }>(
+    'select vip_coupon_code, vip_coupon_id, vip_coupon_month from users where id = $1', [userId])).rows[0];
+  if (u?.vip_coupon_code && u.vip_coupon_month === mes) return u.vip_coupon_code;
+  if (u?.vip_coupon_id) await ns.apagarCupom(u.vip_coupon_id).catch(() => {});
+  const s = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
   const codigo = 'VIP' + randomCode(7);
-  const id = await ns.criarCupom(codigo, Number(vip_discount_cents) || 1000, ate);
-  await db.query('update users set vip_coupon_code = $2, vip_coupon_id = $3 where id = $1', [userId, codigo, id]);
+  const id = await ns.criarCupom(codigo, Number(s.vip_discount_cents) || 1000, ate < fim ? ate : fim, Number(s.vip_kits_per_month) || 2);
+  await db.query('update users set vip_coupon_code = $2, vip_coupon_id = $3, vip_coupon_month = $4 where id = $1', [userId, codigo, id, mes]);
   return codigo;
 }
 
@@ -41,7 +55,7 @@ export async function apagarCupomVip(db: Db, ns: Nuvemshop | null, userId: strin
   const u = (await db.query<{ vip_coupon_id: string | null }>('select vip_coupon_id from users where id = $1', [userId])).rows[0];
   if (!u?.vip_coupon_id) return;
   if (ns) await ns.apagarCupom(u.vip_coupon_id).catch(() => {});
-  await db.query('update users set vip_coupon_code = null, vip_coupon_id = null where id = $1', [userId]);
+  await db.query('update users set vip_coupon_code = null, vip_coupon_id = null, vip_coupon_month = null where id = $1', [userId]);
 }
 
 export interface ResultadoSync { pedidos: number; novasComissoes: number; liberadas: number; canceladas: number }

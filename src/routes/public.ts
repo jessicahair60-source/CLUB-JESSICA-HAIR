@@ -33,8 +33,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   const logada = { preHandler: requireLogin };
 
   app.get('/api/config', async () => {
-    const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required']);
+    const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required', 'vip_discount_cents', 'vip_kits_per_month']);
     return {
+      vipDiscountCents: Number(s.vip_discount_cents) || 1000,
+      vipKitsPorMes: Number(s.vip_kits_per_month) || 2,
       vipPriceCents: s.vip_price_cents,
       supportResponseHours: s.support_response_hours,
       storeUrl: s.store_url || null,
@@ -113,10 +115,11 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   app.get('/api/catalogo', logada, async (req) => {
     const ns = deps.nuvemshop;
     const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
-    const { vip_discount_cents } = await getSettings(db, ['vip_discount_cents']);
+    const { vip_discount_cents, vip_kits_per_month } = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
     const desconto = Number(vip_discount_cents) || 1000;
+    const kitsPorMes = Number(vip_kits_per_month) || 2;
     const ate = await vipAte(db, req.user!.id);
-    if (!ns) return { conectada: false, vip: !!ate, descontoVipCentavos: desconto, produtos: [] };
+    if (!ns) return { conectada: false, vip: !!ate, descontoVipCentavos: desconto, kitsPorMes, produtos: [] };
     if (!cacheProdutos || Date.now() - cacheProdutos.em > 10 * 60_000) {
       try { cacheProdutos = { em: Date.now(), lista: await ns.produtos() }; }
       catch (e) { req.log.warn({ err: String(e) }, 'produtos da Nuvemshop indisponíveis'); if (!cacheProdutos) return { conectada: true, erro: true, vip: !!ate, descontoVipCentavos: desconto, produtos: [] }; }
@@ -128,6 +131,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       vip: !!ate,
       cupomAplicado: !!cupom,
       descontoVipCentavos: desconto,
+      kitsPorMes,
       lojaComDesconto: cupom ? linkComCupom(loja, cupom) : null,
       produtos: cacheProdutos.lista.map((p) => {
         const preco = p.precoPromoCentavos ?? p.precoCentavos;
@@ -140,6 +144,27 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
         };
       }),
+    };
+  });
+
+  // ───── Cartão fidelidade e pedidos da cliente ─────
+  app.get('/api/clube/meu', logada, async (req) => {
+    const id = req.user!.id;
+    const ate = await vipAte(db, id);
+    const s = await getSettings(db, ['loyalty_stamps_required']);
+    const selos = await db.query<{ n: number }>(
+      `select count(*)::int as n from loyalty_stamps st join loyalty_cycles c on c.id = st.cycle_id
+        where st.user_id = $1 and st.status = 'valido' and c.completed_at is null`, [id]);
+    return { vip: !!ate, vipAte: ate, selos: selos.rows[0]?.n ?? 0, selosNecessarios: Number(s.loyalty_stamps_required) || 10 };
+  });
+
+  app.get('/api/pedidos', logada, async (req) => {
+    const r = await db.query<any>(
+      `select number, total_cents, payment_status, paid_at, created_at from orders
+        where user_id = $1 order by coalesce(paid_at, created_at) desc limit 100`, [req.user!.id]);
+    return {
+      lojaConectada: !!deps.nuvemshop,
+      pedidos: r.rows.map((o) => ({ numero: o.number, totalCentavos: o.total_cents, status: o.payment_status, data: o.paid_at ?? o.created_at })),
     };
   });
 

@@ -66,11 +66,12 @@ export class Nuvemshop {
   }
 
   /** Cupom de valor fixo (R$). Devolve o id do cupom na Nuvemshop. */
-  async criarCupom(codigo: string, valorCentavos: number, fim: Date | null): Promise<string> {
+  async criarCupom(codigo: string, valorCentavos: number, fim: Date | null, maxUsos?: number): Promise<string> {
     const r = await this.chamar('POST', '/coupons', {
       code: codigo,
       type: 'absolute',
       value: (valorCentavos / 100).toFixed(2),
+      ...(maxUsos ? { max_uses: maxUsos } : {}),
       ...(fim ? { end_date: fim.toISOString().slice(0, 10) } : {}),
     });
     return String(r?.id ?? '');

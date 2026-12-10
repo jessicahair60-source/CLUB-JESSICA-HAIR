@@ -395,3 +395,60 @@ ul.etapas.cartao { padding: 16px; }
 .cartao.saque { display:flex; flex-direction:column; gap:8px; }
 .cartao.saque small { color:var(--texto-suave); font-size:13px; text-align:center; }
 .cartao.saque select { font:inherit; padding:12px; border-radius:12px; border:2px solid var(--rosa-claro); background:#fff; width:100%; }
+
+/* ───── Página inicial (modelo enviado pela Jessica em 10/12/2026) ───── */
+.h-hero { margin: 0 -16px; padding: 26px 20px 28px; background: linear-gradient(180deg, #5C0631 0%, #8A1747 100%); color: #fff; display: flex; flex-direction: column; gap: 14px; }
+.h-ola { margin: 0; font-size: 15px; opacity: .9; }
+.h-olho { margin: 0; font-size: 13px; letter-spacing: .08em; font-weight: 700; color: var(--ouro); }
+.h-hero h1 { margin: 0; font-size: 32px; line-height: 1.12; font-weight: 800; }
+.h-foto { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 18px; }
+.h-texto { margin: 0; font-size: 18px; }
+.h-preco { margin: 0; text-align: center; color: var(--ouro); font-size: 18px; }
+.h-preco b { font-size: 34px; font-weight: 800; margin: 0 4px; }
+.h-preco span { color: #fff; }
+.h-hero .botao svg { width: 20px; height: 20px; }
+.h-titulo { font-size: 24px; font-weight: 800; color: var(--vinho); margin: 28px 0 14px; line-height: 1.2; }
+.h-sub { margin: -8px 0 14px; color: var(--texto-suave); }
+.h-vantagens, .h-gratis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.h-vant, .h-card { font: inherit; border: 0; cursor: pointer; background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; text-decoration: none; color: var(--texto); }
+.h-vant .ic { width: 52px; height: 52px; border-radius: 50%; background: #FBE3EE; color: var(--rosa); display: grid; place-items: center; }
+.h-vant .ic svg, .h-card .ic svg { width: 26px; height: 26px; }
+.h-vant strong { font-size: 21px; font-weight: 800; color: #8A1747; line-height: 1.15; }
+.h-vant small, .h-card small { color: var(--texto-suave); font-size: 14px; line-height: 1.35; }
+.h-card .ic { color: var(--rosa); }
+.h-card strong { font-size: 17px; color: var(--vinho); line-height: 1.25; }
+.h-sorteio { margin-top: 18px; border-radius: var(--raio); padding: 22px 20px; background: linear-gradient(135deg, #5C0631, #2B0016); color: #fff; position: relative; overflow: hidden; }
+.h-sorteio h2 { margin: 6px 0; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.h-sorteio p { margin: 0; }
+.h-sorteio small { display: block; margin-top: 10px; color: var(--ouro); opacity: .8; }
+.h-sorteio-ic { position: absolute; right: -14px; top: -10px; width: 120px; height: 120px; color: rgba(255, 255, 255, .1); }
+.h-sorteio-ic svg { width: 100%; height: 100%; }
+.h-economia { margin-top: 22px; background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.h-eco-prod { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; }
+.h-eco-foto { aspect-ratio: 3/4; border-radius: 16px; overflow: hidden; background: #FBE3EE; display: grid; place-items: center; color: var(--rosa); }
+.h-eco-foto img { width: 100%; height: 100%; object-fit: cover; }
+.h-eco-foto svg { width: 40px; height: 40px; }
+.h-eco-prod div { display: flex; flex-direction: column; gap: 2px; }
+.h-eco-prod small { color: var(--texto-suave); font-size: 13px; }
+.h-eco-vip { font-weight: 700; letter-spacing: .05em; color: var(--vinho) !important; margin-top: 4px; }
+.h-eco-prod b { font-size: 28px; font-weight: 800; color: #A51D5A; line-height: 1.1; }
+.h-eco-prod em { font-style: normal; color: var(--verde); font-weight: 700; }
+.h-eco-nota { margin: 0; background: #FBE9F1; border-radius: 16px; padding: 14px; text-align: center; color: var(--vinho); }
+.h-fidelidade { margin-top: 22px; background: #F6D9E6; border-radius: var(--raio); padding: 20px 18px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.h-fidelidade h2 { margin: 0; display: flex; align-items: center; gap: 10px; justify-content: flex-start; font-size: 23px; font-weight: 800; color: var(--vinho); }
+.h-fidelidade h2 svg { width: 26px; height: 26px; color: var(--rosa); }
+.h-fidelidade p { margin: 0 0 8px; text-align: left; color: var(--texto-suave); }
+.h-selos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 4px 0 10px; }
+.h-selos span { aspect-ratio: 1; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #D58AAE; }
+.h-selos span svg { width: 42%; height: 42%; }
+.h-selos span.cheio { background: var(--rosa); color: #fff; }
+.h-selos span.cheio svg { fill: currentColor; }
+.h-fidelidade > strong { font-size: 26px; font-weight: 800; color: #A51D5A; }
+.h-fidelidade > small { color: var(--texto-suave); font-size: 15px; }
+.h-instalar { margin-top: 14px; display: flex; gap: 14px; align-items: center; background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px; text-decoration: none; color: var(--texto); }
+.h-instalar .ic { width: 44px; height: 44px; flex: none; color: var(--rosa); }
+.h-instalar .ic svg { width: 100%; height: 100%; }
+.h-instalar strong { display: block; font-size: 18px; color: var(--vinho); }
+.h-instalar small { color: var(--texto-suave); font-size: 14px; }
+.h-rodape { text-align: center; margin-top: 22px; }
+.h-rodape p { margin: 0; font-weight: 700; letter-spacing: .06em; color: var(--texto-suave); font-size: 14px; }
