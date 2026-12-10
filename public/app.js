@@ -529,14 +529,14 @@ async function paginaIndicar() {
   if (!r.vip) {
     app.innerHTML = `
       <h1 class="pagina-titulo">Indique e ganhe</h1>
-      <p class="pagina-sub">Clientes VIP ganham ${h(brl(r.comissaoCentavos))} para cada amiga indicada que fizer a primeira compra na loja.</p>
+      <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Clientes VIP ganham ${h(brl(r.comissaoCentavos))} para cada amiga indicada que fizer a primeira compra na loja.</p>
       <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP ${I.seta}</a></div>`;
     return;
   }
   const texto = `Oi! Conheça a Jessica Hair: cabelos lindos e um app com manual de cuidados. Faça seu cadastro pelo meu link: ${r.link}`;
   app.innerHTML = `
     <h1 class="pagina-titulo">Indique e ganhe</h1>
-    <p class="pagina-sub">Mande seu link para as amigas. Quando uma amiga se cadastrar por ele e fizer a primeira compra na loja, você ganha <strong>${h(brl(r.comissaoCentavos))}</strong>.</p>
+    <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Mande seu link para as amigas ou coloque nos seus stories. Quando uma amiga se cadastrar por ele e fizer a primeira compra na loja, você ganha <strong>${h(brl(r.comissaoCentavos))}</strong>.</p>
     <div class="cartao" style="display:flex;flex-direction:column;gap:12px">
       <span style="font-size:13px;color:var(--texto-suave)">Seu link de indicação</span>
       <div class="protocolo" style="font-size:15px;word-break:break-all">${h(r.link)}</div>
