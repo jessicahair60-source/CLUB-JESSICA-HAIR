@@ -528,28 +528,40 @@ const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigat
 
 async function paginaInstalar() {
   const iphone = ehIphone();
+  const passo = (n, icone, titulo, texto) => `
+      <li class="passo-inst">
+        <span class="passo-num">${n}</span>
+        <div><strong>${titulo}</strong>${texto ? `<p>${texto}</p>` : ''}</div>
+        ${icone ? `<span class="passo-icone">${icone}</span>` : ''}
+      </li>`;
+  const passosIphone = `<ol class="passos-inst">
+      ${passo(1, I.busca, 'Abra o app no Safari', 'Precisa ser o <strong>Safari</strong>, o navegador da bússola. Pelo Instagram ou WhatsApp não funciona: toque nos três pontinhos e escolha <strong>Abrir no Safari</strong>.')}
+      ${passo(2, I.compartilhar, 'Toque em Compartilhar', 'É o quadrado com a setinha para cima. Fica na barra de baixo ou, nos iPhones mais novos, dentro dos <strong>três pontinhos</strong> ao lado do endereço.')}
+      ${passo(3, I.maisQuadrado, 'Toque em Adicionar à Tela de Início', 'Se não aparecer, arraste a lista para cima e toque em <strong>Ver mais</strong>.')}
+      ${passo(4, I.check, 'Toque em Adicionar', 'No canto de cima, à direita.')}
+      ${passo(5, I.coroa, 'Pronto!', 'O ícone da Jessica Hair aparece na tela do seu celular. É só tocar nele para abrir.')}
+    </ol>`;
+  const passosAndroid = `<ol class="passos-inst">
+      ${passo(1, I.busca, 'Abra o app no Chrome', 'Pelo Instagram ou WhatsApp não funciona: toque nos três pontinhos e escolha <strong>Abrir no Chrome</strong>.')}
+      ${passo(2, I.baixar, 'Toque no botão INSTALAR APLICATIVO', 'Ele fica aqui em cima. Depois toque em <strong>Instalar</strong>.')}
+      ${passo(3, I.menuPontos, 'Não apareceu? Use os três pontinhos', 'Toque nos três pontinhos no canto de cima do Chrome e escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.')}
+      ${passo(4, I.coroa, 'Pronto!', 'O ícone da Jessica Hair aparece na tela do seu celular. É só tocar nele para abrir.')}
+    </ol>`;
   app.innerHTML = `
     <h1 class="pagina-titulo">Instalar o aplicativo</h1>
-    <p class="pagina-sub">Tenha a Jessica Hair na tela inicial do seu celular, como um aplicativo. Não ocupa espaço e não precisa de loja de aplicativos.</p>
+    <p class="pagina-sub">Coloque a Jessica Hair na tela do seu celular. É grátis, não ocupa espaço e não precisa baixar na loja de aplicativos.</p>
     <div id="instalar-acao"></div>
-    <h2 class="secao">${iphone ? 'No iPhone (Safari)' : 'No Android (Chrome)'}</h2>
-    <div class="cartao">${iphone ? `
-      <ol class="passos">
-        <li><span>Abra este site no <strong>Safari</strong>.</span></li>
-        <li><span>Toque no botão Compartilhar ${I.compartilhar} na barra de baixo.</span></li>
-        <li><span>Role e toque em <strong>Adicionar à Tela de Início</strong> ${I.maisQuadrado}.</span></li>
-        <li><span>Toque em <strong>Adicionar</strong>. Pronto!</span></li>
-      </ol>` : `
-      <ol class="passos">
-        <li><span>Abra este site no <strong>Chrome</strong>.</span></li>
-        <li><span>Toque nos três pontinhos ${I.menuPontos} no canto de cima.</span></li>
-        <li><span>Toque em <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</span></li>
-        <li><span>Confirme em <strong>Instalar</strong>. Pronto!</span></li>
-      </ol>`}
+    <div class="abas-inst" role="tablist">
+      <button type="button" role="tab" data-so="iphone" aria-selected="${iphone}">iPhone</button>
+      <button type="button" role="tab" data-so="android" aria-selected="${!iphone}">Android</button>
     </div>
-    <h2 class="secao">${iphone ? 'No Android (Chrome)' : 'No iPhone (Safari)'}</h2>
-    <p style="margin:0">${iphone ? 'Chrome › três pontinhos › Instalar app.' : 'Safari › Compartilhar › Adicionar à Tela de Início.'}</p>
-    <p style="color:var(--texto-suave);font-size:14px;margin-top:18px">O app também funciona normalmente pelo navegador, sem instalar.</p>`;
+    <div class="cartao" id="passos-inst">${iphone ? passosIphone : passosAndroid}</div>
+    <p style="color:var(--texto-suave);font-size:14px;margin-top:18px">Se preferir não instalar, o app também funciona normalmente pelo navegador.</p>`;
+  const abas = [...document.querySelectorAll('.abas-inst button')];
+  abas.forEach((b) => b.addEventListener('click', () => {
+    abas.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    document.getElementById('passos-inst').innerHTML = b.dataset.so === 'iphone' ? passosIphone : passosAndroid;
+  }));
   const alvo = $('#instalar-acao');
   if (instalado()) {
     alvo.innerHTML = `<div class="aviso">${I.check}<span>O aplicativo já está instalado neste aparelho.</span></div>`;
@@ -563,7 +575,7 @@ async function paginaInstalar() {
       pedidoInstalacao = null;
       if (r?.outcome === 'accepted') alvo.innerHTML = `<div class="aviso">${I.check}<span>Instalando! O ícone aparece na sua tela inicial.</span></div>`;
     } else {
-      $('.cartao').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('passos-inst').scrollIntoView({ behavior: 'smooth', block: 'center' });
       toast(iphone ? 'Siga os passos abaixo para instalar no iPhone.' : 'Siga os passos abaixo para instalar.');
     }
   });

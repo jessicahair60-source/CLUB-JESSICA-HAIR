@@ -27,3 +27,11 @@ describe('área gratuita: perguntas frequentes', () => {
     expect(acoes).toEqual(['faq.criar', 'faq.criar', 'faq.editar', 'faq.excluir']);
   });
 });
+
+describe('catálogo', () => {
+  it('já vem com o link da loja que a Jessica mandou', async () => {
+    const { app } = await setup();
+    const r = await app.inject({ url: '/api/config' });
+    expect(r.json().storeUrl).toBe('https://adm.jrferramentas.com/jessicahair');
+  });
+});
