@@ -154,17 +154,19 @@ const AREA_GRATUITA = [
   ['/instalar', 'Instalar aplicativo', 'baixar'],
 ];
 
+const saudacao = () => { const hr = new Date().getHours(); return hr >= 5 && hr < 12 ? 'Bom dia' : hr >= 12 && hr < 18 ? 'Boa tarde' : 'Boa noite'; };
+const primeiroNome = (n) => { const p = String(n).trim().split(/\s+/)[0] || ''; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); };
+
 async function paginaInicio() {
   const c = await config();
   const hero = c.heroUrl ? `<img class="foto" src="${h(c.heroUrl)}" alt="">` : `<svg class="enfeite" viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>`;
   app.innerHTML = `
     <section class="hero">
       ${hero}
-      <h1>Bem-vinda à <span>Jessica Hair!</span></h1>
-      <p>Sua central de cuidados, atendimento e benefícios exclusivos.</p>
+      <h1>${saudacao()},${USUARIO?.name ? ` <span>${h(primeiroNome(USUARIO.name))}!</span>` : ''}</h1>
+      <p>Bem-vinda à Jessica Hair! Sua central de cuidados, atendimento e benefícios exclusivos.</p>
     </section>
     <h2 class="secao">Área gratuita</h2>
-    <p class="secao-sub">Para todas as clientes cadastradas, sem pagar nada.</p>
     <div class="gratis">
       ${AREA_GRATUITA.map(([href, titulo, icone]) => `<a class="card-gratis" href="${href}"><span class="ic">${I[icone]}</span><strong>${titulo}</strong></a>`).join('')}
     </div>
