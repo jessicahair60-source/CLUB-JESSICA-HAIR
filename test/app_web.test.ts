@@ -6,7 +6,7 @@ beforeAll(async () => { ctx = await setup(); });
 
 describe('páginas e PWA', () => {
   it('abre o app em qualquer endereço de página, com proteção de segurança', async () => {
-    for (const url of ['/', '/manual/cabelos-lisos', '/suporte', '/vip', '/instalar']) {
+    for (const url of ['/', '/manual/cabelos-lisos', '/suporte', '/rastreio', '/catalogo', '/perguntas', '/vip', '/instalar']) {
       const r = await ctx.app.inject({ url });
       expect(r.statusCode).toBe(200);
       expect(r.headers['content-type']).toMatch(/text\/html/);

@@ -86,6 +86,12 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     };
   });
 
+  // ───── Perguntas frequentes (público) ─────
+  app.get('/api/faq', async () => {
+    const r = await db.query<{ question: string; answer: string }>('select question, answer from faq_items where active order by position, created_at');
+    return { perguntas: r.rows.map((x) => ({ pergunta: x.question, resposta: x.answer })) };
+  });
+
   // ───── Suporte (público, sem cadastro) ─────
   app.post('/api/suporte', { config: { rateLimit: { max: 8, timeWindow: '1 hour' } } }, async (req, reply) => {
     if (!req.isMultipart()) return reply.code(415).send({ erro: 'Envie o formulário completo.' });

@@ -323,6 +323,57 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     return { ok: true };
   });
 
+  // ───── Perguntas frequentes ─────
+  const faqBody = z.object({
+    pergunta: z.string().trim().min(5, 'Escreva a pergunta.').max(200),
+    resposta: z.string().trim().min(2, 'Escreva a resposta.').max(4000),
+    posicao: z.coerce.number().int().min(0).max(999).default(0),
+    ativa: z.boolean().default(true),
+  });
+  const faqView = (f: any) => ({ id: f.id, pergunta: f.question, resposta: f.answer, posicao: f.position, ativa: f.active });
+
+  app.get('/api/admin/faq', soAdmin, async () => {
+    const r = await db.query('select * from faq_items order by position, created_at');
+    return { perguntas: r.rows.map(faqView) };
+  });
+
+  app.post('/api/admin/faq', soAdmin, async (req, reply) => {
+    const p = faqBody.safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
+    const id = await db.tx(async (t) => {
+      const f = (await t.query<any>('insert into faq_items (question, answer, position, active) values ($1, $2, $3, $4) returning *', [p.data.pergunta, p.data.resposta, p.data.posicao, p.data.ativa])).rows[0];
+      await audit(t, { ...actor(req), action: 'faq.criar', entity: 'faq_items', entityId: f.id, after: f });
+      return f.id as string;
+    });
+    return reply.code(201).send({ id });
+  });
+
+  app.put<{ Params: { id: string } }>('/api/admin/faq/:id', soAdmin, async (req, reply) => {
+    const p = faqBody.safeParse(req.body);
+    if (!p.success || !isUuid(req.params.id)) return reply.code(400).send({ erro: p.success ? 'Pergunta não encontrada.' : p.error.issues[0]!.message });
+    const ok = await db.tx(async (t) => {
+      const before = (await t.query<any>('select * from faq_items where id = $1 for update', [req.params.id])).rows[0];
+      if (!before) return false;
+      const after = (await t.query<any>('update faq_items set question = $2, answer = $3, position = $4, active = $5, updated_at = now() where id = $1 returning *', [req.params.id, p.data.pergunta, p.data.resposta, p.data.posicao, p.data.ativa])).rows[0];
+      await audit(t, { ...actor(req), action: 'faq.editar', entity: 'faq_items', entityId: req.params.id, before, after });
+      return true;
+    });
+    if (!ok) return reply.code(404).send({ erro: 'Pergunta não encontrada.' });
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/admin/faq/:id', soAdmin, async (req, reply) => {
+    if (!isUuid(req.params.id)) return reply.code(404).send({ erro: 'Pergunta não encontrada.' });
+    const ok = await db.tx(async (t) => {
+      const before = (await t.query<any>('delete from faq_items where id = $1 returning *', [req.params.id])).rows[0];
+      if (!before) return false;
+      await audit(t, { ...actor(req), action: 'faq.excluir', entity: 'faq_items', entityId: req.params.id, before });
+      return true;
+    });
+    if (!ok) return reply.code(404).send({ erro: 'Pergunta não encontrada.' });
+    return { ok: true };
+  });
+
   // ───── Lista de interesse no VIP ─────
   app.get('/api/admin/vip-interesse', soAdmin, async () => {
     const r = await db.query('select name, whatsapp, created_at from vip_waitlist order by created_at desc limit 1000');

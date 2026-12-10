@@ -25,6 +25,9 @@ const I = {
   maisQuadrado: svg('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>'),
   menuPontos: svg('<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>', 'stroke-width="2.4"'),
   play: svg('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
+  caixa: svg('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>'),
+  sacola: svg('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+  pergunta: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.5"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', 'stroke-width="2.2"'),
 };
 const coroaCheia = '<svg viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>';
@@ -136,6 +139,15 @@ async function progressoSorteio(alvo) {
 }
 
 // ───────────── Páginas ─────────────
+const AREA_GRATUITA = [
+  ['/manual', 'Manual de cuidados', 'livro'],
+  ['/suporte', 'Suporte ao cliente', 'suporte'],
+  ['/rastreio', 'Rastrear pedido', 'caixa'],
+  ['/catalogo', 'Catálogo de produtos', 'sacola'],
+  ['/perguntas', 'Perguntas frequentes', 'pergunta'],
+  ['/instalar', 'Instalar aplicativo', 'baixar'],
+];
+
 async function paginaInicio() {
   const c = await config();
   const hero = c.heroUrl ? `<img class="foto" src="${h(c.heroUrl)}" alt="">` : `<svg class="enfeite" viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>`;
@@ -146,9 +158,9 @@ async function paginaInicio() {
       <p>Sua central de cuidados, atendimento e benefícios exclusivos.</p>
     </section>
     <div class="gratis">
-      <a class="card-gratis" href="/manual">${I.livro}<strong>Manual de cuidados</strong><span class="pilula">Acesso gratuito</span></a>
-      <a class="card-gratis" href="/suporte">${I.suporte}<strong>Suporte ao cliente</strong><span class="pilula">Acesso gratuito</span></a>
+      ${AREA_GRATUITA.map(([href, titulo, icone]) => `<a class="card-gratis" href="${href}">${I[icone]}<strong>${titulo}</strong></a>`).join('')}
     </div>
+    <p class="gratis-legenda">${I.check} Acesso gratuito para todas as clientes, sem cadastro.</p>
     <section class="banner-vip" aria-labelledby="vip-titulo">
       <svg class="coroa-grande" viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>
       <h2 id="vip-titulo">${coroaCheia} Quer ser VIP?</h2>
@@ -313,6 +325,81 @@ async function paginaSuporte() {
     <div class="aviso" role="note" style="margin-top:18px">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>`;
 }
 
+const linkZap = (zap, texto) => `https://wa.me/55${zap}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
+
+// ───── Rastreamento ─────
+async function paginaRastreio() {
+  const c = await config();
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Rastrear pedido</h1>
+    <p class="pagina-sub">Digite o código de rastreio que você recebeu quando o pedido foi enviado.</p>
+    <form class="form" id="form-rastreio" novalidate>
+      <div class="campo"><label for="r-cod">Código de rastreio</label><input id="r-cod" name="codigo" type="text" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off" placeholder="Ex.: AB123456789BR" maxlength="30"></div>
+      <p class="erro-form" role="alert"></p>
+      <button class="botao botao-rosa" type="submit">${I.busca} RASTREAR NOS CORREIOS</button>
+    </form>
+    <div id="rastreio-resultado"></div>
+    <h2 class="secao">Não tem o código?</h2>
+    <div class="cartao">
+      <p style="margin:0 0 14px">Peça pelo WhatsApp informando o número do seu pedido. Respondemos em até ${h(c.supportResponseHours)} horas.</p>
+      ${c.whatsapp ? `<a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero o código de rastreio do meu pedido número ')}" target="_blank" rel="noopener">PEDIR MEU CÓDIGO NO WHATSAPP</a>` : '<a class="botao botao-claro" href="/suporte">Falar com o suporte</a>'}
+    </div>`;
+  const f = $('#form-rastreio');
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cod = f.codigo.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const erro = $('.erro-form', f);
+    erro.textContent = '';
+    if (cod.length < 8) { erro.textContent = 'Digite o código completo, sem espaços.'; return; }
+    $('#rastreio-resultado').innerHTML = `
+      <div class="sucesso" style="margin-top:16px">
+        <span class="ok">${I.caixa}</span>
+        <p style="margin:0">Seu código:</p>
+        <div class="protocolo">${h(cod)}</div>
+        <button class="botao botao-claro" type="button" id="copiar-cod">${I.copiar} Copiar código</button>
+        <a class="botao botao-rosa" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">ABRIR SITE DOS CORREIOS</a>
+        <small style="color:var(--texto-suave)">No site dos Correios, cole o código e toque em Consultar.</small>
+      </div>`;
+    $('#copiar-cod').addEventListener('click', () => copiar(cod));
+    copiar(cod);
+  });
+}
+
+// ───── Catálogo ─────
+async function paginaCatalogo() {
+  const c = await config();
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Catálogo de produtos</h1>
+    <p class="pagina-sub">Veja todos os cabelos da Jessica Hair, com fotos, preços e formas de pagamento.</p>
+    ${c.storeUrl ? `
+    <a class="sucesso" href="${h(c.storeUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+      <span class="ok">${I.sacola}</span>
+      <strong style="font-size:20px">Loja Jessica Hair</strong>
+      <span class="botao botao-rosa">VER CATÁLOGO COMPLETO</span>
+    </a>` : `<div class="vazio">${I.sacola}<p style="margin:0"><strong>Catálogo em preparação</strong><br>Enquanto isso, peça o catálogo pelo WhatsApp.</p></div>`}
+    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">TIRAR DÚVIDAS NO WHATSAPP</a></div>` : ''}
+    <div class="cartao" style="margin-top:18px;display:flex;gap:12px;align-items:center">
+      <span style="color:var(--rosa);flex:none;width:32px">${I.coroa}</span>
+      <span style="font-size:14px">Clientes VIP têm preços especiais em produtos selecionados. <a href="/beneficios">Conheça o clube</a>.</span>
+    </div>`;
+}
+
+// ───── Perguntas frequentes ─────
+async function paginaPerguntas() {
+  const [{ perguntas }, c] = await Promise.all([api('/api/faq'), config()]);
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Perguntas frequentes</h1>
+    <p class="pagina-sub">As dúvidas mais comuns das nossas clientes.</p>
+    ${perguntas.length ? `<div class="faq">${perguntas.map((p) => `
+      <details class="faq-item"><summary>${h(p.pergunta)}</summary><div class="faq-resposta">${textoParaHtml(p.resposta)}</div></details>`).join('')}</div>`
+      : `<div class="vazio">${I.pergunta}<p style="margin:0"><strong>Em preparação</strong><br>Estamos reunindo as perguntas mais comuns.</p></div>`}
+    <h2 class="secao">Não achou sua resposta?</h2>
+    <div class="grupo-botoes" style="margin-top:0">
+      <a class="botao botao-rosa" href="/suporte">FALAR COM O SUPORTE</a>
+      <a class="botao botao-claro" href="/manual">Ver o manual de cuidados</a>
+    </div>`;
+}
+
 // ───── Instalação (PWA) ─────
 let pedidoInstalacao = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalacao = e; });
@@ -381,6 +468,9 @@ const ROTAS = [
   [/^\/manual\/([\w-]+)\/?$/, paginaCategoria],
   [/^\/manual\/([\w-]+)\/([\w-]+)\/?$/, paginaArtigo],
   [/^\/suporte\/?$/, paginaSuporte, 'Suporte'],
+  [/^\/rastreio\/?$/, paginaRastreio, 'Rastrear pedido'],
+  [/^\/catalogo\/?$/, paginaCatalogo, 'Catálogo de produtos'],
+  [/^\/perguntas\/?$/, paginaPerguntas, 'Perguntas frequentes'],
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
   [/^\/vip\/?$/, paginaVip, 'Jessica Hair VIP'],
   [/^\/instalar\/?$/, paginaInstalar, 'Instalar aplicativo'],

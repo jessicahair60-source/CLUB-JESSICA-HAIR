@@ -55,6 +55,7 @@ const ABAS = [
   ['resumo', 'Resumo', ['admin', 'atendente']],
   ['chamados', 'Chamados', ['admin', 'atendente']],
   ['manual', 'Manual', ['admin']],
+  ['perguntas', 'Perguntas', ['admin']],
   ['interesse', 'Lista VIP', ['admin']],
   ['config', 'Configurações', ['admin']],
   ['auditoria', 'Auditoria', ['admin']],
@@ -76,6 +77,7 @@ async function rotear() {
     if (permitida === 'resumo') telaResumo(resumo);
     else if (permitida === 'chamados') resto[0] ? await telaChamado(resto[0]) : await telaChamados();
     else if (permitida === 'manual') resto[0] === 'artigo' ? await telaArtigo(resto[1]) : resto[0] === 'categoria' ? await telaCategoria(resto[1]) : await telaManual();
+    else if (permitida === 'perguntas') await telaPerguntas();
     else if (permitida === 'interesse') await telaInteresse();
     else if (permitida === 'config') await telaConfig();
     else if (permitida === 'auditoria') await telaAuditoria();
@@ -338,6 +340,43 @@ async function telaArtigo(ref) {
   });
 }
 
+// ───── Perguntas frequentes ─────
+async function telaPerguntas() {
+  const { perguntas } = await api('/api/admin/faq');
+  const form = (p, i) => `
+    <form class="form" data-faq="${p ? p.id : ''}" style="margin-bottom:14px" novalidate>
+      <strong>${p ? `Pergunta ${i + 1}` : 'Nova pergunta'} ${p && !p.ativa ? '<span class="tag cinza">oculta</span>' : ''}</strong>
+      <div class="campo"><label>Pergunta</label><input name="pergunta" type="text" maxlength="200" value="${h(p ? p.pergunta : '')}"></div>
+      <div class="campo"><label>Resposta</label><textarea name="resposta" maxlength="4000" style="min-height:100px">${h(p ? p.resposta : '')}</textarea></div>
+      <div class="campo"><label>Ordem</label><input name="posicao" type="text" inputmode="numeric" value="${h(p ? p.posicao : perguntas.length + 1)}"></div>
+      <label class="aceite"><input type="checkbox" name="ativa" ${!p || p.ativa ? 'checked' : ''}> <span>Mostrar para as clientes</span></label>
+      <p class="erro-form" role="alert"></p>
+      <div class="linha-acoes">
+        <button class="botao botao-rosa pequeno" type="submit">${p ? 'Salvar' : 'Adicionar pergunta'}</button>
+        ${p ? '<button class="botao botao-claro pequeno" type="button" data-excluir>Excluir</button>' : ''}
+      </div>
+    </form>`;
+  main.innerHTML = `
+    <h1 class="pagina-titulo">Perguntas frequentes</h1>
+    <p class="pagina-sub">Aparecem na tela "Perguntas frequentes" do app, na ordem escolhida.</p>
+    ${form(null)}
+    ${perguntas.map((p, i) => form(p, i)).join('')}`;
+  main.querySelectorAll('form[data-faq]').forEach((f) => {
+    const id = f.dataset.faq;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api(id ? `/api/admin/faq/${id}` : '/api/admin/faq', { method: id ? 'PUT' : 'POST', body: { pergunta: f.pergunta.value, resposta: f.resposta.value, posicao: Number(f.posicao.value) || 0, ativa: f.ativa.checked } });
+        toast('Pergunta salva.'); rotear();
+      } catch (err) { $('.erro-form', f).textContent = err.message; }
+    });
+    f.querySelector('[data-excluir]')?.addEventListener('click', async () => {
+      if (!confirm('Excluir esta pergunta?')) return;
+      try { await api(`/api/admin/faq/${id}`, { method: 'DELETE' }); toast('Pergunta excluída.'); rotear(); } catch (err) { toast(err.message); }
+    });
+  });
+}
+
 // ───── Lista de interesse VIP ─────
 async function telaInteresse() {
   const { pessoas } = await api('/api/admin/vip-interesse');
@@ -355,7 +394,7 @@ async function telaConfig() {
   main.innerHTML = `
     <h1 class="pagina-titulo">Configurações</h1>
     <form class="form" id="form-config" novalidate>
-      <div class="campo"><label for="g-loja">Link da loja virtual</label><input id="g-loja" name="store_url" type="text" inputmode="url" value="${h(c.store_url || '')}" placeholder="https://www.jessicahair.com.br"></div>
+      <div class="campo"><label for="g-loja">Link do catálogo (loja virtual) <span class="dica">(abre na tela Catálogo)</span></label><input id="g-loja" name="store_url" type="text" inputmode="url" value="${h(c.store_url || '')}" placeholder="https://www.jessicahair.com.br"></div>
       <div class="campo"><label for="g-zap">WhatsApp da loja</label><input id="g-zap" name="whatsapp_number" type="tel" value="${h(c.whatsapp_number || '')}"></div>
       <div class="campo"><label for="g-prazo">Prazo de resposta do suporte (horas)</label><input id="g-prazo" name="support_response_hours" type="text" inputmode="numeric" value="${h(c.support_response_hours)}"></div>
       ${campoMidia('home_hero_media_id', 'Foto do destaque da página inicial', c.home_hero_media_id, c.home_hero_url, 'foto')}
@@ -377,6 +416,7 @@ async function telaConfig() {
 const ACOES = {
   'manual.categoria.criar': 'Criou categoria', 'manual.categoria.editar': 'Editou categoria', 'manual.categoria.excluir': 'Excluiu categoria',
   'manual.artigo.criar': 'Criou conteúdo', 'manual.artigo.editar': 'Editou conteúdo', 'manual.artigo.excluir': 'Excluiu conteúdo',
+  'faq.criar': 'Criou pergunta frequente', 'faq.editar': 'Editou pergunta frequente', 'faq.excluir': 'Excluiu pergunta frequente',
   'suporte.responder': 'Respondeu chamado', 'suporte.status': 'Mudou situação do chamado', 'config.alterar': 'Alterou configuração',
 };
 async function telaAuditoria() {
