@@ -16,6 +16,11 @@ const schema = z.object({
   SUPPORT_MAX_FILE_MB: z.coerce.number().default(10),
   /** Tamanho máximo de vídeo do manual, em MB. */
   MANUAL_MAX_VIDEO_MB: z.coerce.number().default(200),
+  /** Token da API da Frenet (painel Frenet > Dados da API). Vazio: o rastreio abre o site dos Correios. */
+  FRENET_TOKEN: z.string().default(''),
+  /** Códigos de serviço da Frenet tentados no rastreio, em ordem (separe por vírgula). */
+  FRENET_SERVICOS: z.string().default('03298,03220,04510,04014'),
+  FRENET_URL: z.string().default('https://api.frenet.com.br'),
 });
 
 export type Env = z.infer<typeof schema>;

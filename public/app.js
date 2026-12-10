@@ -423,7 +423,7 @@ async function paginaRastreio() {
     <form class="form" id="form-rastreio" novalidate>
       <div class="campo"><label for="r-cod">Código de rastreio</label><input id="r-cod" name="codigo" type="text" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off" placeholder="Ex.: AB123456789BR" maxlength="30"></div>
       <p class="erro-form" role="alert"></p>
-      <button class="botao botao-rosa" type="submit">${I.busca} RASTREAR NOS CORREIOS</button>
+      <button class="botao botao-rosa" type="submit">${I.busca} RASTREAR</button>
     </form>
     <div id="rastreio-resultado"></div>
     <h2 class="secao">Não tem o código?</h2>
@@ -432,24 +432,54 @@ async function paginaRastreio() {
       ${c.whatsapp ? `<a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero o código de rastreio do meu pedido número ')}" target="_blank" rel="noopener">PEDIR MEU CÓDIGO NO WHATSAPP</a>` : '<a class="botao botao-claro" href="/suporte">Falar com o suporte</a>'}
     </div>`;
   const f = $('#form-rastreio');
-  f.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const cod = f.codigo.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const erro = $('.erro-form', f);
-    erro.textContent = '';
-    if (cod.length < 8) { erro.textContent = 'Digite o código completo, sem espaços.'; return; }
-    $('#rastreio-resultado').innerHTML = `
+  const correios = (cod, aviso) => `
       <div class="sucesso" style="margin-top:16px">
         <span class="ok">${I.caixa}</span>
-        <p style="margin:0">Seu código:</p>
+        ${aviso ? `<p style="margin:0">${h(aviso)}</p>` : '<p style="margin:0">Seu código:</p>'}
         <div class="protocolo">${h(cod)}</div>
         <button class="botao botao-claro" type="button" id="copiar-cod">${I.copiar} Copiar código</button>
         <a class="botao botao-rosa" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">ABRIR SITE DOS CORREIOS</a>
         <small style="color:var(--texto-suave)">No site dos Correios, cole o código e toque em Consultar.</small>
       </div>`;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cod = f.codigo.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const erro = $('.erro-form', f);
+    const res = $('#rastreio-resultado');
+    erro.textContent = '';
+    if (cod.length < 8) { erro.textContent = 'Digite o código completo, sem espaços.'; return; }
+    const botao = $('button[type=submit]', f);
+    botao.disabled = true;
+    res.innerHTML = '<p class="carregando" style="margin-top:16px">Buscando seu pedido…</p>';
+    let r;
+    try { r = await api('/api/rastreio/' + encodeURIComponent(cod)); }
+    catch (err) { botao.disabled = false; res.innerHTML = ''; erro.textContent = err.message; return; }
+    botao.disabled = false;
+    if (r.ativo && r.encontrado) {
+      res.innerHTML = `
+      <div class="cartao rastreio" style="margin-top:16px">
+        <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>${r.servico ? `<small>${h(r.servico)}</small>` : ''}</div>
+        <ol class="linha-tempo">${r.eventos.map((ev, i) => `
+          <li class="${i === 0 ? 'atual' : ''}">
+            <strong>${h(ev.descricao)}</strong>
+            ${ev.local ? `<span>${h(ev.local)}</span>` : ''}
+            <small>${h(dataRastreio(ev.data))}</small>
+          </li>`).join('')}</ol>
+      </div>`;
+      return;
+    }
+    res.innerHTML = correios(cod, r.ativo ? 'Ainda não há movimentação para este código. Ele pode levar até 2 dias úteis para aparecer depois do envio.' : '');
     $('#copiar-cod').addEventListener('click', () => copiar(cod));
-    copiar(cod);
+    if (!r.ativo) copiar(cod);
   });
+}
+
+/** Data da Frenet (ISO ou dd/mm/aaaa hh:mm) em "10/12 às 14:30". */
+function dataRastreio(v) {
+  if (!v) return '';
+  const iso = /^\d{4}-\d{2}-\d{2}T/.test(v) ? new Date(v) : null;
+  if (iso && !isNaN(iso)) return iso.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' às ' + iso.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return v;
 }
 
 // ───── Catálogo ─────

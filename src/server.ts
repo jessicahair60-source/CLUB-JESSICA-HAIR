@@ -14,6 +14,8 @@ import { adminRoutes } from './routes/admin.js';
 export interface AppDeps {
   db: Db;
   env: Env;
+  /** Só para testes: substitui o fetch usado para falar com a Frenet. */
+  fetchFrenet?: typeof fetch;
 }
 
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

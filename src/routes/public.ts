@@ -5,6 +5,7 @@ import { getSettings } from '../settings.js';
 import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
 import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
+import { rastrearFrenet, codigoValido } from '../frenet.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
 export async function countActiveVip(db: AppDeps['db']): Promise<number> {
@@ -104,6 +105,21 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Perguntas frequentes (público) ─────
+  // Rastreio próprio pela Frenet. Sem token configurado, o app usa o site dos Correios.
+  app.get<{ Params: { codigo: string } }>('/api/rastreio/:codigo', { ...logada, config: { rateLimit: { max: 30, timeWindow: '10 minutes' } } }, async (req, reply) => {
+    if (!env.FRENET_TOKEN) return { ativo: false };
+    const codigo = req.params.codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!codigoValido(codigo)) return reply.code(400).send({ erro: 'Digite o código completo, sem espaços.' });
+    const servicos = env.FRENET_SERVICOS.split(',').map((x) => x.trim()).filter(Boolean);
+    try {
+      const r = await rastrearFrenet(codigo, { token: env.FRENET_TOKEN, servicos, url: env.FRENET_URL, fetch: deps.fetchFrenet });
+      return { ativo: true, codigo, ...r };
+    } catch {
+      req.log.warn({ codigo }, 'rastreio Frenet indisponível');
+      return reply.code(502).send({ erro: 'O rastreio está fora do ar agora. Tente de novo em alguns minutos.' });
+    }
+  });
+
   app.get('/api/faq', logada, async () => {
     const r = await db.query<{ question: string; answer: string }>('select question, answer from faq_items where active order by position, created_at');
     return { perguntas: r.rows.map((x) => ({ pergunta: x.question, resposta: x.answer })) };
