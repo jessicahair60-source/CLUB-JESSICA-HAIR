@@ -157,10 +157,11 @@ async function paginaInicio() {
       <h1>Bem-vinda à <span>Jessica Hair!</span></h1>
       <p>Sua central de cuidados, atendimento e benefícios exclusivos.</p>
     </section>
+    <h2 class="secao">Área gratuita</h2>
+    <p class="secao-sub">Para todas as clientes, sem cadastro.</p>
     <div class="gratis">
-      ${AREA_GRATUITA.map(([href, titulo, icone]) => `<a class="card-gratis" href="${href}">${I[icone]}<strong>${titulo}</strong></a>`).join('')}
+      ${AREA_GRATUITA.map(([href, titulo, icone]) => `<a class="card-gratis" href="${href}"><span class="ic">${I[icone]}</span><strong>${titulo}</strong></a>`).join('')}
     </div>
-    <p class="gratis-legenda">${I.check} Acesso gratuito para todas as clientes, sem cadastro.</p>
     <section class="banner-vip" aria-labelledby="vip-titulo">
       <svg class="coroa-grande" viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>
       <h2 id="vip-titulo">${coroaCheia} Quer ser VIP?</h2>
