@@ -53,7 +53,11 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
         where c.active
         group by c.id order by c.position, c.title`,
     );
-    return { categorias: r.rows.map((c: any) => ({ slug: c.slug, titulo: c.title, descricao: c.description, capa: mediaUrl(c.cover_media_id), artigos: c.artigos })) };
+    const v = await db.query<any>('select step, label, title, caption, youtube_id from manual_videos where active order by step, position, created_at');
+    return {
+      videos: v.rows.map((x) => ({ passo: x.step, rotulo: x.label, titulo: x.title, legenda: x.caption, youtube: x.youtube_id })),
+      categorias: r.rows.map((c: any) => ({ slug: c.slug, titulo: c.title, descricao: c.description, capa: mediaUrl(c.cover_media_id), artigos: c.artigos })),
+    };
   });
 
   app.get<{ Params: { slug: string } }>('/api/manual/:slug', logada, async (req, reply) => {

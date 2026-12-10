@@ -239,11 +239,25 @@ async function paginaVip() {
 }
 
 // ───── Manual ─────
+const PASSOS_VIDEO = {
+  1: ['Comece por aqui', 'Assista na ordem, do primeiro ao último.'],
+  2: ['Cuidados com a sua fibra no dia a dia', 'Assista só o vídeo da fibra que você comprou.'],
+};
+
 async function paginaManual() {
-  const { categorias } = await api('/api/manual');
+  const { categorias, videos = [] } = await api('/api/manual');
+  const passos = [...new Set(videos.map((v) => v.passo))];
   app.innerHTML = `
     <h1 class="pagina-titulo">Manual de cuidados</h1>
-    <p class="pagina-sub">Aprenda a cuidar do seu cabelo e mantê-lo sempre lindo, saudável e duradouro.</p>
+    <p class="pagina-sub">Aulas em vídeo para cuidar do seu cabelo em casa e mantê-lo sempre lindo e duradouro.</p>
+    ${passos.map((n) => `
+      <div class="passo-video"><span class="num">${n}</span><div><small>PASSO ${n}</small><h2>${h(PASSOS_VIDEO[n]?.[0] || '')}</h2><p>${h(PASSOS_VIDEO[n]?.[1] || '')}</p></div></div>
+      <div class="videos">${videos.filter((v) => v.passo === n).map((v) => `
+        <a class="video" href="https://www.youtube.com/watch?v=${h(v.youtube)}" target="_blank" rel="noopener" data-video="${h(v.youtube)}" data-titulo="${h(v.titulo)}">
+          <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
+          ${v.legenda ? `<small>${h(v.legenda)}</small>` : ''}
+        </a>`).join('')}</div>`).join('')}
+    <h2 class="secao">Mais conteúdos</h2>
     <div class="lista">${categorias.map((c) => `
       <a class="item" href="/manual/${encodeURIComponent(c.slug)}">
         ${c.capa ? `<img class="mini" src="${h(c.capa)}" alt="" loading="lazy">` : `<span class="mini">${I.livro}</span>`}
@@ -251,6 +265,17 @@ async function paginaManual() {
         ${I.seta}
       </a>`).join('')}</div>
     ${rodape()}`;
+  // O vídeo toca ali mesmo, sem sair do app.
+  app.querySelectorAll('.video').forEach((a) => a.addEventListener('click', (e) => {
+    if (a.classList.contains('tocando')) return;
+    e.preventDefault();
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(a.dataset.video)}?autoplay=1&playsinline=1&rel=0`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true; f.title = a.dataset.titulo;
+    a.querySelector('.tela').replaceChildren(f);
+    a.classList.add('tocando');
+  }));
 }
 
 async function paginaCategoria(slug) {

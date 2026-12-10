@@ -11,6 +11,11 @@ describe('manual de cuidados e painel', () => {
     expect(r.statusCode).toBe(200);
     expect(r.json().categorias).toHaveLength(10);
     expect(r.json().categorias.every((c: any) => c.artigos === 0)).toBe(true);
+    // As 8 aulas em vídeo da Jessica, na ordem: 4 no passo 1 e 4 no passo 2.
+    const v = r.json().videos;
+    expect(v).toHaveLength(8);
+    expect(v.filter((x: any) => x.passo === 1).map((x: any) => x.youtube)).toEqual(['in0BagvzHKk', 'UqNP1R6jgHY', 'FDL83gxUhdQ', 'FqjdN2AqhW8']);
+    expect(v[7]).toMatchObject({ passo: 2, titulo: 'Fibra lisa', youtube: 'RClYwVD1S18' });
   });
 
   it('painel exige login e papel certo', async () => {
