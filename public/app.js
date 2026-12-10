@@ -295,6 +295,8 @@ const PASSOS_VIDEO = {
 async function paginaManual() {
   const { videos = [], dicas = [], produtos = [] } = await api('/api/manual');
   const passos = [...new Set(videos.map((v) => v.passo))];
+  // Todas as sugestões juntas, logo depois dos vídeos (pedido da Jessica).
+  const todosProdutos = [...videos.flatMap((v) => v.produtos || []), ...produtos];
   app.innerHTML = `
     <h1 class="pagina-titulo">Manual de cuidados</h1>
     <p class="pagina-sub">Aulas em vídeo para cuidar do seu cabelo em casa e mantê-lo sempre lindo e duradouro.</p>
@@ -306,12 +308,12 @@ async function paginaManual() {
             <span class="tela"><span class="rotulo">${h(v.rotulo)}</span><span class="titulo">${h(v.titulo)}</span><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5l12 7-12 7z"/></svg></span><span class="dica">Toque para assistir</span></span>
             ${v.legenda && !v.apoio ? `<small>${h(v.legenda)}</small>` : ''}
           </a>
-          ${v.apoio || v.produtos?.length ? `<div class="apoio texto">${textoParaHtml(v.apoio)}${produtosSugeridos(v)}</div>` : ''}
+          ${v.apoio ? `<div class="apoio texto">${textoParaHtml(v.apoio)}</div>` : ''}
         </div>`).join('')}</div>`).join('')}
+    ${todosProdutos.length ? `<h2 class="secao">Sugestões de produtos</h2><div class="apoio texto">${produtosSugeridos({ produtos: todosProdutos, avisoProdutos: videos.find((v) => v.avisoProdutos)?.avisoProdutos }).replace(/^\s*<h2>[^<]*<\/h2>/, '')}</div>` : ''}
     ${videos.some((v) => v.passoAPasso?.length) ? `<h2 class="secao">Passo a passo da sua fibra</h2>
       <div class="guias">${videos.filter((v) => v.passoAPasso?.length).map((v) => `
         <details class="guia" open><summary>${h(v.titulo)}</summary><div class="guia-corpo">${guiaEmEtapas(v.passoAPasso)}</div></details>`).join('')}</div>` : ''}
-    ${produtos.length ? `<h2 class="secao">Sugestões para finalizar e pentear</h2><div class="apoio texto">${produtosSugeridos({ produtos }).replace(/^\s*<h2>[^<]*<\/h2>/, '')}</div>` : ''}
     ${dicas.length ? `<h2 class="secao">Dicas rápidas</h2><ul class="etapas cartao">${dicas.map(passoComDesenho).join('')}</ul>` : ''}
     ${rodape()}`;
   // O vídeo toca ali mesmo, sem sair do app.
