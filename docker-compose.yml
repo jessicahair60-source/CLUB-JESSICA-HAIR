@@ -8,9 +8,10 @@ services:
       DATA_DIR: /data
     volumes:
       - arquivos:/data
-    # Só o próprio servidor enxerga a porta 3000. Na internet o acesso é pelo domínio com HTTPS (Dokploy/Traefik).
-    ports:
-      - "127.0.0.1:3000:3000"
+    # Nenhuma porta aberta no servidor: o Dokploy (Traefik) leva o domínio com HTTPS até a porta 3000 do app.
+    # Assim não briga com outro app na mesma VPS que já use a porta 3000.
+    expose:
+      - "3000"
     depends_on:
       db:
         condition: service_healthy
