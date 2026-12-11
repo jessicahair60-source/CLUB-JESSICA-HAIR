@@ -745,3 +745,101 @@ body { background: linear-gradient(180deg, #FBE3EE 0%, #F6CFE0 100%) fixed; colo
 .j-gratis { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .j-botao { animation: none; } }
 .j-hero-texto { width: 57%; } .j-hero-texto p { font-size: 14px; } .j-hero-foto { width: 55%; }
+
+/* ═════════ LUXO (11/12/2026) — sistema único para todas as telas ═════════
+   Vinho profundo + magenta + dourado champanhe sobre fundo blush. Letras simples (Montserrat), muito respiro. */
+:root {
+  --lx-vinho: #3B0820; --lx-vinho-2: #5E0C33; --lx-magenta: #B3155A; --lx-rosa: #E7A3BF; --lx-blush: #FBF3F6; --lx-blush-2: #F6E6ED;
+  --lx-texto: #3B0820; --lx-suave: #8A6170; --lx-linha: #EFDDE5;
+  --lx-ouro: linear-gradient(135deg, #F7E7BE 0%, #E3BF74 38%, #C8973F 68%, #F1D99B 100%);
+  --lx-ouro-txt: #C8973F; --lx-fio: rgba(200, 151, 63, 0.28);
+  --lx-sombra: 0 18px 40px -28px rgba(59, 8, 32, 0.55), 0 2px 6px -2px rgba(59, 8, 32, 0.06);
+  --lx-escuro: radial-gradient(90% 70% at 90% 0%, rgba(179, 21, 90, 0.75) 0%, rgba(179, 21, 90, 0) 60%), linear-gradient(160deg, #3B0820 0%, #5E0C33 60%, #4A0A29 100%);
+}
+html { background: var(--lx-blush); }
+body { background: radial-gradient(120% 40% at 50% 0%, #FFFFFF 0%, rgba(255, 255, 255, 0) 70%), var(--lx-blush); color: var(--lx-texto); }
+
+/* Topo e menu */
+.topo { background: linear-gradient(180deg, #3B0820 0%, #5E0C33 100%); box-shadow: inset 0 -1px 0 rgba(227, 191, 116, 0.45), 0 10px 24px -16px rgba(59, 8, 32, 0.8); }
+.logo .coroa, .logo .club { color: #E3BF74; }
+.menu { background: rgba(46, 6, 24, 0.97); backdrop-filter: blur(12px); border-radius: 24px 24px 0 0; box-shadow: 0 -12px 30px -18px rgba(59, 8, 32, 0.9), inset 0 1px 0 rgba(227, 191, 116, 0.35); border: 0; }
+.menu a { color: rgba(255, 255, 255, 0.55); font-weight: 500; position: relative; }
+.menu a[aria-current=page] { color: #F1D99B; font-weight: 700; }
+.menu a[aria-current=page] svg { color: #F1D99B; }
+.menu a[aria-current=page]::before { content: ''; position: absolute; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: #E3BF74; }
+
+/* Títulos de página */
+.pagina-titulo { margin: 30px 0 6px; font-size: 26px; font-weight: 700; letter-spacing: -0.015em; color: var(--lx-vinho); }
+.pagina-titulo::after { content: ''; display: block; width: 36px; height: 2px; margin-top: 12px; border-radius: 2px; background: var(--lx-ouro); }
+.pagina-sub { color: var(--lx-suave); font-size: 15px; line-height: 1.5; margin: 12px 0 26px; }
+h2.secao, .j-titulo { font-size: 13px !important; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lx-magenta) !important; margin: 36px 2px 14px !important; }
+.migalha, .migalha a { color: var(--lx-suave); }
+
+/* Cartões: brancos, fio dourado, sombra suave */
+.cartao, .vazio, .faq-item, .vip-lista li, .produto-loja, .passo-video, .aviso-vip, .gaveta,
+.j-gratis a, .j-beneficios > *, .j-mais a, .lista-amigas li, .passo-inst, .passos-inst {
+  background: #fff !important; border: 1px solid var(--lx-fio) !important; box-shadow: var(--lx-sombra) !important; }
+.cartao, .vazio, .vip-lista li, .produto-loja, .passo-video { border-radius: 22px !important; }
+.faq-item { border-radius: 18px !important; }
+.faq-item summary { padding: 18px 48px 18px 18px; font-weight: 600; color: var(--lx-texto); }
+.faq-item summary::after { color: var(--lx-ouro-txt); font-weight: 300; }
+.vazio svg { color: var(--lx-rosa); }
+.passo-video { border-left: 1px solid var(--lx-fio) !important; }
+.passo-video .num, .passo-num { background: var(--lx-ouro) !important; color: var(--lx-vinho) !important; }
+.passo-video small { color: var(--lx-ouro-txt); }
+.vip-lista li > svg { color: var(--lx-magenta); }
+.aviso { background: var(--lx-blush-2); border: 1px solid var(--lx-linha); color: var(--lx-texto); border-radius: 16px; }
+.aviso svg { color: var(--lx-magenta); }
+
+/* Botões */
+.botao { border-radius: 999px; font-weight: 700; letter-spacing: 0.08em; min-height: 54px; }
+.botao-ouro { background: var(--lx-ouro) !important; color: var(--lx-vinho) !important; box-shadow: 0 14px 26px -14px rgba(140, 95, 25, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important; }
+.botao-rosa { background: linear-gradient(135deg, #5E0C33 0%, #B3155A 100%) !important; color: #fff !important; box-shadow: 0 14px 26px -14px rgba(59, 8, 32, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important; }
+.botao-claro { background: #fff !important; color: var(--lx-vinho) !important; border: 1px solid var(--lx-fio) !important; box-shadow: var(--lx-sombra) !important; }
+
+/* Campos */
+.campo label, .campo .rotulo { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: var(--lx-suave); }
+.campo input[type=text], .campo input[type=tel], .campo input[type=email], .campo input[type=password], .campo textarea, .campo select {
+  background: #fff !important; border: 1px solid var(--lx-linha) !important; border-radius: 16px !important; padding: 15px 16px; color: var(--lx-texto); }
+.campo input:focus, .campo textarea:focus, .campo select:focus { border-color: #C8973F !important; box-shadow: 0 0 0 4px rgba(227, 191, 116, 0.25) !important; }
+
+/* Ícones redondos genéricos */
+.gaveta .icone-grande { background: var(--lx-blush-2); color: var(--lx-magenta); }
+.gaveta .puxador { background: var(--lx-linha); }
+.toast { background: var(--lx-vinho); border: 1px solid rgba(227, 191, 116, 0.4); }
+.produto-loja .preco-vip { color: var(--lx-magenta); }
+
+/* ───── Página inicial no luxo ───── */
+.j-hero { background: var(--lx-escuro); border-radius: 0 0 32px 32px; min-height: 270px; box-shadow: inset 0 -1px 0 rgba(227, 191, 116, 0.35); }
+.j-hero-foto { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(0deg, transparent 0, #000 22%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%); }
+.j-hero h1 { color: #F1D99B; font-size: 25px; font-weight: 700; letter-spacing: -0.01em; }
+.j-hero-texto { padding-top: 34px; padding-bottom: 36px; }
+.j-hero-texto p { color: rgba(255, 255, 255, 0.88); }
+.j-rolar { background: rgba(255, 255, 255, 0.08); border-color: rgba(227, 191, 116, 0.55); color: #F1D99B; }
+.j-vip { background: var(--lx-escuro); border: 1px solid rgba(227, 191, 116, 0.45); border-radius: 26px; padding: 26px 20px 22px; margin-top: 22px; box-shadow: 0 26px 46px -26px rgba(59, 8, 32, 0.95); }
+.j-vip h2 { font-size: 27px; font-weight: 700; }
+.j-vip-selo { background: var(--lx-ouro) !important; color: var(--lx-vinho) !important; }
+.j-vip-lista { background: rgba(255, 255, 255, 0.05); border-color: rgba(227, 191, 116, 0.25); }
+.j-vip-lista svg { background: var(--lx-ouro); color: var(--lx-vinho); }
+.j-vip-lista b, .j-preco b, .j-por-dia { color: #F1D99B !important; }
+.j-botao { background: var(--lx-ouro); color: var(--lx-vinho); }
+.j-gratis a, .j-beneficios > * { border-radius: 22px !important; }
+.j-gratis .ic, .j-beneficios .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--lx-blush-2); color: var(--lx-magenta); }
+.j-gratis .ic svg { width: 26px; height: 26px; }
+.j-beneficios .ic svg { width: 24px; height: 24px; }
+.j-gratis strong, .j-beneficios strong { color: var(--lx-texto); font-weight: 700; }
+.j-beneficios small { color: var(--lx-suave); }
+.j-gratis small { background: var(--lx-blush-2); color: var(--lx-magenta); border: 1px solid var(--lx-linha); }
+.j-faixa-vip { background: var(--lx-escuro); border: 1px solid rgba(227, 191, 116, 0.4); border-radius: 22px; }
+.j-faixa-botao { background: var(--lx-ouro); color: var(--lx-vinho); }
+.j-mais a { color: var(--lx-texto); border-radius: 16px !important; }
+.j-mais svg { color: var(--lx-magenta); }
+.cartao-vip { background: var(--lx-escuro) !important; border: 1px solid rgba(227, 191, 116, 0.5) !important; }
+.cv-selo { background: var(--lx-ouro) !important; color: var(--lx-vinho) !important; }
+.abertura { background: var(--lx-escuro); }
+.h-rodape p { color: var(--lx-suave); letter-spacing: 0.24em; }
+main:focus, main:focus-visible { outline: none; }
+.produto-loja .foto { background: linear-gradient(160deg, #FFFFFF, var(--lx-blush-2)) !important; color: var(--lx-rosa) !important; }
+.produto-loja { overflow: hidden; }
+:root { --rosa-claro: #F6E6ED; --rosa: #B3155A; --pink: #C2185B; --texto: #3B0820; --texto-suave: #8A6170; --vinho: #3B0820; }
+.passos-inst .passo-inst { border: 0 !important; box-shadow: none !important; background: transparent !important; } .passos-inst .passo-inst + .passo-inst { border-top: 1px solid var(--lx-linha) !important; }

@@ -224,7 +224,7 @@ async function paginaInicio() {
       <a class="j-botao" href="/vip">QUERO SER VIP <span>${I.seta}</span></a>
     </section>`}
 
-    <h2 class="j-titulo">Conheça os benefícios do Clube VIP</h2>
+    <h2 class="j-titulo">Benefícios do Clube VIP</h2>
     <div class="j-beneficios">
       <a href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indicação Premiada</strong><small>Ganhe ${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')} por compra indicada</small></a>
       <button type="button" data-beneficio="sorteio"><span class="ic">${I.presente}</span><strong>Sorteio Mensal</strong><small>Concorra a um cabelo exclusivo</small></button>
