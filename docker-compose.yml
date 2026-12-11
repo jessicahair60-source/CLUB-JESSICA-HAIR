@@ -3,9 +3,23 @@ services:
   app:
     build: .
     restart: unless-stopped
-    env_file: .env
+    # Cada variável vem do Environment do Dokploy (ou do .env ao lado deste arquivo).
     environment:
+      NODE_ENV: production
       DATA_DIR: /data
+      PORT: "3000"
+      DATABASE_URL: ${DATABASE_URL:-postgres://jessicahair:${POSTGRES_PASSWORD}@db:5432/jessicahairclub}
+      PUBLIC_URL: ${PUBLIC_URL:?defina PUBLIC_URL no Environment}
+      SESSION_SECRET: ${SESSION_SECRET:?defina SESSION_SECRET no Environment}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      SUPPORT_MAX_FILE_MB: ${SUPPORT_MAX_FILE_MB:-10}
+      MANUAL_MAX_VIDEO_MB: ${MANUAL_MAX_VIDEO_MB:-200}
+      FRENET_TOKEN: ${FRENET_TOKEN:-}
+      FRENET_SERVICOS: ${FRENET_SERVICOS:-03298,03220,04510,04014}
+      NUVEMSHOP_TOKEN: ${NUVEMSHOP_TOKEN:-}
+      NUVEMSHOP_LOJA_ID: ${NUVEMSHOP_LOJA_ID:-}
+      NUVEMSHOP_LOJA_URL: ${NUVEMSHOP_LOJA_URL:-https://www.jessicahair.com.br}
+      NUVEMSHOP_SYNC_MINUTOS: ${NUVEMSHOP_SYNC_MINUTOS:-15}
     volumes:
       - arquivos:/data
     # Nenhuma porta aberta no servidor: o Dokploy (Traefik) leva o domínio com HTTPS até a porta 3000 do app.
