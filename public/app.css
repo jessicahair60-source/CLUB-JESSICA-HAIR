@@ -843,3 +843,51 @@ main:focus, main:focus-visible { outline: none; }
 .produto-loja { overflow: hidden; }
 :root { --rosa-claro: #F6E6ED; --rosa: #B3155A; --pink: #C2185B; --texto: #3B0820; --texto-suave: #8A6170; --vinho: #3B0820; }
 .passos-inst .passo-inst { border: 0 !important; box-shadow: none !important; background: transparent !important; } .passos-inst .passo-inst + .passo-inst { border-top: 1px solid var(--lx-linha) !important; }
+
+/* ───── Vender a assinatura (11/12/2026) ───── */
+.chamada-vip { margin: 26px 0 8px; display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 22px; text-decoration: none; color: #fff;
+  background: var(--lx-escuro); border: 1px solid rgba(227, 191, 116, 0.45); box-shadow: 0 20px 36px -24px rgba(59, 8, 32, 0.95); }
+.pagina-sub + .chamada-vip { margin: 0 0 22px; }
+.chamada-vip .cv-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--lx-ouro); color: var(--lx-vinho); }
+.chamada-vip .cv-ic svg { width: 22px; height: 22px; }
+.chamada-vip .cv-txt { flex: 1; min-width: 0; }
+.chamada-vip strong { display: block; font-size: 15px; font-weight: 700; color: #F1D99B; line-height: 1.25; }
+.chamada-vip small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: rgba(255, 255, 255, 0.82); }
+.chamada-vip .cv-btn { flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 9px 12px; border-radius: 999px; background: var(--lx-ouro); color: var(--lx-vinho); font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+.chamada-vip .cv-btn svg { width: 14px; height: 14px; }
+
+.menu a.menu-vip { color: #F1D99B; }
+.menu a.menu-vip svg { color: #E3BF74; filter: drop-shadow(0 0 6px rgba(227, 191, 116, 0.55)); }
+
+.vv-hero { position: relative; overflow: hidden; margin: 22px 0 0; padding: 30px 22px 26px; border-radius: 28px; color: #fff; text-align: center;
+  background: var(--lx-escuro); border: 1px solid rgba(227, 191, 116, 0.45); box-shadow: 0 26px 46px -26px rgba(59, 8, 32, 0.95); }
+.vv-coroa { display: inline-grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: var(--lx-ouro); color: var(--lx-vinho); box-shadow: 0 0 0 8px rgba(227, 191, 116, 0.12); }
+.vv-coroa svg { width: 32px; height: 32px; }
+.vv-selo { margin: 14px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.3em; color: #E3BF74; }
+.vv-hero h1 { margin: 6px 0 8px; font-size: 30px; font-weight: 800; letter-spacing: -0.01em; color: #fff; }
+.vv-hero > p { margin: 0 auto; max-width: 300px; font-size: 14.5px; line-height: 1.45; color: rgba(255, 255, 255, 0.85); }
+.vv-hero .vv-preco { margin-top: 18px; max-width: none; display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.vv-preco b { font-size: 44px; font-weight: 800; color: #F1D99B; letter-spacing: -0.02em; }
+.vv-preco span { font-size: 16px; color: rgba(255, 255, 255, 0.8); }
+.vv-hero .vv-dia { margin-top: 2px; font-size: 13px; color: #E3BF74; font-weight: 600; }
+.vv-hero .j-botao { border: 0; font-family: inherit; cursor: pointer; margin-top: 18px; }
+.vv-ja { margin-top: 16px !important; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #F1D99B !important; }
+.vv-ja svg { width: 18px; height: 18px; }
+
+.vv-conta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--lx-fio); box-shadow: var(--lx-sombra); }
+.vv-conta > div { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 16px; background: var(--lx-blush); }
+.vv-conta > div:first-child { background: linear-gradient(160deg, #FFF8EA, #F8EBCB); }
+.vv-conta span { font-size: 12px; color: var(--lx-suave); font-weight: 600; }
+.vv-conta b { font-size: 24px; font-weight: 800; color: var(--lx-vinho); letter-spacing: -0.01em; }
+.vv-conta small { font-size: 12px; color: var(--lx-suave); }
+.vv-conta p { grid-column: 1 / -1; margin: 4px 2px 0; font-size: 14px; line-height: 1.45; color: var(--lx-texto); }
+.vv-conta p strong { color: var(--lx-magenta); }
+
+.vv-passos { list-style: none; margin: 0; padding: 6px 16px; border-radius: 22px; background: #fff; border: 1px solid var(--lx-fio); box-shadow: var(--lx-sombra); }
+.vv-passos li { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; }
+.vv-passos li + li { border-top: 1px solid var(--lx-linha); }
+.vv-passos b { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--lx-ouro); color: var(--lx-vinho); font-weight: 800; }
+.vv-passos strong { display: block; font-size: 15px; color: var(--lx-texto); }
+.vv-passos small { display: block; margin-top: 2px; font-size: 13px; color: var(--lx-suave); }
+#vip-acao { scroll-margin-top: calc(var(--topo-h) + 16px); }
+#vip-acao .form.cartao { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px; }
