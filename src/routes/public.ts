@@ -119,7 +119,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const desconto = Number(vip_discount_cents) || 1000;
     const kitsPorMes = Number(vip_kits_per_month) || 2;
     const ate = await vipAte(db, req.user!.id);
-    if (!ns) return { conectada: false, vip: !!ate, descontoVipCentavos: desconto, kitsPorMes, produtos: [] };
+    if (!ns) return { conectada: false, vip: !!ate, descontoVipCentavos: desconto, kitsPorMes, carrinho: loja + '/comprar/', favoritos: [], produtos: [] };
     if (!cacheProdutos || Date.now() - cacheProdutos.em > 10 * 60_000) {
       try { cacheProdutos = { em: Date.now(), lista: await ns.produtos() }; }
       catch (e) { req.log.warn({ err: String(e) }, 'produtos da Nuvemshop indisponíveis'); if (!cacheProdutos) return { conectada: true, erro: true, vip: !!ate, descontoVipCentavos: desconto, produtos: [] }; }
@@ -133,9 +133,13 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       descontoVipCentavos: desconto,
       kitsPorMes,
       lojaComDesconto: cupom ? linkComCupom(loja, cupom) : null,
+      carrinho: cupom ? linkComCupom(loja, cupom, '/comprar/') : loja + '/comprar/',
+      favoritos: (await db.query<{ product_id: string }>('select product_id from favorites where user_id = $1', [req.user!.id])).rows.map((f) => Number(f.product_id)),
       produtos: cacheProdutos.lista.map((p) => {
         const preco = p.precoPromoCentavos ?? p.precoCentavos;
         return {
+          id: p.id,
+          criadoEm: p.criadoEm,
           nome: p.nome,
           foto: p.foto,
           precoCentavos: preco,
@@ -144,6 +148,40 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
         };
       }),
+    };
+  });
+
+  // ───── Favoritos (coração nos produtos) ─────
+  app.post<{ Params: { id: string } }>('/api/favoritos/:id', { ...logada, config: { rateLimit: { max: 120, timeWindow: '10 minutes' } } }, async (req, reply) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return reply.code(400).send({ erro: 'Produto inválido.' });
+    const n = (await db.query<{ n: number }>('select count(*)::int n from favorites where user_id = $1', [req.user!.id])).rows[0]!.n;
+    if (n >= 300) return reply.code(400).send({ erro: 'Você já tem muitos favoritos. Tire alguns para salvar novos.' });
+    await db.query('insert into favorites (user_id, product_id) values ($1, $2) on conflict do nothing', [req.user!.id, id]);
+    return { ok: true };
+  });
+  app.delete<{ Params: { id: string } }>('/api/favoritos/:id', logada, async (req, reply) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return reply.code(400).send({ erro: 'Produto inválido.' });
+    await db.query('delete from favorites where user_id = $1 and product_id = $2', [req.user!.id, id]);
+    return { ok: true };
+  });
+
+  // ───── Cupons de desconto da cliente ─────
+  app.get('/api/cupons', logada, async (req) => {
+    const ns = deps.nuvemshop;
+    const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
+    const s = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
+    const valor = Number(s.vip_discount_cents) || 1000, kits = Number(s.vip_kits_per_month) || 2;
+    const ate = await vipAte(db, req.user!.id);
+    if (!ate) return { vip: false, valorCentavos: valor, kitsPorMes: kits, cupons: [] };
+    if (!ns) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
+    const codigo = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
+    if (!codigo) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true, erro: true, cupons: [] };
+    const fimMes = new Date(); fimMes.setMonth(fimMes.getMonth() + 1, 0);
+    return {
+      vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true,
+      cupons: [{ codigo, titulo: `${(valor / 100).toFixed(2).replace('.', ',')} OFF VIP`, validoAte: (ate < fimMes ? ate : fimMes).toISOString(), link: linkComCupom(loja, codigo) }],
     };
   });
 

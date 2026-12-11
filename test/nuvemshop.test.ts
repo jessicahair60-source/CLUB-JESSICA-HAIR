@@ -20,7 +20,7 @@ function lojaFalsa() {
     const u = new URL(url);
     if (u.pathname.endsWith('/products')) {
       const lista = u.searchParams.get('page') === '1' ? [
-        { id: 1, name: { pt: 'Kit Cacheado 70cm' }, handle: { pt: 'kit-cacheado-70' }, images: [{ src: 'https://cdn.exemplo/kit.jpg' }], variants: [{ price: '199.90', promotional_price: null }] },
+        { id: 1, created_at: '2026-12-01T10:00:00+0000', name: { pt: 'Kit Cacheado 70cm' }, handle: { pt: 'kit-cacheado-70' }, images: [{ src: 'https://cdn.exemplo/kit.jpg' }], variants: [{ price: '199.90', promotional_price: null }] },
         { id: 2, name: { pt: 'Liso Orgânico' }, handle: { pt: 'liso-organico' }, images: [], variants: [{ price: '150.00', promotional_price: '129.90' }] },
       ] : [];
       return new Response(JSON.stringify(lista), { status: 200 });
@@ -68,8 +68,10 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     const r = (await app.inject({ url: '/api/catalogo', headers: vip })).json();
     expect(r.conectada).toBe(true);
     expect(r.vip).toBe(false);
-    expect(r.produtos[0]).toEqual({ nome: 'Kit Cacheado 70cm', foto: 'https://cdn.exemplo/kit.jpg', precoCentavos: 19990, precoAntigoCentavos: null, precoVipCentavos: 18990, link: 'https://www.jessicahair.com.br/produtos/kit-cacheado-70/' });
+    expect(r.produtos[0]).toEqual({ id: 1, criadoEm: '2026-12-01T10:00:00+0000', nome: 'Kit Cacheado 70cm', foto: 'https://cdn.exemplo/kit.jpg', precoCentavos: 19990, precoAntigoCentavos: null, precoVipCentavos: 18990, link: 'https://www.jessicahair.com.br/produtos/kit-cacheado-70/' });
     // Produto em promoção: o preço VIP sai do preço promocional.
+    expect(r.carrinho).toBe('https://www.jessicahair.com.br/comprar/');
+    expect(r.favoritos).toEqual([]);
     expect(r.produtos[1]).toMatchObject({ precoCentavos: 12990, precoAntigoCentavos: 15000, precoVipCentavos: 11990 });
     expect(Object.keys(loja.cupons)).toHaveLength(0);
     expect(loja.chamadas[0]!.auth).toBe('bearer tok-ns');
@@ -164,6 +166,28 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     expect(r.vip).toBe(false);
     expect(r.produtos[0].link).toBe('https://www.jessicahair.com.br/produtos/kit-cacheado-70/');
   });
+  it('favoritos: a cliente salva e tira produtos com o coração', async () => {
+    const c = await cliente(app, '37944445555');
+    expect((await app.inject({ method: 'POST', url: '/api/favoritos/2', headers: c })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'POST', url: '/api/favoritos/2', headers: c })).statusCode).toBe(200);
+    expect((await app.inject({ url: '/api/catalogo', headers: c })).json().favoritos).toEqual([2]);
+    expect((await app.inject({ method: 'POST', url: '/api/favoritos/abc', headers: c })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/api/favoritos/2' })).statusCode).toBe(401);
+    await app.inject({ method: 'DELETE', url: '/api/favoritos/2', headers: c });
+    expect((await app.inject({ url: '/api/catalogo', headers: c })).json().favoritos).toEqual([]);
+  });
+
+  it('cupons: só a VIP vê o cupom dela, com link que aplica o desconto', async () => {
+    const c = await cliente(app, '37966667777');
+    expect((await app.inject({ url: '/api/cupons', headers: c })).json()).toMatchObject({ vip: false, cupons: [] });
+    const id = (await db.query<{ id: string }>(`select id from users where phone = '37966667777'`)).rows[0]!.id;
+    await app.inject({ method: 'POST', url: `/api/gestao/clientes/${id}/vip`, headers: admin, payload: { meses: 1 } });
+    const r = (await app.inject({ url: '/api/cupons', headers: c })).json();
+    expect(r.vip).toBe(true);
+    expect(r.cupons).toHaveLength(1);
+    expect(r.cupons[0].codigo).toMatch(/^VIP[A-Z0-9]{7}$/);
+    expect(r.cupons[0].link).toBe(`https://www.jessicahair.com.br/discount/${r.cupons[0].codigo}?redirect_to=%2F`);
+  });
 });
 
 describe('sem Nuvemshop conectada', () => {
@@ -177,4 +201,5 @@ describe('sem Nuvemshop conectada', () => {
     const adm = await login(app, await createStaff(db, 'admin', 'a@sem.com'));
     expect((await app.inject({ method: 'POST', url: '/api/gestao/nuvemshop/sincronizar', headers: adm })).statusCode).toBe(409);
   });
+
 });

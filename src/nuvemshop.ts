@@ -3,7 +3,7 @@
  * Autenticação: cabeçalho "Authentication: bearer {token}" (sim, "Authentication", não "Authorization").
  * Sem NUVEMSHOP_TOKEN e NUVEMSHOP_LOJA_ID no .env, nada aqui é chamado.
  */
-export interface ProdutoLoja { id: number; nome: string; foto: string | null; precoCentavos: number; precoPromoCentavos: number | null; caminho: string }
+export interface ProdutoLoja { id: number; nome: string; foto: string | null; precoCentavos: number; precoPromoCentavos: number | null; caminho: string; criadoEm: string | null }
 export interface PedidoLoja {
   id: string; numero: string; pago: boolean; cancelado: boolean; totalCentavos: number;
   telefone: string | null; email: string | null; cupons: string[]; pagoEm: string | null;
@@ -58,6 +58,7 @@ export class Nuvemshop {
           precoCentavos: preco,
           precoPromoCentavos: promo !== null && promo > 0 && promo < preco ? promo : null,
           caminho: `/produtos/${pt(p.handle)}/`,
+          criadoEm: typeof p.created_at === 'string' ? p.created_at : null,
         });
       }
       if (lista.length < 200) break;

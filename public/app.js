@@ -205,17 +205,21 @@ async function paginaInicio() {
     <nav class="r-grade" aria-label="Atalhos">
       ${[
         ['/catalogo', 'Ofertas Exclusivas', I.etiqueta],
-        ['/manual', 'Manual de Cuidados', I.livro],
+        ['/lancamentos', 'Lançamentos', icoEstrela],
         ['#sorteio', 'Sorteio Mensal', I.presente],
-        [meu.vip ? '/catalogo' : '/vip', 'Cupom de Desconto', icoPorcento],
+        ['/cupons', 'Cupons de Desconto', icoPorcento],
         ['/pedidos', 'Meus Pedidos', I.caixa],
         ['/rastreio', 'Rastrear Pedido', I.caminhao],
-        ['/indicar', 'Indique e Ganhe', coracao],
-        ['/suporte', 'Suporte', I.suporte],
+        ['/favoritos', 'Favoritos', coracao],
+        ['/suporte', meu.vip ? 'Suporte VIP' : 'Suporte', I.suporte],
       ].map(([href, t, ic]) => href === '#sorteio'
         ? `<button type="button" data-beneficio="sorteio"><span class="ic">${ic}</span><strong>${t}</strong></button>`
         : `<a href="${href}"><span class="ic">${ic}</span><strong>${t}</strong></a>`).join('')}
     </nav>
+    <div class="r-faixas">
+      <a href="/manual">${I.livro} Manual de cuidados</a>
+      <a href="/indicar">${I.pessoas} Indique e ganhe</a>
+    </div>
 
     ${meu.vip ? `
     ${cartaoVip(meu)}
@@ -541,13 +545,13 @@ const MOTIVOS = [
 ];
 
 async function paginaSuporte() {
-  const c = await config();
+  const [c, vip] = await Promise.all([config(), souVip()]);
   const zap = c.whatsapp || '';
   app.innerHTML = `
-    <h1 class="pagina-titulo">Suporte ao cliente</h1>
-    <p class="pagina-sub">Fale com a nossa equipe pelo WhatsApp.</p>
+    <h1 class="pagina-titulo">${vip ? 'Suporte VIP' : 'Suporte ao cliente'}</h1>
+    <p class="pagina-sub">${vip ? 'Você é VIP: sua mensagem já chega identificada como cliente VIP.' : 'Fale com a nossa equipe pelo WhatsApp.'}</p>
     ${zap ? `
-    <a class="sucesso" href="https://wa.me/55${h(zap)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+    <a class="sucesso" href="${h(linkZap(zap, vip ? `Olá! Sou cliente VIP (${USUARIO?.name || ''}) e preciso de ajuda.` : ''))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${vip ? `<span class="selo-vip">${I.coroa} VIP</span>` : ''}
       <span class="ok">${I.suporte}</span>
       <strong style="font-size:20px">WhatsApp do suporte</strong>
       <span class="protocolo">${h(fone(zap))}</span>
@@ -656,15 +660,96 @@ async function paginaCatalogo() {
     ${cat.vip
       ? `<div class="aviso-vip">${I.coroa}<span><strong>Você é VIP!</strong> Seu desconto de ${h(desconto)} ${cat.cupomAplicado ? 'já vai aplicado no carrinho' : 'aparece no carrinho'} quando você compra por aqui, em até ${cat.kitsPorMes || 2} compras por mês.</span></div>`
       : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)}, em até ${cat.kitsPorMes || 2} compras por mês.</p>`}
-    <div class="vitrine">${cat.produtos.map((p) => `
-      <a class="produto-loja" href="${h(p.link)}" target="_blank" rel="noopener">
-        <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}</span>
-        <strong class="nome">${h(p.nome)}</strong>
-        <span class="preco ${cat.vip ? 'riscado' : ''}">${p.precoAntigoCentavos ? `<s>${h(brl(p.precoAntigoCentavos))}</s> ` : ''}${h(brl(p.precoCentavos))}</span>
-        <span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>
-      </a>`).join('')}</div>
+    ${vitrine(cat, cat.produtos)}
     ${cat.vip && cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">VER A LOJA COM MEU DESCONTO</a></div>` : ''}
     ${cat.vip ? `<a class="cartao" href="/indicar" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="color:var(--rosa);flex:none;width:32px">${I.presente}</span><span style="font-size:15px"><strong>Indique uma amiga e ganhe</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Pegar meu link</span></span></a>` : chamadaVip}`;
+}
+
+// Cartões de produto com coração de favorito (usado no catálogo, lançamentos e favoritos).
+function vitrine(cat, lista, novos = false) {
+  const favs = new Set(cat.favoritos || []);
+  return `<div class="vitrine">${lista.map((p) => `
+      <div class="produto-loja">
+        <a class="produto-link" href="${h(p.link)}" target="_blank" rel="noopener">
+          <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}</span>
+          <strong class="nome">${h(p.nome)}</strong>
+          <span class="preco ${cat.vip ? 'riscado' : ''}">${p.precoAntigoCentavos ? `<s>${h(brl(p.precoAntigoCentavos))}</s> ` : ''}${h(brl(p.precoCentavos))}</span>
+          <span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>
+        </a>
+        ${p.id ? `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}">${coracao}</button>` : ''}
+      </div>`).join('')}</div>`;
+}
+
+const catalogo = () => api('/api/catalogo').catch(() => ({ conectada: false, produtos: [], favoritos: [] }));
+const semLoja = (titulo) => `
+  <h1 class="pagina-titulo">${titulo}</h1>
+  <div class="vazio">${I.sacola}<p style="margin:0"><strong>A loja ainda não está conectada ao app</strong><br>Assim que a loja for conectada, os produtos aparecem aqui.</p></div>`;
+
+async function paginaLancamentos() {
+  const cat = await catalogo();
+  if (!cat.conectada || !cat.produtos.length) { app.innerHTML = semLoja('Lançamentos'); return; }
+  const novos = [...cat.produtos].sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || ''))).slice(0, 12);
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Lançamentos</h1>
+    <p class="pagina-sub">As novidades que acabaram de chegar na loja.</p>
+    ${vitrine(cat, novos, true)}`;
+}
+
+async function paginaFavoritos() {
+  const cat = await catalogo();
+  if (!cat.conectada || !cat.produtos.length) { app.innerHTML = semLoja('Favoritos'); return; }
+  const favs = new Set(cat.favoritos || []);
+  const lista = cat.produtos.filter((p) => favs.has(p.id));
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Favoritos</h1>
+    <p class="pagina-sub">Os produtos que você salvou com o coração.</p>
+    ${lista.length ? vitrine(cat, lista) : `<div class="vazio">${coracao}<p style="margin:0"><strong>Nenhum favorito ainda</strong><br>Toque no coração de um produto para salvar aqui.</p></div>
+      <div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">VER PRODUTOS</a></div>`}`;
+}
+
+async function paginaCupons() {
+  const [c, r] = await Promise.all([config(), api('/api/cupons')]);
+  const valor = brl(r.valorCentavos || 1000);
+  if (!r.vip) {
+    app.innerHTML = `
+      <h1 class="pagina-titulo">Cupons de desconto</h1>
+      <p class="pagina-sub">Clientes VIP ganham um cupom de ${h(valor)} OFF para usar em até ${r.kitsPorMes || 2} kits por mês.</p>
+      <div class="cupom bloqueado"><span class="cupom-valor">${h(valor)}<small>OFF</small></span><span class="cupom-txt"><strong>Cupom VIP do mês</strong><small>Disponível para clientes VIP</small></span><span class="cupom-cadeado">${I.cadeado || I.coroa}</span></div>
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO MEU CUPOM VIP ${I.seta}</a></div>`;
+    return;
+  }
+  if (!r.cupons.length) {
+    app.innerHTML = `
+      <h1 class="pagina-titulo">Cupons de desconto</h1>
+      <div class="vazio">${icoPorcento}<p style="margin:0"><strong>${r.lojaConectada === false ? 'A loja ainda não está conectada ao app' : 'Não conseguimos gerar seu cupom agora'}</strong><br>${r.lojaConectada === false ? 'Seu cupom aparece aqui assim que a loja for conectada.' : 'Tente de novo em alguns minutos.'}</p></div>`;
+    return;
+  }
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Cupons de desconto</h1>
+    <p class="pagina-sub">Seu cupom VIP vale em até ${r.kitsPorMes || 2} kits por mês. No mês seguinte, um cupom novo aparece aqui.</p>
+    ${r.cupons.map((k) => `
+      <div class="cupom">
+        <span class="cupom-valor">${h(valor)}<small>OFF</small></span>
+        <span class="cupom-txt"><strong>${h(k.codigo)}</strong><small>Válido até ${h(new Date(k.validoAte).toLocaleDateString('pt-BR'))}</small></span>
+      </div>
+      <div class="grupo-botoes">
+        <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">USAR NA LOJA ${I.seta}</a>
+        <button class="botao botao-claro" type="button" data-copiar="${h(k.codigo)}">${I.copiar} Copiar código</button>
+      </div>`).join('')}`;
+}
+
+async function paginaCarrinho() {
+  const cat = await catalogo();
+  const link = cat.vip && cat.carrinho ? cat.carrinho : (cat.carrinho || (await config()).storeUrl);
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Carrinho</h1>
+    <p class="pagina-sub">Seu carrinho fica na loja Jessica Hair, com pagamento e frete seguros.${cat.vip ? ' Seu desconto VIP já vai junto.' : ''}</p>
+    <div class="sucesso cartao">
+      <span class="ok">${I.sacola}</span>
+      <strong style="font-size:19px">Meu carrinho</strong>
+      ${link ? `<a class="botao botao-rosa" href="${h(link)}" target="_blank" rel="noopener">ABRIR MEU CARRINHO ${I.seta}</a>` : '<p style="margin:0">A loja ainda não está conectada ao app.</p>'}
+      <a class="botao botao-claro" href="/catalogo">CONTINUAR COMPRANDO</a>
+    </div>`;
 }
 
 // ───── Indique e ganhe ─────
@@ -973,8 +1058,8 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/catalogo', 'Produtos', icoGrade], ['/beneficios', 'Benefícios', I.etiqueta],
-  ['/indicar', 'Carteira', I.carteira], ['/conta', 'Minha Conta', I.pessoa],
+  ['/', 'Início', I.inicio], ['/catalogo', 'Produtos', icoGrade], ['/carrinho', 'Carrinho', I.sacola],
+  ['/favoritos', 'Favoritos', coracao], ['/conta', 'Minha Conta', I.pessoa],
 ];
 
 const ROTAS = [
@@ -985,6 +1070,10 @@ const ROTAS = [
   [/^\/suporte\/?$/, paginaSuporte, 'Suporte'],
   [/^\/rastreio\/?$/, paginaRastreio, 'Rastrear pedido'],
   [/^\/catalogo\/?$/, paginaCatalogo, 'Catálogo de produtos'],
+  [/^\/lancamentos\/?$/, paginaLancamentos, 'Lançamentos'],
+  [/^\/favoritos\/?$/, paginaFavoritos, 'Favoritos'],
+  [/^\/cupons\/?$/, paginaCupons, 'Cupons de desconto'],
+  [/^\/carrinho\/?$/, paginaCarrinho, 'Carrinho'],
   [/^\/indicar\/?$/, paginaIndicar, 'Indique e ganhe'],
   [/^\/pedidos\/?$/, paginaPedidos, 'Meus pedidos'],
   [/^\/perguntas\/?$/, paginaPerguntas, 'Perguntas frequentes'],
@@ -1074,6 +1163,18 @@ function ir(url) {
 }
 
 document.addEventListener('click', (e) => {
+  const fav = e.target.closest('[data-fav]');
+  if (fav) {
+    const ligado = fav.getAttribute('aria-pressed') === 'true';
+    fav.setAttribute('aria-pressed', String(!ligado));
+    fav.setAttribute('aria-label', ligado ? 'Salvar nos favoritos' : 'Tirar dos favoritos');
+    api(`/api/favoritos/${fav.dataset.fav}`, { method: ligado ? 'DELETE' : 'POST' })
+      .then(() => toast(ligado ? 'Tirado dos favoritos' : 'Salvo nos favoritos'))
+      .catch((err) => { fav.setAttribute('aria-pressed', String(ligado)); toast(err.message); });
+    return;
+  }
+  const copiar = e.target.closest('[data-copiar]');
+  if (copiar) { navigator.clipboard?.writeText(copiar.dataset.copiar).then(() => toast('Código copiado!')).catch(() => toast(copiar.dataset.copiar)); return; }
   const rolar = e.target.closest('[data-rolar]');
   if (rolar) { document.getElementById(rolar.dataset.rolar)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const benef = e.target.closest('[data-beneficio]');

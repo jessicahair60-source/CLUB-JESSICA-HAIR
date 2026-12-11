@@ -963,3 +963,31 @@ h2.secao, .j-titulo { color: #D6176A !important; }
 .ab-coroa, .ab-club { color: #D6176A; }
 .ab-nome { color: #6B0F3A; }
 .r-marca { font-size: 40px; } .r-hero-texto { margin-left: 42%; padding-right: 10px; }
+
+/* ───── Funções do modelo: favoritos, lançamentos, cupons, carrinho (11/12/2026) ───── */
+.produto-loja { position: relative; display: flex; flex-direction: column; }
+.produto-link { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; padding-bottom: 12px; }
+.produto-link .foto { position: relative; }
+.produto-link .nome, .produto-link .preco, .produto-link .preco-vip { padding: 0 10px; }
+.produto-link .nome { margin-top: 6px; }
+.fav { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.92); color: #D6176A; box-shadow: 0 4px 12px -4px rgba(150, 20, 80, 0.4); }
+.fav svg { width: 20px; height: 20px; }
+.fav[aria-pressed=true] svg { fill: #D6176A; }
+.selo-novo { position: absolute; left: 8px; top: 8px; padding: 3px 9px; border-radius: 999px; background: #D6176A; color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; }
+.cupom { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 22px; background: #fff; box-shadow: var(--lx-sombra); border: 2px dashed #F2A9C8; }
+.cupom-valor { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 92px; height: 72px; border-radius: 16px; background: linear-gradient(135deg, #EC2A82, #C2185B); color: #fff; font-size: 18px; font-weight: 800; }
+.cupom-valor small { font-size: 12px; letter-spacing: 0.2em; }
+.cupom-txt strong { display: block; font-size: 19px; font-weight: 800; letter-spacing: 0.06em; color: #5E0B34; }
+.cupom-txt small { display: block; margin-top: 2px; font-size: 13px; color: #8E5A72; }
+.cupom.bloqueado { opacity: 0.85; }
+.cupom.bloqueado .cupom-valor { background: linear-gradient(135deg, #E9A9C4, #C98AA6); }
+.cupom-cadeado { margin-left: auto; color: #C98AA6; }
+.cupom-cadeado svg { width: 22px; height: 22px; }
+.selo-vip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; background: var(--lx-ouro); color: #5E0B34; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; }
+.selo-vip svg { width: 14px; height: 14px; }
+.r-faixas { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.r-faixas a { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 10px; border-radius: 16px; background: #fff; box-shadow: 0 6px 14px -10px rgba(150, 20, 80, 0.4); color: #5E0B34; text-decoration: none; font-size: 13px; font-weight: 700; }
+.r-faixas svg { width: 18px; height: 18px; color: #D6176A; }
+.sucesso.cartao { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 18px; }
+.sucesso.cartao .botao { align-self: stretch; }
