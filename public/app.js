@@ -178,6 +178,7 @@ function cartaoVip(meu) {
 
 const icoPorcento = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>';
 const icoSelo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M8.5 12.2l2.4 2.3 4.6-4.8"/></svg>';
+const icoGrade = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
 const icoEstrela = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
 const icoCartao = '<svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="38" height="24" rx="4" transform="rotate(-12 23 18)"/><path d="M23 24s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.7 3.2 3.2 0 0 1 6 1.7C29 20.4 23 24 23 24z" fill="currentColor" stroke="none"/><path d="M9 20l4-1M33 15l4-1"/></svg>';
 
@@ -190,65 +191,59 @@ async function paginaInicio() {
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
   const selos = Math.min(meu.selos || 0, n);
-  const porDia = c.vipPriceCents ? Math.ceil(c.vipPriceCents / 30) : 0;
   app.innerHTML = `
-    <section class="j-hero">
-      <img class="j-hero-foto" src="${h(c.heroUrl || '/inicio/modelo-topo.webp')}" alt="">
-      <div class="j-hero-texto">
-        <h1>Oi, seja muito bem-vinda${USUARIO?.name ? `, ${h(primeiroNome(USUARIO.name))}` : ''}!</h1>
-        <p>O manual de cuidados fica no final da página. Mas antes, dá uma olhadinha nesses benefícios.</p>
-        <button type="button" class="j-rolar" data-rolar="gratis">${I.livro} Ir para o manual</button>
+    <section class="r-hero">
+      <img class="r-hero-foto" src="${h(c.heroUrl || '/inicio/r-topo.webp')}" alt="">
+      <div class="r-hero-texto">
+        <span class="r-coroa">${I.coroa}</span>
+        <p class="r-clube">CLUBE VIP</p>
+        <p class="r-marca">Jessica Hair <span>${coracao}</span></p>
+        <p class="r-sub">${USUARIO?.name ? `Olá, ${h(primeiroNome(USUARIO.name))}! ` : ''}Vantagens exclusivas para nossas clientes!</p>
       </div>
     </section>
 
+    <nav class="r-grade" aria-label="Atalhos">
+      ${[
+        ['/catalogo', 'Ofertas Exclusivas', I.etiqueta],
+        ['/manual', 'Manual de Cuidados', I.livro],
+        ['#sorteio', 'Sorteio Mensal', I.presente],
+        [meu.vip ? '/catalogo' : '/vip', 'Cupom de Desconto', icoPorcento],
+        ['/pedidos', 'Meus Pedidos', I.caixa],
+        ['/rastreio', 'Rastrear Pedido', I.caminhao],
+        ['/indicar', 'Indique e Ganhe', coracao],
+        ['/suporte', 'Suporte', I.suporte],
+      ].map(([href, t, ic]) => href === '#sorteio'
+        ? `<button type="button" data-beneficio="sorteio"><span class="ic">${ic}</span><strong>${t}</strong></button>`
+        : `<a href="${href}"><span class="ic">${ic}</span><strong>${t}</strong></a>`).join('')}
+    </nav>
+
     ${meu.vip ? `
     ${cartaoVip(meu)}
-    <section class="j-vip j-sou-vip">
-      <h2><span class="j-coroinha">${I.coroa}</span> Você é VIP!</h2>
-      <p>Seus descontos já estão valendo. Aproveite enquanto escolhe seu próximo cabelo.</p>
-      <a class="j-botao" href="/catalogo">COMPRAR COM DESCONTO <span>${I.seta}</span></a>
-    </section>` : `
-    <section class="j-vip">
-      <img class="j-vip-coroa" src="/inicio/coroa-vip.webp" alt="">
-      <p class="j-vip-selo">CLUBE VIP</p>
-      <h2><span class="j-coroinha">${I.coroa}</span> Quer ser VIP?</h2>
-      <p>Economize em todas as compras e ainda ganhe dinheiro indicando amigas!</p>
-      <ul class="j-vip-lista">
-        <li>${I.check} <span><b>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</b> em até ${c.vipKitsPorMes || 2} kits por mês</span></li>
-        <li>${I.check} <span><b>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')}</b> por cada compra de amiga indicada</span></li>
-        <li>${I.check} <span><b>${pct}% OFF</b> no kit depois de ${n} compras</span></li>
-        <li>${I.check} <span>Sorteio mensal de <b>cabelo</b></span></li>
-      </ul>
-      <p class="j-preco">Apenas <b>${h(brl(c.vipPriceCents))}</b> por mês</p>
-      ${porDia && porDia <= 50 ? `<p class="j-por-dia">Menos de ${h(brl(50))} por dia</p>` : ''}
-      <a class="j-botao" href="/vip">QUERO SER VIP <span>${I.seta}</span></a>
-    </section>`}
+    <a class="r-banner" href="/catalogo">
+      <span class="r-banner-txt"><strong>Você é VIP</strong><em>aproveite</em><span class="r-banner-btn">COMPRAR COM DESCONTO ${I.seta}</span></span>
+      <img src="/inicio/r-presentes.webp" alt="">
+    </a>` : `
+    <a class="r-banner" href="/vip">
+      <span class="r-banner-txt"><strong>Seja VIP</strong><em>por ${h(brl(c.vipPriceCents))}/mês</em><span class="r-banner-btn">QUERO SER VIP ${I.seta}</span></span>
+      <img src="/inicio/r-presentes.webp" alt="">
+    </a>`}
 
-    <h2 class="j-titulo">Benefícios do Clube VIP</h2>
-    <div class="j-beneficios">
-      <a href="/indicar"><span class="ic">${I.pessoas}</span><strong>Indicação Premiada</strong><small>Ganhe ${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')} por compra indicada</small></a>
-      <button type="button" data-beneficio="sorteio"><span class="ic">${I.presente}</span><strong>Sorteio Mensal</strong><small>Concorra a um cabelo exclusivo</small></button>
-      <button type="button" data-beneficio="ofertas"><span class="ic">${I.etiqueta}</span><strong>Ofertas VIP</strong><small>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF em até ${c.vipKitsPorMes || 2} kits/mês</small></button>
-      <button type="button" data-beneficio="fidelidade"><span class="ic">${icoSelo}</span><strong>Cartão Fidelidade</strong><small>A cada compra, um selo. Na ${n}ª, <b>${pct}% OFF</b></small></button>
+    <h2 class="r-titulo">Nossas Categorias</h2>
+    <div class="r-categorias">
+      ${[['/inicio/r-cat-bio.webp', 'Cabelos Bio Humano Russo'], ['/inicio/r-cat-lace.webp', 'Laces Frontais'], ['/inicio/r-cat-rabo.webp', 'Rabos de Cavalo']]
+        .map(([img, t]) => `<a href="/catalogo"><img src="${img}" alt="" loading="lazy"><strong>${t}</strong></a>`).join('')}
     </div>
 
     ${meu.vip ? '' : `
-    <a class="j-faixa-vip" href="/vip">
-      <span><strong>Comece a economizar hoje</strong><small>Assine o Clube VIP por ${h(brl(c.vipPriceCents))}/mês</small></span>
-      <span class="j-faixa-botao">Assinar ${I.seta}</span>
-    </a>`}
+    <h2 class="r-titulo">Por que ser VIP?</h2>
+    <ul class="r-vantagens">
+      <li>${I.check} <span><b>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</b> em até ${c.vipKitsPorMes || 2} kits por mês</span></li>
+      <li>${I.check} <span><b>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')}</b> por cada compra de amiga indicada</span></li>
+      <li>${I.check} <span><b>${pct}% OFF</b> no kit depois de ${n} compras</span></li>
+      <li>${I.check} <span>Sorteio mensal de <b>cabelo</b></span></li>
+    </ul>
+    <a class="botao botao-rosa" href="/vip" style="margin-top:14px">QUERO SER VIP ${I.seta}</a>`}
 
-    <h2 class="j-titulo" id="gratis">Acesso gratuito</h2>
-    <div class="j-gratis">
-      <a href="/manual"><span class="ic">${I.livro}</span><strong>Manual de Cuidados</strong><small>Acesso gratuito</small></a>
-      <a href="/suporte"><span class="ic">${I.suporte}</span><strong>Suporte ao Cliente</strong><small>Acesso gratuito</small></a>
-    </div>
-    <nav class="j-mais" aria-label="Mais atalhos">
-      <a href="/rastreio">${I.caminhao} Rastrear pedido</a>
-      <a href="/pedidos">${I.caixa} Meus pedidos</a>
-      <a href="/perguntas">${icoEstrela} Dúvidas</a>
-      <a href="/instalar">${I.baixar} Instalar app</a>
-    </nav>
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
 }
 
@@ -978,8 +973,8 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/beneficios', 'Benefícios', I.etiqueta], ['/catalogo', 'Loja VIP', I.sacola],
-  ['/indicar', 'Minha Carteira', I.coroa], ['/conta', 'Perfil', I.pessoa],
+  ['/', 'Início', I.inicio], ['/catalogo', 'Produtos', icoGrade], ['/beneficios', 'Benefícios', I.etiqueta],
+  ['/indicar', 'Carteira', I.carteira], ['/conta', 'Minha Conta', I.pessoa],
 ];
 
 const ROTAS = [
@@ -1066,7 +1061,7 @@ const revelar = 'IntersectionObserver' in window && !matchMedia('(prefers-reduce
   : null;
 function prepararRevelar() {
   if (!revelar) return;
-  app.querySelectorAll('.j-titulo, .j-beneficios, .j-faixa-vip, .j-gratis, .j-mais').forEach((el) => {
+  app.querySelectorAll('.r-titulo, .r-categorias, .r-vantagens, .r-banner').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return; // o que já está na tela não pisca
     el.classList.add('revelar'); revelar.observe(el);
   });
