@@ -31,6 +31,8 @@ const I = {
   pergunta: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17v.5"/>'),
   carteira: svg('<path d="M4 7h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11v3"/><path d="M16 13.5h2"/>'),
   pessoa: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>'),
+  menuHamburguer: svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 'stroke-width="2.4"'),
+  sino: svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>', 'stroke-width="2.2"'),
 };
 const coroaCheia = '<svg viewBox="0 0 26 16" aria-hidden="true"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg>';
@@ -196,7 +198,7 @@ async function paginaInicio() {
   app.innerHTML = `
     <header class="rd-topo">
       <details class="rd-lateral">
-        <summary aria-label="Abrir menu">${I.menuPontos}</summary>
+        <summary aria-label="Abrir menu">${I.menuHamburguer}</summary>
         <nav aria-label="Menu">
           <a href="/catalogo">Comprar cabelos</a><a href="/cupons">Meus cupons</a>
           <a href="/manual">Manual de cuidados</a><a href="/rastreio">Rastrear pedidos</a>
@@ -206,7 +208,7 @@ async function paginaInicio() {
       </details>
       <div class="rd-logo"><span class="rd-coroa">${coroaCheia}</span><span class="rd-marca">Jessica Hair</span><span class="rd-club">— CLUB —</span></div>
       <div class="rd-topo-acoes">
-        <a href="/pedidos" aria-label="Notificações e pedidos">${I.info}</a>
+        <a href="/pedidos" aria-label="Notificações e pedidos">${I.sino}</a>
         <a href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       </div>
     </header>
