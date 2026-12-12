@@ -1667,10 +1667,6 @@ input:focus,select:focus,textarea:focus{border-color:#B5005A!important;box-shado
 /* ───── Tablet (600px ou mais) ───── */
 @media (min-width: 600px) {
   main, body[data-tela=inicio] main { max-width: 760px !important; padding-left: 24px; padding-right: 24px; }
-  .ap-topo { max-width: none !important; margin: 16px 0 0 !important; }
-  .ap-atalhos { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
-  .ap-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
-  .ap-lista a { height: 100%; }
   .aulas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .vip-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vitrine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1720,20 +1716,6 @@ input:focus,select:focus,textarea:focus{border-color:#B5005A!important;box-shado
   .vitrine { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
   .produtos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
-  /* Página inicial em painel */
-  body[data-tela=inicio] main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  body[data-tela=inicio] main > * { grid-column: 1 / -1; }
-  body[data-tela=inicio] .ap-topo { margin-top: 24px !important; padding: 18px 28px; }
-  body[data-tela=inicio] .ap-ola { grid-column: 1; grid-row: 2; margin-top: 28px; }
-  body[data-tela=inicio] .ap-ola h1 { font-size: 40px; }
-  body[data-tela=inicio] .ap-secao { grid-column: 1; grid-row: 3; margin-top: 26px; }
-  body[data-tela=inicio] .ap-atalhos { grid-column: 1; grid-row: 4; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; margin-top: 0; }
-  body[data-tela=inicio] .ap-carteira { grid-column: 2; grid-row: 2 / span 3; margin-top: 28px; padding: 26px; }
-  body[data-tela=inicio] .lx-rastreio { margin-top: 28px !important; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 28px; align-items: center; padding: 26px 28px; }
-  body[data-tela=inicio] .lx-rastreio h2, body[data-tela=inicio] .lx-rastreio p { grid-column: 1; margin: 0; }
-  body[data-tela=inicio] .lx-rastreio form { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-  body[data-tela=inicio] .ap-lista { margin-top: 20px; }
-
   /* Efeitos de passar o mouse */
   .ap-atalhos a:hover span { transform: translateY(-3px); box-shadow: 0 16px 26px -14px rgba(122, 12, 62, .6); }
   .ap-atalhos span { transition: transform .18s ease, box-shadow .18s ease; }
@@ -1752,4 +1734,111 @@ input:focus,select:focus,textarea:focus{border-color:#B5005A!important;box-shado
 
 @media (prefers-reduced-motion: reduce) {
   .ap-lista a, .ap-atalhos a, .ap-atalhos span, .menu a, .faq-item, .vip-lista li, .aula .tela { transition: none !important; transform: none !important; }
+}
+
+/* ═════════ Página inicial minimalista com banner (modelo da Jessica, 12/12/2026) ═════════ */
+:root { --mn-vinho: #8A1A4A; --mn-vinho-esc: #5E0F33; --mn-ouro: #F2D58E; --mn-rosa: #FBE3EE; --mn-fundo: #FCF1F5; --mn-txt: #4A0A26; --mn-suave: #8C4A68; }
+body[data-tela=inicio] { background: var(--mn-fundo) !important; }
+body[data-tela=inicio] main { padding-top: 0; }
+.mn-topo { margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: var(--mn-vinho-esc); color: #fff; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.mn-ic { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #fff; display: grid; place-items: center; text-decoration: none; font-size: 20px; }
+.mn-ic svg { width: 24px; height: 24px; }
+.mn-marca { text-align: center; text-decoration: none; color: #fff; line-height: 1; }
+.mn-marca strong { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+.mn-marca span { display: block; font-size: 11px; letter-spacing: .5em; padding-left: .5em; color: var(--mn-ouro); margin-top: 4px; font-weight: 600; }
+.mn-hero { margin: 0 -16px; padding: 22px 20px 26px; background: var(--mn-vinho); color: #fff; }
+.mn-olho { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--mn-ouro); }
+.mn-hero h1 { margin: 0 0 18px; font-size: clamp(28px, 7.6vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -.5px; color: #fff; }
+.mn-hero-foto, .mn-banner img, .mn-economia-linha img { height: auto; }
+.mn-hero-foto { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 22%; border-radius: 18px; }
+.mn-hero-txt { margin: 16px 0 12px; font-size: 17px; line-height: 1.45; }
+.mn-preco { margin: 0 0 14px; text-align: center; color: var(--mn-ouro); font-size: 18px; font-weight: 600; }
+.mn-preco b { font-size: 34px; font-weight: 800; margin: 0 4px; }
+.mn-preco span { color: #fff; font-size: 16px; }
+.mn-botao-ouro, .mn-botao-vinho { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 16px; font-weight: 800; font-size: 17px; letter-spacing: .02em; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
+.mn-botao-ouro { background: var(--mn-ouro); color: var(--mn-vinho-esc); }
+.mn-botao-ouro svg { width: 22px; height: 22px; }
+.mn-botao-vinho { background: var(--mn-vinho); color: #fff; margin-top: 16px; }
+.mn-botao-ouro:active, .mn-botao-vinho:active { transform: scale(.98); }
+.mn-titulo { margin: 30px 0 14px; font-size: 24px; line-height: 1.2; font-weight: 800; color: var(--mn-txt); letter-spacing: -.3px; }
+.mn-sub { margin: -6px 0 16px; color: var(--mn-suave); font-size: 16px; }
+.mn-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn-card { background: #fff; border-radius: 20px; padding: 18px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--mn-txt); text-decoration: none; box-shadow: 0 1px 2px rgba(74, 10, 38, .04); transition: transform .15s ease, box-shadow .15s ease; }
+.mn-card strong { font-size: 19px; line-height: 1.2; font-weight: 800; color: var(--mn-vinho); }
+.mn-card-link strong { color: var(--mn-txt); font-size: 17px; }
+.mn-card small { font-size: 14px; color: var(--mn-suave); line-height: 1.35; }
+.mn-bola { width: 54px; height: 54px; border-radius: 50%; background: var(--mn-rosa); color: var(--mn-vinho); display: grid; place-items: center; margin-bottom: 4px; }
+.mn-bola svg { width: 26px; height: 26px; }
+.mn-ic-solto { color: var(--mn-vinho); display: grid; place-items: center; }
+.mn-ic-solto svg { width: 28px; height: 28px; }
+.mn-banner { margin-top: 18px; border-radius: 22px; overflow: hidden; background: var(--mn-vinho-esc); color: #fff; }
+.mn-banner img { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+.mn-banner > div { padding: 18px 20px 22px; }
+.mn-banner h2 { margin: 0 0 8px; font-size: 28px; font-weight: 800; line-height: 1.15; }
+.mn-banner p:not(.mn-olho) { margin: 0 0 10px; font-size: 16px; line-height: 1.45; }
+.mn-banner small { color: var(--mn-ouro); font-size: 14px; }
+.mn-economia, .mn-fidelidade { margin-top: 18px; background: #fff; border-radius: 22px; padding: 20px; color: var(--mn-txt); }
+.mn-economia h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; }
+.mn-economia-linha { display: grid; grid-template-columns: 40% 1fr; gap: 16px; align-items: center; }
+.mn-economia-linha img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 16px; background: var(--mn-rosa); }
+.mn-economia-linha div { display: flex; flex-direction: column; gap: 2px; }
+.mn-economia-linha small { color: var(--mn-suave); font-size: 15px; }
+.mn-economia-linha s { color: var(--mn-suave); font-size: 18px; font-weight: 600; }
+.mn-rotulo-vip { margin-top: 6px; color: var(--mn-vinho); font-size: 13px; letter-spacing: .04em; }
+.mn-economia-linha strong { color: var(--mn-vinho); font-size: clamp(26px, 7vw, 34px); font-weight: 800; line-height: 1.1; }
+.mn-economia-linha em { font-style: normal; color: #2E7D4F; font-weight: 700; font-size: 15px; }
+.mn-caixa { margin: 16px 0 0; padding: 14px 16px; border-radius: 16px; background: var(--mn-fundo); text-align: center; font-size: 15px; line-height: 1.45; }
+.mn-fid-topo { display: flex; justify-content: space-between; align-items: center; }
+.mn-fid-topo h2 { margin: 0; font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.mn-fid-topo h2 svg { width: 22px; height: 22px; color: var(--mn-vinho); }
+.mn-fid-topo b { font-size: 20px; color: var(--mn-vinho); }
+.mn-selos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0 12px; }
+.mn-selos span { aspect-ratio: 1; border-radius: 50%; background: var(--mn-fundo); color: #D9A5BC; display: grid; place-items: center; }
+.mn-selos span svg { width: 42%; height: 42%; }
+.mn-selos .cheio { background: var(--mn-vinho); color: var(--mn-ouro); }
+.mn-fidelidade p { margin: 0; color: var(--mn-suave); font-size: 14px; text-align: center; }
+.mn-instalar { margin-top: 16px; display: grid; grid-template-columns: 40px 1fr 32px; gap: 12px; align-items: center; background: #fff; border-radius: 20px; padding: 18px; text-decoration: none; color: var(--mn-txt); }
+.mn-instalar strong { display: block; font-size: 17px; font-weight: 800; }
+.mn-instalar small { display: block; color: var(--mn-suave); font-size: 14px; }
+.mn-rodape p { color: var(--mn-suave) !important; }
+/* Menu do botão ☰ */
+.mn-gaveta-fundo { justify-content: flex-start !important; align-items: stretch !important; padding: 0 !important; }
+.mn-gaveta { background: #fff; width: min(320px, 86vw); height: 100%; overflow-y: auto; padding: calc(14px + env(safe-area-inset-top)) 12px 24px; display: flex; flex-direction: column; gap: 2px; animation: mn-entrar .22s ease; }
+.mn-gaveta-topo { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 12px; color: var(--mn-txt); font-size: 20px; }
+.mn-gaveta-topo .mn-ic { color: var(--mn-txt); }
+.mn-gaveta a { display: flex; align-items: center; gap: 14px; padding: 13px 12px; border-radius: 14px; color: var(--mn-txt); text-decoration: none; font-weight: 600; }
+.mn-gaveta a svg { width: 22px; height: 22px; color: var(--mn-vinho); }
+.mn-gaveta a:hover, .mn-gaveta a:focus-visible { background: var(--mn-fundo); }
+@keyframes mn-entrar { from { transform: translateX(-30px); opacity: 0; } }
+/* Menu de baixo liso, como no modelo */
+.menu { background: var(--mn-vinho-esc) !important; }
+
+@media (min-width: 600px) {
+  .mn-topo, .mn-hero { margin-left: 0; margin-right: 0; }
+  .mn-topo { margin-top: 16px; border-radius: 22px 22px 0 0; }
+  .mn-hero { border-radius: 0 0 22px 22px; padding: 26px 28px 30px; }
+  .mn-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  nav.mn-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mn-banner { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+  .mn-banner img { height: 100%; aspect-ratio: auto; }
+  .mn-economia-linha { grid-template-columns: 200px 1fr; }
+}
+@media (min-width: 1024px) {
+  body:not(.sem-login) .menu { background: var(--mn-vinho-esc) !important; }
+  body:not(.sem-login) .mn-topo { grid-template-columns: 0 1fr 48px; }
+  body:not(.sem-login) #mn-abrir-menu { visibility: hidden; }
+  .mn-hero { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; align-items: center; padding: 40px; }
+  .mn-hero > * { grid-column: 1; }
+  .mn-hero-foto { grid-column: 2; grid-row: 1 / span 5; aspect-ratio: 4 / 3; }
+  .mn-hero h1 { font-size: 46px; }
+  .mn-botao-ouro { max-width: 380px; }
+  .mn-preco { text-align: left; }
+  .mn-economia-fid { display: grid; }
+  .mn-card:hover, .mn-instalar:hover { transform: translateY(-3px); box-shadow: 0 16px 28px -18px rgba(74, 10, 38, .45); }
+  .mn-botao-ouro:hover, .mn-botao-vinho:hover { filter: brightness(1.06); }
+  body[data-tela=inicio] main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; align-items: stretch; }
+  body[data-tela=inicio] main > * { grid-column: 1 / -1; }
+  body[data-tela=inicio] .mn-economia { grid-column: 1; }
+  body[data-tela=inicio] .mn-fidelidade { grid-column: 2; display: flex; flex-direction: column; justify-content: center; }
+  nav.mn-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
