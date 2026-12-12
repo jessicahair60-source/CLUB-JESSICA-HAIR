@@ -1849,3 +1849,16 @@ body[data-tela=inicio] main { padding-top: 0; }
   body[data-tela=inicio] .mn-fidelidade { grid-column: 2; display: flex; flex-direction: column; justify-content: center; }
   nav.mn-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* Banner do Clube VIP (arte enviada pela Jessica, 12/12/2026) */
+.mn-banner-arte { display: block; margin: 0 -16px; background: #F1B2AE; line-height: 0; }
+.mn-banner-arte img { width: 100%; height: auto; }
+.mn-banner-arte:active img { filter: brightness(.97); }
+@media (min-width: 600px) {
+  .mn-banner-arte { margin: 0; border-radius: 0 0 22px 22px; overflow: hidden; }
+  .mn-banner-arte img { max-width: 620px; margin: 0 auto; }
+}
+@media (min-width: 1024px) {
+  .mn-banner-arte img { max-width: 560px; }
+  .mn-banner-arte:hover img { filter: brightness(1.03); }
+}

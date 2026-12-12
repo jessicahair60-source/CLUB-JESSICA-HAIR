@@ -203,6 +203,7 @@ async function paginaInicio() {
       <a class="mn-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
     </header>
 
+    ${meu.vip ? `
     <section class="mn-hero">
       <div class="mn-hero-foto"><img src="/inicio/banner-vip.webp" alt="Cliente Jessica Hair com cabelo ondulado" width="640" height="770"></div>
       <div class="mn-hero-corpo">
@@ -212,7 +213,10 @@ async function paginaInicio() {
       ${meu.vip ? '' : `<p class="mn-preco">Por apenas <b>${preco}</b> <span>/mês</span></p>`}
       <a class="mn-botao-ouro" href="${meu.vip ? '/beneficios' : '/vip'}">${I.coroa} ${meu.vip ? 'MEUS BENEFÍCIOS' : 'QUERO SER VIP'}</a>
       </div>
-    </section>
+    </section>` : `
+    <a class="mn-banner-arte" href="/vip" aria-label="Clube VIP Jessica Hair por ${preco} por mês. Quero ser VIP">
+      <img src="/inicio/banner-clube-vip.webp" alt="Clube VIP Jessica Hair: vantagens exclusivas para você que ama cuidar do seu cabelo e que troca de cabelo sempre. Por apenas ${preco} por mês. Quero ser VIP." width="900" height="985">
+    </a>`}
 
     <h2 class="mn-titulo">Ser VIP vale a pena!</h2>
     <div class="mn-grade">
