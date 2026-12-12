@@ -247,6 +247,42 @@ describe('rastreio Jadlog (serviço fora do .env)', () => {
     const j = r.json();
     expect(j.encontrado).toBe(true);
     expect(j.transportadora).toBe('transportadora');
-    expect(tentados).toEqual(['03298', '03220', 'JAD1']);
+    // Código numérico tenta Jadlog (F_3) primeiro e os serviços conhecidos antes dos descobertos.
+    expect(tentados[0]).toBe('F_3');
+    expect(tentados).toContain('JAD1');
+    expect(tentados[tentados.length - 1]).toBe('JAD1');
+  });
+
+  it('código Jadlog de 9 dígitos (o que a loja usa) é reconhecido via F_3, mesmo sem /shipping/info', async () => {
+    const { limparCacheServicosLoja } = await import('../src/frenet.js');
+    limparCacheServicosLoja();
+    const tentados: string[] = [];
+    const falso = (async (url: string, init: RequestInit) => {
+      if (String(url).endsWith('/shipping/info')) return new Response('x', { status: 500 });
+      const corpo = JSON.parse(String(init.body));
+      tentados.push(corpo.ShippingServiceCode);
+      const eventos = corpo.ShippingServiceCode === 'F_3'
+        ? [{ EventDateTime: '14/11/2026 18:55', EventLocation: 'Contagem - MG', EventDescription: 'Em transferência' }]
+        : [];
+      return new Response(JSON.stringify({ TrackingEvents: eventos, ServiceDescrition: 'Jadlog.Package' }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const app = await montar('tok', falso, '03298,03220,04510,04014');
+    const r = await app.inject({ url: '/api/rastreio/632744339', headers: await cliente(app) });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ encontrado: true, transportadora: 'transportadora', status: 'em_transito' });
+    expect(tentados).toEqual(['F_3']);
+  });
+
+  it('código numérico inexistente: encontrado falso, sem 502, mesmo com /shipping/info fora do ar', async () => {
+    const { limparCacheServicosLoja } = await import('../src/frenet.js');
+    limparCacheServicosLoja();
+    const falso = (async (url: string) => {
+      if (String(url).endsWith('/shipping/info')) return new Response('x', { status: 500 });
+      return new Response(JSON.stringify({ TrackingEvents: [] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const app = await montar('tok', falso, '03298,03220');
+    const r = await app.inject({ url: '/api/rastreio/999999999', headers: await cliente(app) });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ encontrado: false, eventos: [] });
   });
 });
