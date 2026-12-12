@@ -196,38 +196,45 @@ async function paginaInicio() {
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   app.innerHTML = `
-    <header class="rd-topo">
-      <details class="rd-lateral">
-        <summary aria-label="Abrir menu">${I.menuHamburguer}</summary>
-        <nav aria-label="Menu">
-          <a href="/catalogo">Comprar cabelos</a><a href="/cupons">Meus cupons</a>
-          <a href="/manual">Manual de cuidados</a><a href="/rastreio">Rastrear pedidos</a>
-          <a href="/pedidos">Meus pedidos</a><a href="/indicar">Indique e ganhe</a>
-          <a href="/instalar">Instalar aplicativo</a><a href="/conta">Minha conta</a>
-        </nav>
-      </details>
-      <div class="rd-logo"><span class="rd-coroa">${coroaCheia}</span><span class="rd-marca">Jessica Hair</span><span class="rd-club">— CLUB —</span></div>
-      <div class="rd-topo-acoes">
-        <a href="/pedidos" aria-label="Notificações e pedidos">${I.sino}</a>
-        <a href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+    <header class="lx-topo">
+      <div class="lx-barra">
+        <details class="rd-lateral">
+          <summary aria-label="Abrir menu">${I.menuHamburguer}</summary>
+          <nav aria-label="Menu">
+            <a href="/catalogo">Comprar cabelos</a><a href="/cupons">Meus cupons</a>
+            <a href="/manual">Manual de cuidados</a><a href="/rastreio">Rastrear pedidos</a>
+            <a href="/pedidos">Meus pedidos</a><a href="/indicar">Indique e ganhe</a>
+            <a href="/instalar">Instalar aplicativo</a><a href="/conta">Minha conta</a>
+          </nav>
+        </details>
+        <div class="lx-logo" role="img" aria-label="Jessica Hair Club"></div>
+        <a class="lx-icone-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       </div>
+      <section class="lx-hero">
+        <div class="lx-hero-txt">
+          <h1>Olá, ${primeiroNome}!</h1>
+          <p>Bem-vinda ao <b>Clube VIP</b> da Jessica Hair. Vantagens exclusivas para você que ama trocar de cabelo!</p>
+        </div>
+        <div class="lx-bonequinha" role="img" aria-label="Bonequinha oficial Jessica Hair fazendo coração com as mãos"></div>
+      </section>
     </header>
 
-    <section class="rd-boas">
-      <div class="rd-personagem" role="img" aria-label="Personagem oficial Jessica Hair"></div>
-      <div class="rd-boas-txt">
-        <h1>Olá, ${primeiroNome}!</h1>
-        <p>Bem-vinda ao<br><strong>Clube VIP da<br>Jessica Hair</strong></p>
-        <p class="rd-boas-sub">Vantagens exclusivas para você que ama trocar de cabelo!</p>
-      </div>
+    <section class="lx-rastreio">
+      <h2>Onde está meu cabelo?</h2>
+      <p>Cole o código de rastreio e acompanhe cada etapa da sua entrega.</p>
+      <form id="lx-form-rastreio">
+        <input id="lx-codigo" inputmode="text" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
+        <button type="submit">RASTREAR</button>
+      </form>
+      <div class="lx-etapas"><span>● Postado</span><span>● A caminho</span><span>○ Saiu p/ entrega</span><span>○ Entregue</span></div>
     </section>
 
-    <section class="rd-vip">
+    <section class="lx-vip" style="margin-top:26px">
       <h2>Vem ser VIP e ganhe:</h2>
       <div class="rd-vip-grade">
-        <a class="rd-vip-card" href="/cupons"><span class="rd-icone rd-icone-sacola"></span><strong>Descontos nas compras</strong><small>Tenha acesso a descontos exclusivos nas suas compras.</small></a>
-        <a class="rd-vip-card" href="/beneficios"><span class="rd-icone rd-icone-cartao"></span><strong>Cartão fidelidade com prêmios</strong><small>Acumule compras e desbloqueie recompensas especiais.</small></a>
-        <a class="rd-vip-card" href="/indicar"><span class="rd-icone rd-icone-megafone"></span><strong>Seja influencer Jessica Hair</strong><small>Divulgue nossos produtos e ganhe comissões pelas suas indicações.</small></a>
+        <a class="rd-vip-card" href="/cupons"><span class="rd-icone rd-icone-sacola"></span><strong>Descontos nas compras</strong><small>Descontos exclusivos em todas as suas compras.</small></a>
+        <a class="rd-vip-card" href="/beneficios"><span class="rd-icone rd-icone-cartao"></span><strong>Cartão fidelidade com prêmios</strong><small>Acumule compras e desbloqueie recompensas.</small></a>
+        <a class="rd-vip-card" href="/indicar"><span class="rd-icone rd-icone-megafone"></span><strong>Seja influencer Jessica Hair</strong><small>Ganhe comissões pelas suas indicações.</small></a>
       </div>
       ${meu.vip
         ? `<div class="rd-preco"><span>Você já é VIP</span><a class="rd-btn-ouro" href="/beneficios">${coroaCheia} MEUS BENEFÍCIOS</a></div>`
@@ -241,7 +248,7 @@ async function paginaInicio() {
         <p>Divulgue nossos cabelos e ganhe comissões pelas vendas realizadas através das suas indicações.</p>
         <a class="rd-btn-ouro" href="/indicar">QUERO SER INFLUENCER</a>
       </div>
-      <div class="rd-personagem rd-personagem-pequena" role="img" aria-label="Personagem oficial Jessica Hair"></div>
+      <div class="lx-bonequinha" style="border-radius:22px" role="img" aria-label="Bonequinha oficial Jessica Hair"></div>
     </section>
 
     <h2 class="rd-central-titulo">Sua central de beleza</h2>
@@ -272,6 +279,7 @@ async function paginaInicio() {
     </a>
 
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
+  document.querySelector('#lx-form-rastreio')?.addEventListener('submit', (e) => { e.preventDefault(); const cod = document.querySelector('#lx-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });
 }
 
 // ───── Meus pedidos ─────
