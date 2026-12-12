@@ -1948,3 +1948,4 @@ body[data-tela=inicio] .h-rodape p{font-size:12px;font-weight:500;letter-spacing
 .menu a[aria-current=page],.menu a[aria-current=page] svg,.menu a.menu-vip[aria-current=page],.menu a.menu-vip[aria-current=page] svg{color:#B5005A!important;fill:none!important}
 .menu a[aria-current=page]{font-weight:700}
 .menu a[aria-current=page]::before{display:none!important}
+.jc-mt{margin-top:14px}
