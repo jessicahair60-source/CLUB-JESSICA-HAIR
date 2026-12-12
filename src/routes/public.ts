@@ -7,7 +7,7 @@ import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
-import { vipAte, cupomVip, codigoIndicacao } from '../clube.js';
+import { vipAte, cupomVip, cupomApp, codigoIndicacao } from '../clube.js';
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
@@ -33,8 +33,9 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   const logada = { preHandler: requireLogin };
 
   app.get('/api/config', async () => {
-    const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required', 'vip_discount_cents', 'vip_kits_per_month']);
+    const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required', 'vip_discount_cents', 'vip_kits_per_month', 'app_coupon_percent']);
     return {
+      appCouponPercent: Number(s.app_coupon_percent ?? 10) || 0,
       vipDiscountCents: Number(s.vip_discount_cents) || 1000,
       vipKitsPorMes: Number(s.vip_kits_per_month) || 2,
       vipPriceCents: s.vip_price_cents,
@@ -125,11 +126,17 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       catch (e) { req.log.warn({ err: String(e) }, 'produtos da Nuvemshop indisponíveis'); if (!cacheProdutos) return { conectada: true, erro: true, vip: !!ate, descontoVipCentavos: desconto, produtos: [] }; }
     }
     let cupom: string | null = null;
+    let percentualApp = 0;
     if (ate) cupom = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
+    if (!cupom) {
+      const doApp = await cupomApp(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom do app não criado'); return null; });
+      if (doApp) { cupom = doApp.codigo; percentualApp = doApp.percentual; }
+    }
     return {
       conectada: true,
       vip: !!ate,
       cupomAplicado: !!cupom,
+      cupomPercentual: percentualApp,
       descontoVipCentavos: desconto,
       kitsPorMes,
       lojaComDesconto: cupom ? linkComCupom(loja, cupom) : null,
@@ -145,6 +152,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           precoCentavos: preco,
           precoAntigoCentavos: p.precoPromoCentavos ? p.precoCentavos : null,
           precoVipCentavos: Math.max(preco - desconto, 0),
+          precoAppCentavos: percentualApp ? Math.round(preco * (100 - percentualApp) / 100) : preco,
           link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
         };
       }),
@@ -174,7 +182,14 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const s = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
     const valor = Number(s.vip_discount_cents) || 1000, kits = Number(s.vip_kits_per_month) || 2;
     const ate = await vipAte(db, req.user!.id);
-    if (!ate) return { vip: false, valorCentavos: valor, kitsPorMes: kits, cupons: [] };
+    if (!ate) {
+      if (!ns) return { vip: false, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
+      const doApp = await cupomApp(db, ns, req.user!.id).catch(() => null);
+      return {
+        vip: false, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true,
+        cupons: doApp ? [{ codigo: doApp.codigo, titulo: `${doApp.percentual}% OFF pelo app`, percentual: doApp.percentual, validoAte: doApp.expiraEm.toISOString(), link: linkComCupom(loja, doApp.codigo) }] : [],
+      };
+    }
     if (!ns) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
     const codigo = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
     if (!codigo) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true, erro: true, cupons: [] };

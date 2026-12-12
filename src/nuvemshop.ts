@@ -78,6 +78,18 @@ export class Nuvemshop {
     return String(r?.id ?? '');
   }
 
+  /** Cupom percentual (ex.: 10 = 10% OFF), 1 uso, com data final. Devolve o id. */
+  async criarCupomPercentual(codigo: string, percentual: number, fim: Date): Promise<string> {
+    const r = await this.chamar('POST', '/coupons', {
+      code: codigo,
+      type: 'percentage',
+      value: String(percentual),
+      max_uses: 1,
+      end_date: fim.toISOString().slice(0, 10),
+    });
+    return String(r?.id ?? '');
+  }
+
   async apagarCupom(id: string): Promise<void> {
     await this.chamar('DELETE', `/coupons/${encodeURIComponent(id)}`);
   }

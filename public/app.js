@@ -869,9 +869,11 @@ async function paginaCatalogo() {
     <h1 class="pagina-titulo">Catálogo de produtos</h1>
     ${cat.vip
       ? `<div class="aviso-vip">${I.coroa}<span><strong>Você é VIP!</strong> Seu desconto de ${h(desconto)} ${cat.cupomAplicado ? 'já vai aplicado no carrinho' : 'aparece no carrinho'} quando você compra por aqui, em até ${cat.kitsPorMes || 2} compras por mês.</span></div>`
-      : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)}, em até ${cat.kitsPorMes || 2} compras por mês.</p>`}
+      : cat.cupomPercentual
+        ? `<div class="aviso-vip">${I.presente}<span><strong>Você tem ${cat.cupomPercentual}% OFF comprando pelo app!</strong> Seu cupom pessoal já vai aplicado no carrinho da loja, sem precisar digitar nada.</span></div>`
+        : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)}, em até ${cat.kitsPorMes || 2} compras por mês.</p>`}
     ${vitrine(cat, cat.produtos)}
-    ${cat.vip && cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">VER A LOJA COM MEU DESCONTO</a></div>` : ''}
+    ${cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">VER A LOJA COM MEU DESCONTO</a></div>` : ''}
     ${cat.vip ? `<a class="cartao" href="/indicar" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="color:var(--rosa);flex:none;width:32px">${I.presente}</span><span style="font-size:15px"><strong>Indique uma amiga e ganhe</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Pegar meu link</span></span></a>` : chamadaVip}`;
 }
 
@@ -884,7 +886,11 @@ function vitrine(cat, lista, novos = false) {
           <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}</span>
           <strong class="nome">${h(p.nome)}</strong>
           <span class="preco ${cat.vip ? 'riscado' : ''}">${p.precoAntigoCentavos ? `<s>${h(brl(p.precoAntigoCentavos))}</s> ` : ''}${h(brl(p.precoCentavos))}</span>
-          <span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>
+          ${cat.vip
+            ? `<span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>`
+            : cat.cupomPercentual
+              ? `<span class="preco-vip">${I.presente} no app ${h(brl(p.precoAppCentavos))} <small>(-${cat.cupomPercentual}%)</small></span>`
+              : `<span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>`}
         </a>
         ${p.id ? `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}">${coracao}</button>` : ''}
       </div>`).join('')}</div>`;
@@ -920,6 +926,19 @@ async function paginaFavoritos() {
 async function paginaCupons() {
   const [c, r] = await Promise.all([config(), api('/api/cupons')]);
   const valor = brl(r.valorCentavos || 1000);
+  if (!r.vip && r.cupons?.length) {
+    const k = r.cupons[0];
+    app.innerHTML = `
+      <h1 class="pagina-titulo">Cupons de desconto</h1>
+      <p class="pagina-sub">Comprando pelo app, você ganha ${k.percentual}% OFF. Seu cupom pessoal já vai aplicado quando você abre a loja por aqui — e quando ele vencer, um novo aparece.</p>
+      <div class="cupom"><span class="cupom-valor">${k.percentual}%<small>OFF</small></span><span class="cupom-txt"><strong>${h(k.codigo)}</strong><small>Válido até ${h(new Date(k.validoAte).toLocaleDateString('pt-BR'))}</small></span></div>
+      <div class="grupo-botoes">
+        <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">USAR NA LOJA ${I.seta}</a>
+        <a class="botao botao-claro" href="/catalogo">VER OS CABELOS</a>
+      </div>
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP ${I.seta}</a></div>`;
+    return;
+  }
   if (!r.vip) {
     app.innerHTML = `
       <h1 class="pagina-titulo">Cupons de desconto</h1>

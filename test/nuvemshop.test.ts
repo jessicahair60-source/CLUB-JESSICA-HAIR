@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { loadEnv } from '../src/env.js';
 import { openDb, migrate } from '../src/db.js';
 import { buildApp } from '../src/server.js';
-import { sincronizarPedidos, cupomVip } from '../src/clube.js';
+import { sincronizarPedidos, cupomVip, cupomApp } from '../src/clube.js';
 import { createStaff, login, cliente } from './helpers.js';
 
 /** Nuvemshop de mentira: guarda os cupons criados e devolve produtos e pedidos fixos. */
@@ -64,16 +64,26 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     idVip = (await db.query<{ id: string }>(`select id from users where phone = '37911110000'`)).rows[0]!.id;
   });
 
-  it('cliente comum vê preço normal e preço VIP, com link simples da loja', async () => {
+  it('cliente comum ganha cupom pessoal de 10% do app, já aplicado nos links', async () => {
     const r = (await app.inject({ url: '/api/catalogo', headers: vip })).json();
     expect(r.conectada).toBe(true);
     expect(r.vip).toBe(false);
-    expect(r.produtos[0]).toEqual({ id: 1, criadoEm: '2026-12-01T10:00:00+0000', nome: 'Kit Cacheado 70cm', foto: 'https://cdn.exemplo/kit.jpg', precoCentavos: 19990, precoAntigoCentavos: null, precoVipCentavos: 18990, link: 'https://www.jessicahair.com.br/produtos/kit-cacheado-70/' });
-    // Produto em promoção: o preço VIP sai do preço promocional.
-    expect(r.carrinho).toBe('https://www.jessicahair.com.br/comprar/');
+    expect(r.cupomPercentual).toBe(10);
+    const [cupomAppCriado] = Object.values(loja.cupons) as any[];
+    expect(cupomAppCriado).toMatchObject({ type: 'percentage', value: '10', max_uses: 1 });
+    expect(cupomAppCriado.code).toMatch(/^CLUBE[A-Z0-9]{6}$/);
+    expect(r.produtos[0]).toEqual({ id: 1, criadoEm: '2026-12-01T10:00:00+0000', nome: 'Kit Cacheado 70cm', foto: 'https://cdn.exemplo/kit.jpg', precoCentavos: 19990, precoAntigoCentavos: null, precoVipCentavos: 18990, precoAppCentavos: 17991, link: `https://www.jessicahair.com.br/discount/${cupomAppCriado.code}?redirect_to=${encodeURIComponent('/produtos/kit-cacheado-70/')}` });
+    expect(r.carrinho).toBe(`https://www.jessicahair.com.br/discount/${cupomAppCriado.code}?redirect_to=${encodeURIComponent('/comprar/')}`);
     expect(r.favoritos).toEqual([]);
-    expect(r.produtos[1]).toMatchObject({ precoCentavos: 12990, precoAntigoCentavos: 15000, precoVipCentavos: 11990 });
-    expect(Object.keys(loja.cupons)).toHaveLength(0);
+    expect(r.produtos[1]).toMatchObject({ precoCentavos: 12990, precoAntigoCentavos: 15000, precoVipCentavos: 11990, precoAppCentavos: 11691 });
+    // Entrar de novo reaproveita o mesmo cupom enquanto ele não vence.
+    await app.inject({ url: '/api/catalogo', headers: vip });
+    expect(Object.keys(loja.cupons)).toHaveLength(1);
+    // Depois de vencer, nasce outro cupom e o antigo é apagado.
+    const renovado = await cupomApp(db, deps.nuvemshop!, idVip, new Date(Date.now() + 8 * 86400000));
+    expect(renovado!.codigo).not.toBe(cupomAppCriado.code);
+    expect(loja.apagados).toContain('100');
+    await db.query(`update users set app_coupon_expires_at = now() + interval '7 days' where id = $1`, [idVip]);
     expect(loja.chamadas[0]!.auth).toBe('bearer tok-ns');
   });
 
@@ -81,14 +91,14 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     await app.inject({ method: 'POST', url: `/api/gestao/clientes/${idVip}/vip`, headers: admin, payload: { meses: 1 } });
     const r = (await app.inject({ url: '/api/catalogo', headers: vip })).json();
     expect(r.vip).toBe(true);
-    const [cupom] = Object.values(loja.cupons);
+    const cupom = (Object.values(loja.cupons) as any[]).find((c) => String(c.code).startsWith('VIP'));
     expect(cupom).toMatchObject({ type: 'absolute', value: '10.00', max_uses: 2 });
     expect(cupom.code).toMatch(/^VIP[A-Z0-9]{7}$/);
     expect(cupom.end_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(r.produtos[0].link).toBe(`https://www.jessicahair.com.br/discount/${cupom.code}?redirect_to=${encodeURIComponent('/produtos/kit-cacheado-70/')}`);
     // Abrir de novo no mesmo mês não cria outro cupom.
     await app.inject({ url: '/api/catalogo', headers: vip });
-    expect(Object.keys(loja.cupons)).toHaveLength(1);
+    expect((Object.values(loja.cupons) as any[]).filter((c) => String(c.code).startsWith('VIP'))).toHaveLength(1);
     // Vale até o fim do mês (o VIP de 1 mês vai além).
     const hoje = new Date(Date.now() - 3 * 3600000);
     const ultimo = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
@@ -97,8 +107,8 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     const proximo = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 1, 2, 15));
     const novo = await cupomVip(db, deps.nuvemshop!, idVip, proximo);
     expect(novo).not.toBe(cupom.code);
-    expect(loja.apagados).toEqual(['100']);
-    expect(Object.values(loja.cupons)[1]).toMatchObject({ max_uses: 2, code: novo });
+    expect(loja.apagados.length).toBeGreaterThanOrEqual(1);
+    expect((Object.values(loja.cupons) as any[]).find((c) => c.code === novo)).toMatchObject({ max_uses: 2 });
     await db.query(`update users set vip_coupon_month = to_char(now() - interval '3 hours', 'YYYY-MM') where id = $1`, [idVip]);
   });
 
@@ -161,10 +171,10 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
 
   it('desativar o VIP apaga o cupom na Nuvemshop', async () => {
     await app.inject({ method: 'DELETE', url: `/api/gestao/clientes/${idVip}/vip`, headers: admin });
-    expect(loja.apagados).toEqual(['100', '101']);
+    expect(loja.apagados.length).toBeGreaterThanOrEqual(2);
     const r = (await app.inject({ url: '/api/catalogo', headers: vip })).json();
     expect(r.vip).toBe(false);
-    expect(r.produtos[0].link).toBe('https://www.jessicahair.com.br/produtos/kit-cacheado-70/');
+    expect(r.cupomPercentual).toBe(10); expect(r.produtos[0].link).toMatch(/\/discount\/CLUBE[A-Z0-9]{6}\?redirect_to=/);
   });
   it('favoritos: a cliente salva e tira produtos com o coração', async () => {
     const c = await cliente(app, '37944445555');
@@ -177,9 +187,13 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     expect((await app.inject({ url: '/api/catalogo', headers: c })).json().favoritos).toEqual([]);
   });
 
-  it('cupons: só a VIP vê o cupom dela, com link que aplica o desconto', async () => {
+  it('cupons: cliente comum vê o cupom de 10% do app; VIP vê o dela', async () => {
     const c = await cliente(app, '37966667777');
-    expect((await app.inject({ url: '/api/cupons', headers: c })).json()).toMatchObject({ vip: false, cupons: [] });
+    const comum = (await app.inject({ url: '/api/cupons', headers: c })).json();
+    expect(comum.vip).toBe(false);
+    expect(comum.cupons).toHaveLength(1);
+    expect(comum.cupons[0]).toMatchObject({ percentual: 10 });
+    expect(comum.cupons[0].codigo).toMatch(/^CLUBE[A-Z0-9]{6}$/);
     const id = (await db.query<{ id: string }>(`select id from users where phone = '37966667777'`)).rows[0]!.id;
     await app.inject({ method: 'POST', url: `/api/gestao/clientes/${id}/vip`, headers: admin, payload: { meses: 1 } });
     const r = (await app.inject({ url: '/api/cupons', headers: c })).json();

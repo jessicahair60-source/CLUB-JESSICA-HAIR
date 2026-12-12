@@ -50,6 +50,32 @@ export async function cupomVip(db: Db, ns: Nuvemshop, userId: string, agora = ne
   return codigo;
 }
 
+/**
+ * Cupom do app: toda cliente logada ganha percentual OFF (settings app_coupon_percent,
+ * hoje 10%) com código pessoal de 1 uso, válido por app_coupon_days dias (hoje 7).
+ * Ao expirar — ou se a Jessica trocar o percentual — o antigo é apagado e nasce outro,
+ * então cada entrada no app já encontra um cupom válido para aplicar na loja.
+ */
+export async function cupomApp(db: Db, ns: Nuvemshop, userId: string, agora = new Date()): Promise<{ codigo: string; percentual: number; expiraEm: Date } | null> {
+  const s = await getSettings(db, ['app_coupon_percent', 'app_coupon_days']);
+  const percentual = Math.min(90, Math.max(0, Number(s.app_coupon_percent ?? 10) || 0));
+  if (!percentual) return null;
+  const dias = Math.max(1, Number(s.app_coupon_days) || 7);
+  const u = (await db.query<{ app_coupon_code: string | null; app_coupon_id: string | null; app_coupon_percent: number | null; app_coupon_expires_at: string | null }>(
+    'select app_coupon_code, app_coupon_id, app_coupon_percent, app_coupon_expires_at from users where id = $1', [userId])).rows[0];
+  const expira = u?.app_coupon_expires_at ? new Date(u.app_coupon_expires_at) : null;
+  if (u?.app_coupon_code && u.app_coupon_percent === percentual && expira && expira > agora) {
+    return { codigo: u.app_coupon_code, percentual, expiraEm: expira };
+  }
+  if (u?.app_coupon_id) await ns.apagarCupom(u.app_coupon_id).catch(() => {});
+  const fim = new Date(agora.getTime() + dias * 86400000);
+  const codigo = 'CLUBE' + randomCode(6);
+  const id = await ns.criarCupomPercentual(codigo, percentual, fim);
+  await db.query('update users set app_coupon_code = $2, app_coupon_id = $3, app_coupon_percent = $4, app_coupon_expires_at = $5 where id = $1',
+    [userId, codigo, id, percentual, fim.toISOString()]);
+  return { codigo, percentual, expiraEm: fim };
+}
+
 /** Apaga o cupom VIP (quando o VIP é desativado). Se a Nuvemshop falhar, o cupom vence sozinho na data final. */
 export async function apagarCupomVip(db: Db, ns: Nuvemshop | null, userId: string): Promise<void> {
   const u = (await db.query<{ vip_coupon_id: string | null }>('select vip_coupon_id from users where id = $1', [userId])).rows[0];
