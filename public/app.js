@@ -214,9 +214,10 @@ async function paginaInicio() {
   const pct = c.loyaltyDiscountPercent || 50;
   const B = blocosVip(c, vip, meu, '/vip', vitrineVip.produto);
   app.innerHTML = `
-    <header class="jc-barra">
-      <a class="jc-icone" href="/pedidos" aria-label="Notificações">${I.sino}</a>
-      <a class="jc-icone" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+    <header class="rx-topo">
+      <a class="rx-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+      <div class="lx-logo rx-logo" role="img" aria-label="Jessica Hair Club"></div>
+      <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
     </header>
     <section class="hv-hero">
       <a class="hv-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. ${vip ? 'Ver meus benefícios' : 'Quero ser VIP'}">
@@ -240,19 +241,20 @@ async function paginaInicio() {
 ${B.economia}
 ${B.fidelidade}
 ${B.sorteio}
-    <section class="jc-bloco jv-assinar">
-      <h2 class="jc-h2">${vip ? 'Você faz parte do Clube VIP' : 'Faça parte do Clube VIP'}</h2>
-      <p class="jv-valor">${preco}<span>/mês</span></p>
-      <p class="jc-desc">Economize nas suas compras e aproveite vantagens exclusivas durante todo o mês.</p>
-      <a class="jc-btn jc-btn-vip" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Ver meus benefícios' : 'Quero fazer parte do clube'}</a>
+    <section class="jc-bloco rx-quer">
+      <span class="rx-quer-coroa">${coroaCheia}</span>
+      <h2>${vip ? 'Você é VIP!' : 'Quer ser VIP?'}</h2>
+      <p>${vip ? 'Aproveite seus descontos, selos e comissões exclusivas.' : 'Ganhe dinheiro indicando amigas, economize nas suas compras e aproveite benefícios exclusivos!'}</p>
+      ${vip ? '' : `<p class="rx-quer-preco">Apenas <b>${preco}</b> por mês</p>`}
+      <a class="rx-btn-ouro" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Ver meus benefícios' : 'Quero ser VIP'} ${I.seta}</a>
     </section>
 
     <section class="jc-bloco jc-gratis-destaque">
       <span class="jc-gratis-selo">Grátis para todas as clientes</span>
       <h2 class="jc-h2">Acesso gratuito</h2>
       <p class="jc-desc">Clique na opção desejada.</p>
-      <nav class="jv-gratis" aria-label="Acesso gratuito">
-        ${GRATUITOS.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
+      <nav class="rx-gratis" aria-label="Acesso gratuito">
+        ${GRATUITOS.map(([ic, t, d, href]) => `<a href="${href}"><span class="rx-g-ic">${ic}</span><strong>${t}</strong><small>${d}</small><em>Acesso gratuito</em></a>`).join('')}
       </nav>
     </section>
 
