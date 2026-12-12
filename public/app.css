@@ -1795,3 +1795,42 @@ body[data-tela=inicio] .h-rodape{margin-top:40px}
 .hv-fid-premio{text-align:right}.hv-fid-premio b{color:#F3C97A}
 .hv-fid-txt{position:relative;margin:12px 0 0;font-size:13.5px;color:rgba(255,227,240,.85)}
 .hv-fid-marca{padding:2px 4px 4px 6px;margin-left:-6px}
+
+/* Tipografia minimalista e premium do início (12/12/2026) */
+body[data-tela=inicio]{background:#FFF7FA}
+body[data-tela=inicio] #app{font-family:Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hv-secao{margin-top:44px}
+.hv-ola{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#C2185B;margin:0 0 10px}
+.hv-h2{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-style:normal;font-size:clamp(26px,7.2vw,31px);letter-spacing:-.005em;color:#4E0A2E;line-height:1.15}
+.hv-sub{margin:8px 0 22px;font-size:14.5px;font-weight:400;color:#8A5470;line-height:1.5}
+.hv-cards{gap:12px}
+.hv-card{padding:24px 14px 22px;gap:6px;border:1px solid #F3E1EA;box-shadow:0 10px 24px -22px rgba(78,10,46,.45)}
+.hv-card strong{font-size:14.5px;font-weight:600;letter-spacing:.005em;color:#4E0A2E;line-height:1.3}
+.hv-card small{font-size:12.5px;font-weight:400;color:#8A5470;line-height:1.55}
+.hv-card .hv-ic{margin-bottom:10px}
+.hv-ic-suave{width:58px!important;height:58px!important;background:#FBEAF2;color:#A8114D}
+.hv-ic-suave svg{width:26px!important;height:26px!important;stroke-width:1.6}
+.hv-cadeado{background:transparent;color:#D9A9BF;width:22px;height:22px;top:14px;right:14px}
+.hv-kicker{font-size:11px;font-weight:600;letter-spacing:.2em}
+.hv-sorteio h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:27px;letter-spacing:-.005em}
+.hv-sorteio p{font-size:14.5px;font-weight:400;line-height:1.5}
+.hv-sorteio small{font-size:12px;font-weight:500;opacity:.9}
+.hv-economia{border:1px solid #F3E1EA;box-shadow:0 10px 24px -22px rgba(78,10,46,.45)}
+.hv-economia h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:23px;color:#4E0A2E;margin-bottom:18px}
+.hv-de{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.hv-economia s{font-size:16px;font-weight:500}
+.hv-por{font-size:11px;font-weight:600;letter-spacing:.18em}
+.hv-economia strong{font-size:29px;font-weight:700;letter-spacing:-.01em}
+.hv-economia em{font-size:13.5px;font-weight:600}
+.hv-economia-nota{font-size:13.5px;font-weight:500;color:#5E0B34;background:#FCF1F6}
+.hv-btn-rosa,.hv-cartao-btn{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.hv-btn-rosa{border-radius:999px;padding:17px}
+.hv-preco-rotulo{font-family:Montserrat,sans-serif;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#FFE3A8}
+.hv-preco-valor{font-size:42px;font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.hv-preco-valor small{font-weight:400}
+.hv-fid-titulo{font-size:24px}
+.hv-fid-txt{font-weight:400}
+.hv-instalar{border:1px solid #F3E1EA;box-shadow:0 10px 24px -22px rgba(78,10,46,.45)}
+.hv-instalar strong{font-size:15px;font-weight:600;color:#4E0A2E}
+.hv-instalar small{font-size:13px;font-weight:400;color:#8A5470}
+body[data-tela=inicio] .h-rodape p{font-size:11px;font-weight:600;letter-spacing:.28em}

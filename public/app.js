@@ -209,18 +209,18 @@ async function paginaInicio() {
     </section>
 
     <section class="hv-secao">
-      <p class="hv-ola">Olá, ${primeiroNome}! ${vip ? 'Você é VIP 💖' : ''}</p>
-      <h2 class="hv-h2">Ser VIP vale a pena!</h2>
-      <p class="hv-sub">Todos os recursos gratuitos + vantagens exclusivas</p>
+      <p class="hv-ola">Olá, ${primeiroNome}${vip ? ' · Você é VIP' : ''}</p>
+      <h2 class="hv-h2">Ser VIP vale a pena</h2>
+      <p class="hv-sub">Tudo o que é gratuito, mais vantagens exclusivas.</p>
       <div class="hv-cards">
         ${[
-          ['ofertas', '/catalogo', icoPorcento, 'Descontos exclusivos', 'Economize nas suas compras de cabelos, conforme as regras do plano.'],
-          ['fidelidade', '/beneficios', I.selo, 'Cartão fidelidade', 'Acumule selos nas compras elegíveis e desbloqueie descontos.'],
-          ['sorteio', '/beneficios', I.presente, 'Sorteios mensais', 'Concorra a cabelos exclusivos nas campanhas autorizadas.'],
-          ['indicacao', '/indicar', I.pessoas, 'Seja influencer Jessica Hair', 'Indique nossos cabelos e ganhe comissões pelas vendas confirmadas.'],
-          ['', '/indicar', I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.'],
-          ['', '/cupons', I.etiqueta, 'Cupons exclusivos', 'Acesse cupons e condições especiais para assinantes.'],
-          ['ofertas', '/catalogo', I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas.'],
+          ['ofertas', '/catalogo', icoPorcento, 'Descontos exclusivos', 'Pague menos nos seus cabelos, conforme as regras do plano.'],
+          ['fidelidade', '/beneficios', I.selo, 'Cartão fidelidade', 'Ganhe um selo a cada compra elegível e desbloqueie descontos.'],
+          ['sorteio', '/beneficios', I.presente, 'Sorteios mensais', 'Concorra a cabelos exclusivos em campanhas autorizadas.'],
+          ['indicacao', '/indicar', I.pessoas, 'Seja influencer Jessica Hair', 'Indique nossos cabelos e ganhe comissão por venda confirmada.'],
+          ['', '/indicar', I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate via Pix.'],
+          ['', '/cupons', I.etiqueta, 'Cupons exclusivos', 'Cupons e condições especiais só para assinantes.'],
+          ['ofertas', '/catalogo', I.coroa, 'Ofertas VIP', 'Preços e promoções que só a VIP vê.'],
         ].map(([id, href, ic, t, d]) => {
           const miolo = `${vip ? '' : `<span class="hv-cadeado">${I.cadeado}</span>`}<span class="hv-ic hv-ic-suave">${ic}</span><strong>${t}</strong><small>${d}</small>`;
           if (vip) return `<a class="hv-card" href="${href}">${miolo}</a>`;
@@ -234,14 +234,14 @@ async function paginaInicio() {
         <img src="/inicio/sorteio-presente.webp" width="460" height="227" alt="" loading="lazy">
         <div>
           <span class="hv-kicker">Em breve no Clube VIP</span>
-          <h3>Sorteios de cabelos!</h3>
-          <p>Concorra a cabelos exclusivos todos os meses.</p>
-          <small>Campanhas sujeitas à autorização e regulamento.</small>
+          <h3>Sorteios de cabelos</h3>
+          <p>Todo mês, uma chance de ganhar o cabelo dos seus sonhos.</p>
+          <small>Campanhas sujeitas a autorização e regulamento.</small>
         </div>
       </article>
 
       <article class="hv-economia">
-        <h3>Olha quanto você economiza!</h3>
+        <h3>Veja quanto você economiza</h3>
         <div class="hv-economia-linha">
           <img src="/inicio/modelo-topo.webp" width="486" height="540" alt="" loading="lazy">
           <div>
@@ -252,8 +252,8 @@ async function paginaInicio() {
             <em>Economize R$ 18,00</em>
           </div>
         </div>
-        <p class="hv-economia-nota">Com uma única compra elegível, você já economiza mais que o valor da mensalidade.</p>
-        ${vip ? '' : `<a class="hv-btn-rosa" href="/vip">QUERO MINHAS VANTAGENS</a>`}
+        <p class="hv-economia-nota">Uma única compra elegível já economiza mais do que a mensalidade.</p>
+        ${vip ? '' : `<a class="hv-btn-rosa" href="/vip">Quero minhas vantagens</a>`}
       </article>
 
       <div class="hv-fid">
@@ -274,24 +274,24 @@ async function paginaInicio() {
       ${vip ? '' : `<div class="hv-cartao hv-preco">
         <span class="hv-preco-rotulo">Mensalidade planejada</span>
         <p class="hv-preco-valor">${preco}<small>/mês</small></p>
-        <a class="hv-cartao-btn" href="/vip">${coroaCheia} QUERO SER VIP ${I.seta}</a>
+        <a class="hv-cartao-btn" href="/vip">${coroaCheia} Quero ser VIP</a>
       </div>`}
     </section>
 
     <section class="hv-secao">
       <h2 class="hv-h2">Acesso gratuito</h2>
-      <p class="hv-sub">Disponível para todas as clientes</p>
+      <p class="hv-sub">Para todas as clientes, sem custo.</p>
       <nav class="hv-cards" aria-label="Acesso gratuito">
         ${[
-          ['/rastreio', I.caminhao, 'Rastreamento de pedidos', 'Acompanhe todas as etapas da sua entrega.'],
-          ['/manual', I.livro, 'Manual de cuidados', 'Aprenda a cuidar do seu cabelo e aumentar sua durabilidade.'],
-          ['/catalogo', I.sacola, 'Catálogo de produtos', 'Conheça nossos cabelos e produtos recomendados.'],
-          ['/pedidos', I.caixa, 'Meus pedidos', 'Consulte suas compras e o andamento dos pedidos.'],
-          ['/perguntas', I.pergunta, 'Perguntas frequentes', 'Encontre respostas para suas dúvidas.'],
-          ['/suporte', I.suporte, 'Suporte ao cliente', 'Solicite atendimento pelo aplicativo.'],
+          ['/rastreio', I.caminhao, 'Rastreamento de pedidos', 'Acompanhe cada etapa da sua entrega.'],
+          ['/manual', I.livro, 'Manual de cuidados', 'Aprenda a cuidar do seu cabelo e fazê-lo durar mais.'],
+          ['/catalogo', I.sacola, 'Catálogo de produtos', 'Nossos cabelos e os produtos que recomendamos.'],
+          ['/pedidos', I.caixa, 'Meus pedidos', 'Suas compras e o andamento de cada pedido.'],
+          ['/perguntas', I.pergunta, 'Perguntas frequentes', 'Respostas rápidas para as suas dúvidas.'],
+          ['/suporte', I.suporte, 'Suporte ao cliente', 'Fale com a nossa equipe pelo app.'],
         ].map(([href, ic, t, d]) => `<a class="hv-card" href="${href}"><span class="hv-ic hv-ic-suave">${ic}</span><strong>${t}</strong><small>${d}</small></a>`).join('')}
       </nav>
-      <a class="hv-instalar" href="/instalar"><span class="hv-ic hv-ic-suave">${icoCelular}</span><span><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span><span class="hv-seta">${I.baixar}</span></a>
+      <a class="hv-instalar" href="/instalar"><span class="hv-ic hv-ic-suave">${icoCelular}</span><span><strong>Jessica Hair no seu celular</strong><small>Instale o app grátis, em poucos segundos.</small></span><span class="hv-seta">${I.baixar}</span></a>
     </section>
 
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
