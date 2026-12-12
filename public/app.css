@@ -1453,3 +1453,32 @@ h2.secao {
 @media(min-width:640px){.mh-banner{margin:16px 0 0;border-radius:28px;overflow:hidden}}
 
 .mh-conta-banner{top:14px;right:14px;z-index:5;background:rgba(255,255,255,.85);color:#7a0e3f;border-radius:50%}
+
+/* ═════════ Padrao visual do banner Clube VIP (12/12/2026) ═════════
+   Rosa claro de fundo, magenta nas pilulas/botoes, vinho nos textos,
+   dourado nos destaques — as cores da arte oficial do banner. */
+:root{
+  --rosa:#D81B6A; --pink:#E83E8C; --rosa-claro:#F8C8DE; --fundo:#FEE3F2;
+  --texto:#7A0C3E; --texto-suave:#9C4A72; --vinho:#8A0E45;
+  --ouro:#F0C75E; --ouro-escuro:#C9962E;
+  --sombra:0 6px 24px rgba(216,27,106,.12); --sombra-forte:0 10px 30px rgba(216,27,106,.22);
+}
+body{background:linear-gradient(180deg,#FEE3F2 0%,#FFF0F7 45%,#FDE7F1 100%) fixed;color:var(--texto)}
+.topo{background:linear-gradient(120deg,#F8C8DE 0%,#F49AC1 55%,#E83E8C 100%);box-shadow:0 6px 20px -10px rgba(216,27,106,.45)}
+.topo .voltar,.topo .conta{color:#7A0C3E}
+.menu{background:linear-gradient(180deg,#C2185B,#A80F52);border-top:2px solid var(--ouro)}
+.menu a,.menu a svg,.menu a.menu-vip,.menu a.menu-vip svg{color:rgba(255,255,255,.88)}
+.menu a[aria-current=page],.menu a[aria-current=page] svg,.menu a.menu-vip[aria-current=page],.menu a.menu-vip[aria-current=page] svg{color:#FFE9A8}
+.botao-rosa{background:linear-gradient(135deg,#E83E8C 0%,#D81B6A 60%,#B80F57 100%)!important;box-shadow:0 12px 24px -12px rgba(216,27,106,.7)!important}
+.botao-ouro{background:linear-gradient(180deg,#FFE9A8 0%,#F0C75E 55%,#D9A83F 100%)!important;color:#7A0C3E!important;box-shadow:0 12px 24px -12px rgba(201,150,46,.8)!important}
+.botao-claro{color:#A80F52!important;border:2px solid #F8C8DE!important}
+.cartao,.card-beneficio,.card-gratis,.faq-item,.cupom,.aviso,.mh-card{background:#fff;border-color:#F8C8DE}
+.pagina-titulo,.mh-titulo{color:#8A0E45}
+input,select,textarea{border-color:#F3B8D2}
+input:focus,select:focus,textarea:focus{border-color:#D81B6A;box-shadow:0 0 0 3px rgba(216,27,106,.18);outline:none}
+a{color:#C2185B}
+/* Banner responsivo: inteiro em qualquer tela, sem corte nem distorcao */
+.mh-banner{margin:0 -16px}
+.mh-banner-img{width:100%;height:auto;aspect-ratio:900/985;background-size:100% 100%;background-repeat:no-repeat}
+@media(min-width:640px){.mh-banner{margin:16px auto 0;max-width:560px;border-radius:28px;overflow:hidden;box-shadow:0 18px 36px -18px rgba(216,27,106,.45)}}
+@media(max-width:380px){.mh-banner{margin:0 -12px}}
