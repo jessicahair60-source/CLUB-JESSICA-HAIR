@@ -1655,3 +1655,8 @@ input:focus,select:focus,textarea:focus{border-color:#B5005A!important;box-shado
 .ap-lista strong{display:block;color:#68003D;font-size:16px}
 .ap-lista small{display:block;color:#8C3A68;margin-top:2px}
 @media(min-width:640px){.ap-topo{margin:16px auto 0;border-radius:26px;max-width:560px}}
+
+.ap-banner-vip{display:block;margin:16px 0 0;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(104,0,61,.22);transition:transform .15s}
+.ap-banner-vip:active{transform:scale(.98)}
+.ap-banner-vip img{width:100%;height:auto;display:block}
+@media(min-width:640px){.ap-banner-vip{max-width:560px;margin:16px auto 0}}

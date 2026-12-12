@@ -204,6 +204,10 @@ async function paginaInicio() {
       </div>
     </header>
 
+    <a class="ap-banner-vip" href="${meu.vip ? '/beneficios' : '/vip'}" aria-label="Seja VIP por apenas ${preco} por mês. Quero ser VIP">
+      <img src="/inicio/banner-seja-vip.webp" width="1080" height="1350" alt="" fetchpriority="high" decoding="async">
+    </a>
+
     <section class="ap-ola">
       <div class="ap-avatar" role="img" aria-label="Bonequinha Jessica Hair"></div>
       <div>
