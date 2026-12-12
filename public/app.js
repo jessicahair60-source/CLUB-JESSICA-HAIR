@@ -367,7 +367,7 @@ async function paginaVip() {
     return;
   }
   if (c.subscriptionsOpen) {
-    alvo.innerHTML = `<div class="grupo-botoes"><a class="botao botao-ouro" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">ASSINAR AGORA — ${h(brl(c.vipPriceCents || 1490))}/MÊS ${I.seta}</a><p style="text-align:center;color:#8C3A68;margin:10px 0 0">Pagamento seguro pela Kiwify · Pix, cartão ou boleto · cancele quando quiser.<br>Use o <b>mesmo WhatsApp do app</b> para o VIP liberar automaticamente.</p></div>`;
+    alvo.innerHTML = `<div class="grupo-botoes"><a class="botao botao-ouro" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">ASSINAR AGORA — ${h(brl(c.vipPriceCents || 1490))}/MÊS ${I.seta}</a><p style="text-align:center;color:#8C3A68;margin:10px 0 0">Pagamento seguro pela Kiwify · Pix, cartão ou boleto · cancele quando quiser.<br>Na hora de finalizar o pagamento da sua assinatura, coloque o <b>mesmo WhatsApp</b> que você usa para entrar no aplicativo. É por ele que seu VIP libera automaticamente.</p></div>`;
     return;
   }
   alvo.innerHTML = `
