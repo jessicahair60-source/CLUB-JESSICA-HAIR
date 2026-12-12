@@ -204,12 +204,14 @@ async function paginaInicio() {
     </header>
 
     <section class="mn-hero">
+      <div class="mn-hero-foto"><img src="/inicio/banner-vip.webp" alt="Cliente Jessica Hair com cabelo ondulado" width="640" height="770"></div>
+      <div class="mn-hero-corpo">
       <p class="mn-olho">BELEZA, ECONOMIA E RECOMPENSAS</p>
       <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
-      <img class="mn-hero-foto" src="/inicio/r-topo.webp" alt="Cliente Jessica Hair com cabelo cacheado" width="730" height="824">
       <p class="mn-hero-txt">${meu.vip ? 'Você é <b>VIP</b>: aproveite seu desconto e suas recompensas.' : 'Seja VIP e transforme suas compras em economia e recompensas.'}</p>
       ${meu.vip ? '' : `<p class="mn-preco">Por apenas <b>${preco}</b> <span>/mês</span></p>`}
       <a class="mn-botao-ouro" href="${meu.vip ? '/beneficios' : '/vip'}">${I.coroa} ${meu.vip ? 'MEUS BENEFÍCIOS' : 'QUERO SER VIP'}</a>
+      </div>
     </section>
 
     <h2 class="mn-titulo">Ser VIP vale a pena!</h2>

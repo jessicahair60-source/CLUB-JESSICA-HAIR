@@ -1749,8 +1749,11 @@ body[data-tela=inicio] main { padding-top: 0; }
 .mn-hero { margin: 0 -16px; padding: 22px 20px 26px; background: var(--mn-vinho); color: #fff; }
 .mn-olho { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--mn-ouro); }
 .mn-hero h1 { margin: 0 0 18px; font-size: clamp(28px, 7.6vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -.5px; color: #fff; }
-.mn-hero-foto, .mn-banner img, .mn-economia-linha img { height: auto; }
-.mn-hero-foto { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 22%; border-radius: 18px; }
+.mn-banner img, .mn-economia-linha img { height: auto; }
+.mn-hero-foto { position: relative; margin: -22px -20px 0; }
+.mn-hero-foto img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; object-position: center 12%; }
+.mn-hero-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(138, 26, 74, 0) 45%, rgba(138, 26, 74, .85) 82%, var(--mn-vinho) 100%); }
+.mn-hero-corpo { position: relative; margin-top: -92px; }
 .mn-hero-txt { margin: 16px 0 12px; font-size: 17px; line-height: 1.45; }
 .mn-preco { margin: 0 0 14px; text-align: center; color: var(--mn-ouro); font-size: 18px; font-weight: 600; }
 .mn-preco b { font-size: 34px; font-weight: 800; margin: 0 4px; }
@@ -1816,7 +1819,9 @@ body[data-tela=inicio] main { padding-top: 0; }
 @media (min-width: 600px) {
   .mn-topo, .mn-hero { margin-left: 0; margin-right: 0; }
   .mn-topo { margin-top: 16px; border-radius: 22px 22px 0 0; }
-  .mn-hero { border-radius: 0 0 22px 22px; padding: 26px 28px 30px; }
+  .mn-hero { border-radius: 0 0 22px 22px; padding: 26px 28px 30px; overflow: hidden; }
+  .mn-hero-foto { margin: -26px -28px 0; }
+  .mn-hero-foto img { aspect-ratio: 16 / 10; object-position: center 6%; }
   .mn-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   nav.mn-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mn-banner { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
@@ -1827,10 +1832,12 @@ body[data-tela=inicio] main { padding-top: 0; }
   body:not(.sem-login) .menu { background: var(--mn-vinho-esc) !important; }
   body:not(.sem-login) .mn-topo { grid-template-columns: 0 1fr 48px; }
   body:not(.sem-login) #mn-abrir-menu { visibility: hidden; }
-  .mn-hero { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; align-items: center; padding: 40px; }
-  .mn-hero > * { grid-column: 1; }
-  .mn-hero-foto { grid-column: 2; grid-row: 1 / span 5; aspect-ratio: 4 / 3; }
-  .mn-hero h1 { font-size: 46px; }
+  .mn-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 0; overflow: hidden; }
+  .mn-hero-corpo { grid-column: 1; grid-row: 1; margin: 0; padding: 40px; }
+  .mn-hero-foto { grid-column: 2; grid-row: 1; margin: 0; height: 100%; }
+  .mn-hero-foto img { height: 100%; aspect-ratio: auto; min-height: 440px; }
+  .mn-hero-foto::after { background: linear-gradient(90deg, var(--mn-vinho) 0%, rgba(138, 26, 74, 0) 35%); }
+  .mn-hero h1 { font-size: 42px; }
   .mn-botao-ouro { max-width: 380px; }
   .mn-preco { text-align: left; }
   .mn-economia-fid { display: grid; }
