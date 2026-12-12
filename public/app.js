@@ -192,19 +192,68 @@ async function paginaInicio() {
   const n = meu.selosNecessarios || 10;
   const selos = Math.min(meu.selos || 0, n);
   const preco = h(brl(c.vipPriceCents || 1490));
+  const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   app.innerHTML = `
-    <a class="mh-banner" href="${meu.vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair — vantagens exclusivas por ${preco} por mês. Quero ser VIP">
-      <span class="mh-banner-img" role="img" aria-label="Clube VIP Jessica Hair"></span>
-    </a>
-    <a class="mh-conta mh-conta-banner" href="/conta" aria-label="Minha conta">${I.pessoa}</a>
+    <header class="rd-topo">
+      <details class="rd-lateral">
+        <summary aria-label="Abrir menu">${I.menuPontos}</summary>
+        <nav aria-label="Menu">
+          <a href="/catalogo">Comprar cabelos</a><a href="/cupons">Meus cupons</a>
+          <a href="/manual">Manual de cuidados</a><a href="/rastreio">Rastrear pedidos</a>
+          <a href="/pedidos">Meus pedidos</a><a href="/indicar">Indique e ganhe</a>
+          <a href="/instalar">Instalar aplicativo</a><a href="/conta">Minha conta</a>
+        </nav>
+      </details>
+      <div class="rd-logo"><span class="rd-coroa">${coroaCheia}</span><span class="rd-marca">Jessica Hair</span><span class="rd-club">— CLUB —</span></div>
+      <div class="rd-topo-acoes">
+        <a href="/pedidos" aria-label="Notificações e pedidos">${I.info}</a>
+        <a href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+      </div>
+    </header>
 
-    <h2 class="mh-titulo">Ser VIP vale a pena!</h2>
-    <div class="mh-grade">
-      <a class="mh-card" href="/cupons"><span class="mh-ic">${icoPorcento}</span><strong>10% OFF</strong><small>Em um kit todos os meses</small></a>
-      <a class="mh-card" href="/beneficios"><span class="mh-ic">${I.presente}</span><strong>50% OFF</strong><small>No próximo kit após comprar 10 elegíveis</small></a>
-      <a class="mh-card" href="/indicar"><span class="mh-ic">${I.carteira}</span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
-      <a class="mh-card" href="/cupons"><span class="mh-ic">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
-    </div>
+    <section class="rd-boas">
+      <div class="rd-personagem" role="img" aria-label="Personagem oficial Jessica Hair"></div>
+      <div class="rd-boas-txt">
+        <h1>Olá, ${primeiroNome}!</h1>
+        <p>Bem-vinda ao<br><strong>Clube VIP da<br>Jessica Hair</strong></p>
+        <p class="rd-boas-sub">Vantagens exclusivas para você que ama trocar de cabelo!</p>
+      </div>
+    </section>
+
+    <section class="rd-vip">
+      <h2>Vem ser VIP e ganhe:</h2>
+      <div class="rd-vip-grade">
+        <a class="rd-vip-card" href="/cupons"><span class="rd-icone rd-icone-sacola"></span><strong>Descontos nas compras</strong><small>Tenha acesso a descontos exclusivos nas suas compras.</small></a>
+        <a class="rd-vip-card" href="/beneficios"><span class="rd-icone rd-icone-cartao"></span><strong>Cartão fidelidade com prêmios</strong><small>Acumule compras e desbloqueie recompensas especiais.</small></a>
+        <a class="rd-vip-card" href="/indicar"><span class="rd-icone rd-icone-megafone"></span><strong>Seja influencer Jessica Hair</strong><small>Divulgue nossos produtos e ganhe comissões pelas suas indicações.</small></a>
+      </div>
+      ${meu.vip
+        ? `<div class="rd-preco"><span>Você já é VIP</span><a class="rd-btn-ouro" href="/beneficios">${coroaCheia} MEUS BENEFÍCIOS</a></div>`
+        : `<div class="rd-preco"><span>Tudo isso por apenas <b>${preco}</b>/mês</span><a class="rd-btn-ouro" href="/vip">${coroaCheia} QUERO SER VIP</a></div>`}
+      <div class="rd-selos" aria-label="Cartão fidelidade: ${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+    </section>
+
+    <section class="rd-influencer">
+      <div>
+        <h2>Quer ganhar dinheiro com a Jessica Hair?</h2>
+        <p>Divulgue nossos cabelos e ganhe comissões pelas vendas realizadas através das suas indicações.</p>
+        <a class="rd-btn-ouro" href="/indicar">QUERO SER INFLUENCER</a>
+      </div>
+      <div class="rd-personagem rd-personagem-pequena" role="img" aria-label="Personagem oficial Jessica Hair"></div>
+    </section>
+
+    <h2 class="rd-central-titulo">Sua central de beleza</h2>
+    <p class="rd-central-sub">Gratuita para todas as clientes, independentemente da assinatura.</p>
+    <nav class="rd-central" aria-label="Sua central de beleza">
+      ${[
+        ['/manual', 'Manual de cuidados', 'Aprenda a cuidar do seu cabelo e aumentar sua durabilidade.', I.livro],
+        ['/rastreio', 'Rastrear pedidos', 'Acompanhe todas as etapas da sua entrega.', I.caminhao],
+        ['/catalogo', 'Produtos recomendados', 'Descubra os produtos ideais para o seu cabelo.', I.sacola],
+        ['/perguntas', 'Dúvidas frequentes', 'Encontre respostas para suas principais dúvidas.', I.pergunta],
+        ['/suporte', 'Suporte ao cliente', 'Precisa de ajuda? Fale com nossa equipe.', I.suporte],
+        ['/pedidos', 'Meus pedidos', 'Veja suas compras e o andamento de cada uma.', I.caixa],
+      ].map(([href, t, d, ic]) => `<a class="rd-central-card" href="${href}"><span class="rd-central-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="rd-seta">${I.seta}</span></a>`).join('')}
+    </nav>
 
     <img class="mh-foto-larga" src="/inicio/sorteio-presente.webp" alt="" loading="lazy">
     <section class="mh-sorteio">
@@ -213,39 +262,6 @@ async function paginaInicio() {
       <p>Uma nova oportunidade de ganhar seu cabelo dos sonhos todos os meses.</p>
       <p class="mh-sorteio-nota">Campanhas sujeitas à autorização e regulamento.</p>
     </section>
-
-    <section class="mh-economia">
-      <h2>Olha quanto você economiza!</h2>
-      <div class="mh-eco-linha">
-        <img src="/inicio/modelo-topo.webp" alt="" loading="lazy">
-        <div class="mh-eco-precos">
-          <p class="mh-eco-normal">Preço normal<br><s>${h(brl(17999))}</s></p>
-          <p class="mh-eco-vip">PREÇO VIP<br><b>${h(brl(16199))}</b></p>
-          <p class="mh-eco-ganho">Economize ${h(brl(1800))}</p>
-        </div>
-      </div>
-      <p class="mh-eco-caixa">Com uma única compra elegível, você já economiza mais que o valor da mensalidade.</p>
-      <a class="mh-botao-magenta" href="/vip">QUERO MINHAS VANTAGENS</a>
-    </section>
-
-    <section class="mh-fidelidade" aria-label="Cartão fidelidade VIP">
-      <h2>Cartão fidelidade VIP</h2>
-      <div class="mh-coracoes" role="img" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <p>Após completar ${n} kits elegíveis, ganhe 50% OFF no próximo kit.</p>
-    </section>
-
-    <h2 class="mh-titulo">Tudo que você precisa, em um só lugar</h2>
-    <p class="mh-subtitulo">Sua central de atendimento gratuita.</p>
-    <nav class="mh-grade mh-gratis" aria-label="Central de atendimento gratuita">
-      ${[
-        ['/manual', 'Manual de cuidados', I.livro],
-        ['/suporte', 'Suporte ao cliente', I.suporte],
-        ['/rastreio', 'Rastrear pedido', I.caminhao],
-        ['/catalogo', 'Comprar cabelos', I.sacola],
-        ['/perguntas', 'Dúvidas frequentes', I.pergunta],
-        ['/pedidos', 'Meus pedidos', I.caixa],
-      ].map(([href, t, ic]) => `<a class="mh-card" href="${href}"><span class="mh-ic-plano">${ic}</span><strong>${t}</strong><small>Acesso gratuito</small></a>`).join('')}
-    </nav>
 
     <a class="mh-instalar" href="/instalar">
       <span class="mh-ic-plano">${icoCelular}</span>
@@ -1278,8 +1294,8 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/manual', 'Manual', I.livro], ['/vip', 'Clube VIP', I.coroa],
-  ['/suporte', 'Suporte', I.suporte], ['/instalar', 'Instalar', I.baixar],
+  ['/', 'Início', I.inicio], ['/pedidos', 'Pedidos', I.sacola], ['/vip', 'Clube VIP', I.coroa],
+  ['/suporte', 'Suporte', I.suporte], ['/conta', 'Perfil', I.pessoa],
 ];
 
 const ROTAS = [
