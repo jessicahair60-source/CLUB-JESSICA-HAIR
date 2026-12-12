@@ -248,7 +248,7 @@ async function paginaInicio() {
         <p>Divulgue nossos cabelos e ganhe comissões pelas vendas realizadas através das suas indicações.</p>
         <a class="rd-btn-ouro" href="/indicar">QUERO SER INFLUENCER</a>
       </div>
-      <div class="lx-bonequinha" style="border-radius:22px" role="img" aria-label="Bonequinha oficial Jessica Hair"></div>
+      <div class="lx-bonequinha" role="img" aria-label="Bonequinha oficial Jessica Hair"></div>
     </section>
 
     <h2 class="rd-central-titulo">Sua central de beleza</h2>
