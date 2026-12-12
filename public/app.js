@@ -212,13 +212,15 @@ async function paginaInicio() {
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   const pct = c.loyaltyDiscountPercent || 50;
   app.innerHTML = `
-    <header class="jc-topo">
-      <span class="jc-logo" role="img" aria-label="Jessica Hair Club">Jessica Hair<small>CLUB</small></span>
-      <div class="jc-topo-acoes">
-        <a class="jc-icone" href="/pedidos" aria-label="Notificações">${I.sino}</a>
-        <a class="jc-icone" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+    <section class="hv-hero">
+      <div class="hv-hero-acoes">
+        <a class="hv-btn-topo" href="/pedidos" aria-label="Notificações">${I.sino}</a>
+        <a class="hv-btn-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       </div>
-    </header>
+      <a class="hv-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. ${vip ? 'Ver meus benefícios' : 'Quero ser VIP'}">
+        <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
+      </a>
+    </section>
 
     <section class="jc-ola">
       <h1>Olá, ${primeiroNome}!</h1>
@@ -231,7 +233,6 @@ async function paginaInicio() {
       <div class="jv-ben">
         ${VANTAGENS_VIP(pct).map(([ic, t, d, href]) => `<a class="jv-ben-card" href="${vip ? href : '/vip'}"><span class="jv-ben-ic">${ic}</span><strong>${t}</strong><small>${d}</small></a>`).join('')}
       </div>
-      ${vip ? '' : '<a class="jc-btn jc-btn-vip jc-mt" href="/vip">Conhecer o Clube VIP</a>'}
     </section>
 
     <section class="jc-bloco">
