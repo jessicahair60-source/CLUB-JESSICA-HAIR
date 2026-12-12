@@ -195,70 +195,70 @@ async function paginaInicio() {
   const selos = Math.min(meu.selos || 0, n);
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
+  const vip = !!meu.vip;
+  const destinoVip = { indicacao: '/indicar', sorteio: '/beneficios', ofertas: '/catalogo', fidelidade: '/beneficios' };
   app.innerHTML = `
-    <header class="ap-topo">
-      <div class="lx-logo" role="img" aria-label="Jessica Hair Club"></div>
-      <div class="ap-topo-acoes">
-        <a class="lx-icone-topo" href="/pedidos" aria-label="Pedidos e avisos">${I.sino}</a>
-        <a class="lx-icone-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+    <section class="hv-hero">
+      <div class="hv-hero-acoes">
+        <a class="hv-btn-topo" href="/pedidos" aria-label="Pedidos e avisos">${I.sino}</a>
+        <a class="hv-btn-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       </div>
-    </header>
+      <a class="hv-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair, por apenas ${preco} por mês. Quero ser VIP">
+        <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
+      </a>
+    </section>
 
-    <a class="ap-banner-vip" href="${meu.vip ? '/beneficios' : '/vip'}" aria-label="Seja VIP por apenas ${preco} por mês. Quero ser VIP">
-      <img src="/inicio/banner-seja-vip.webp" width="1080" height="1350" alt="" fetchpriority="high" decoding="async">
-    </a>
+    <section class="hv-secao">
+      <p class="hv-ola">Olá, ${primeiroNome}! ${vip ? 'Você é VIP 💖' : ''}</p>
+      <h2 class="hv-titulo"><span class="hv-titulo-ic">${coroaCheia}</span> Vantagens de quem é VIP</h2>
+      <p class="hv-sub">${vip ? 'Tudo isso já é seu. Toque para usar.' : 'Assine e libere tudo isso por ' + preco + '/mês.'}</p>
+      <div class="hv-vip-grade">
+        ${BENEFICIOS(c).map((b) => vip
+          ? `<a class="hv-vip-card" href="${destinoVip[b.id] || '/beneficios'}"><span class="hv-ic hv-ic-ouro">${b.icone}</span><strong>${h(b.titulo)}</strong><small>${h(b.curto)}</small></a>`
+          : `<button class="hv-vip-card" type="button" data-beneficio="${b.id}" aria-label="${h(b.titulo)}: exclusivo para VIP. Ver detalhes"><span class="hv-cadeado">${I.cadeado}</span><span class="hv-ic hv-ic-ouro">${b.icone}</span><strong>${h(b.titulo)}</strong><small>${h(b.curto)}</small></button>`).join('')}
+      </div>
 
-    <section class="ap-ola">
-      <div class="ap-avatar" role="img" aria-label="Bonequinha Jessica Hair"></div>
-      <div>
-        <h1>Olá, ${primeiroNome}!</h1>
-        <p>${meu.vip ? 'Você é <b>VIP</b> — aproveite seus benefícios.' : 'Bem-vinda! Conheça as vantagens de ser VIP.'}</p>
+      <div class="hv-cartao">
+        <div class="hv-cartao-topo"><span>${coroaCheia} Seu cartão VIP</span><b>${vip ? 'VIP ATIVO' : preco + '/mês'}</b></div>
+        <div class="hv-cartao-grade">
+          <div><strong>10% OFF</strong><small>em um kit todo mês</small></div>
+          <div><strong>${selos}/${n}</strong><small>selos fidelidade</small></div>
+          <div><strong>50% OFF</strong><small>após ${n} kits</small></div>
+        </div>
+        <div class="hv-selos" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+        <a class="hv-cartao-btn" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Ver meus benefícios' : 'QUERO SER VIP'} ${I.seta}</a>
       </div>
     </section>
 
+    <section class="hv-secao">
+      <h2 class="hv-titulo"><span class="hv-titulo-ic">${coracao}</span> Para todas as clientes</h2>
+      <p class="hv-sub">Grátis para você, com ou sem VIP.</p>
+      <nav class="hv-atalhos" aria-label="Atalhos">
+        ${[
+          ['/catalogo', 'Comprar', I.sacola], ['/cupons', 'Cupons', I.etiqueta],
+          ['/manual', 'Manual', I.livro], ['/pedidos', 'Pedidos', I.caixa],
+          ['/indicar', 'Indicar', I.pessoas], ['/suporte', 'Suporte', I.suporte],
+          ['/perguntas', 'Dúvidas', I.pergunta], ['/instalar', 'Instalar', I.baixar],
+        ].map(([href, t, ic]) => `<a href="${href}"><span class="hv-ic hv-ic-rosa">${ic}</span><small>${t}</small></a>`).join('')}
+      </nav>
 
-
-    <section class="ap-carteira">
-      <div class="ap-carteira-topo">
-        <span>${coroaCheia} Clube VIP</span>
-        <b>${meu.vip ? 'ATIVO' : preco + '/mês'}</b>
+      <div class="hv-rastreio lx-rastreio">
+        <div class="hv-rastreio-topo"><span class="hv-ic hv-ic-rosa">${I.caminhao}</span><div><h3>Onde está meu cabelo?</h3><p>Cole o código e acompanhe sua entrega.</p></div></div>
+        <form id="lx-form-rastreio">
+          <input id="lx-codigo" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
+          <button type="submit">RASTREAR</button>
+        </form>
       </div>
-      <div class="ap-carteira-grade">
-        <div><strong>10% OFF</strong><small>em um kit todo mês</small></div>
-        <div><strong>${selos}/${n}</strong><small>selos fidelidade</small></div>
-        <div><strong>50% OFF</strong><small>após ${n} kits</small></div>
-      </div>
-      <div class="rd-selos" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <a class="ap-carteira-btn" href="${meu.vip ? '/beneficios' : '/vip'}">${meu.vip ? 'Ver meus benefícios' : 'Conhecer o Clube VIP'} ${I.seta}</a>
+
+      <nav class="hv-lista" aria-label="Para você">
+        ${[
+          ['/catalogo', 'Cabelos com desconto no app', 'Seu cupom já vai aplicado na loja', I.sacola],
+          ['/manual', 'Manual de cuidados', '9 aulas para seu cabelo durar mais', I.livro],
+          ['/indicar', 'Indique e ganhe', 'Comissão pelas suas indicações', I.carteira],
+          ['/suporte', 'Suporte ao cliente', 'Fale com nossa equipe no WhatsApp', I.suporte],
+        ].map(([href, t, d, ic]) => `<a href="${href}"><span class="hv-ic hv-ic-claro">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="hv-seta">${I.seta}</span></a>`).join('')}
+      </nav>
     </section>
-
-    <h2 class="ap-secao">Para todas as clientes</h2>
-    <nav class="ap-atalhos" aria-label="Atalhos">
-      ${[
-        ['/catalogo', 'Comprar', I.sacola], ['/cupons', 'Cupons', I.etiqueta],
-        ['/manual', 'Manual', I.livro], ['/pedidos', 'Pedidos', I.caixa],
-        ['/indicar', 'Indicar', I.pessoas], ['/suporte', 'Suporte', I.suporte],
-        ['/perguntas', 'Dúvidas', I.pergunta], ['/instalar', 'Instalar', I.baixar],
-      ].map(([href, t, ic]) => `<a href="${href}"><span>${ic}</span><small>${t}</small></a>`).join('')}
-    </nav>
-
-    <section class="lx-rastreio" style="margin-top:16px">
-      <h2>Onde está meu cabelo?</h2>
-      <p>Cole o código e acompanhe sua entrega em tempo real.</p>
-      <form id="lx-form-rastreio">
-        <input id="lx-codigo" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
-        <button type="submit">RASTREAR</button>
-      </form>
-    </section>
-
-    <nav class="ap-lista" aria-label="Para você">
-      ${[
-        ['/catalogo', 'Cabelos com desconto no app', 'Seu cupom já vai aplicado na loja', I.sacola],
-        ['/manual', 'Manual de cuidados', '9 aulas para seu cabelo durar mais', I.livro],
-        ['/indicar', 'Indique e ganhe', 'Comissão pelas suas indicações', I.carteira],
-        ['/suporte', 'Suporte ao cliente', 'Fale com nossa equipe no WhatsApp', I.suporte],
-      ].map(([href, t, d, ic]) => `<a href="${href}"><span class="pr-ic-circulo">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="rd-seta">${I.seta}</span></a>`).join('')}
-    </nav>
 
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
   document.querySelector('#lx-form-rastreio')?.addEventListener('submit', (e) => { e.preventDefault(); const cod = document.querySelector('#lx-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });
