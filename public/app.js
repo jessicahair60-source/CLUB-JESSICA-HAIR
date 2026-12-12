@@ -256,10 +256,19 @@ async function paginaInicio() {
         ${vip ? '' : `<a class="hv-btn-rosa" href="/vip">QUERO MINHAS VANTAGENS</a>`}
       </article>
 
-      <div class="hv-cartao">
-        <div class="hv-cartao-topo"><span>${coroaCheia} Cartão fidelidade VIP</span><b>${selos}/${n}</b></div>
-        <div class="hv-selos" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-        <p class="hv-cartao-txt">Após completar ${n} kits elegíveis, ganhe <b>50% OFF</b> no próximo.</p>
+      <div class="hv-fid">
+        <div class="hv-fid-brilho" aria-hidden="true"></div>
+        <div class="hv-fid-topo">
+          <span class="hv-fid-marca">Jessica Hair <b>CLUB</b></span>
+          <span class="hv-fid-selo">VIP</span>
+        </div>
+        <p class="hv-fid-titulo">Cartão fidelidade</p>
+        <div class="hv-fid-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
+        <div class="hv-fid-rodape">
+          <span><small>Seus selos</small><b>${selos} de ${n}</b></span>
+          <span class="hv-fid-premio"><small>Prêmio</small><b>50% OFF</b></span>
+        </div>
+        <p class="hv-fid-txt">Complete ${n} kits elegíveis e ganhe 50% OFF no próximo.</p>
       </div>
 
       ${vip ? '' : `<div class="hv-cartao hv-preco">

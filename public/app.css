@@ -1776,3 +1776,22 @@ body[data-tela=inicio] .h-rodape{margin-top:40px}
 .hv-instalar small{display:block;margin-top:2px;color:#9A4A72;font-size:13.5px}
 .hv-instalar .hv-seta{color:#C2185B}.hv-instalar .hv-seta svg{width:22px;height:22px}
 .hv-economia-linha img{width:140px;height:186px;max-width:none;aspect-ratio:auto}
+
+/* Cartão fidelidade premium (coroas) */
+.hv-fid{position:relative;overflow:hidden;margin-top:22px;padding:22px 20px 20px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#7A0C3E 0%,#3A0520 55%,#1E0211 100%);border:1.5px solid transparent;background-clip:padding-box;box-shadow:0 26px 44px -24px rgba(30,2,17,.9),inset 0 0 0 1.5px rgba(231,194,122,.75)}
+.hv-fid-brilho{position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(243,201,122,.28),transparent 65%);pointer-events:none}
+.hv-fid-topo{position:relative;display:flex;justify-content:space-between;align-items:center}
+.hv-fid-marca{font-family:'Great Vibes','Playfair Display',cursive;font-size:24px;line-height:1;background:linear-gradient(180deg,#FFF1C9,#E7C27A 55%,#B8862E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hv-fid-marca b{font-family:Montserrat,sans-serif;font-size:11px;letter-spacing:.32em;margin-left:6px;vertical-align:4px}
+.hv-fid-selo{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.16em;color:#3A0520;background:linear-gradient(180deg,#FFF1C9,#D9A64B)}
+.hv-fid-titulo{position:relative;margin:14px 0 16px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:25px;color:#FFE9B0}
+.hv-fid-coroas{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.hv-fid-coroas span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1.5px dashed rgba(231,194,122,.45);color:rgba(231,194,122,.32);background:rgba(255,255,255,.03)}
+.hv-fid-coroas span svg{width:52%;height:auto}
+.hv-fid-coroas span.cheio{border:0;color:#5E0B34;background:linear-gradient(145deg,#FFF1C9,#E7C27A 55%,#B8862E);box-shadow:0 6px 14px -6px rgba(231,194,122,.8)}
+.hv-fid-rodape{position:relative;display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid rgba(231,194,122,.3)}
+.hv-fid-rodape small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,233,176,.7)}
+.hv-fid-rodape b{display:block;margin-top:2px;font-size:18px;color:#fff}
+.hv-fid-premio{text-align:right}.hv-fid-premio b{color:#F3C97A}
+.hv-fid-txt{position:relative;margin:12px 0 0;font-size:13.5px;color:rgba(255,227,240,.85)}
+.hv-fid-marca{padding:2px 4px 4px 6px;margin-left:-6px}
