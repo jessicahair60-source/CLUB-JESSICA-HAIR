@@ -204,8 +204,7 @@ async function paginaInicio() {
   const [reais, centavos] = brl(c.vipPriceCents || 1490).replace('R$', '').trim().split(',');
   app.innerHTML = `
     <section class="v-boas" aria-label="Boas-vindas">
-      <img class="v-personagem" src="/inicio/v-personagem.webp" alt="Personagem da Jessica Hair sorrindo">
-      <svg class="v-coracao" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="v-ouro2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4DDA8"/><stop offset=".6" stop-color="#D4AF70"/><stop offset="1" stop-color="#A97C3A"/></linearGradient></defs><path fill="none" stroke="url(#v-ouro2)" stroke-width="5" stroke-linecap="round" d="M14 124C30 92 48 70 60 40 70 16 100 4 112 22c10 16-6 34-26 46M60 40C54 22 36 10 22 18 6 28 18 50 36 58"/></svg>
+      <span class="v-moldura"><img class="v-personagem" src="/inicio/v-personagem.webp" alt="Personagem da Jessica Hair sorrindo"></span>
       <div class="v-boas-txt">
         ${nome ? `<p class="v-ola">Olá, <span>${h(nome)}!</span></p>` : '<p class="v-ola">Olá!</p>'}
         <p class="v-bemvinda">Bem-vinda ao</p>
@@ -239,8 +238,7 @@ async function paginaInicio() {
     </section>`}
 
     <a class="v-influencer" href="/indicar">
-      <img src="/inicio/v-personagem.webp" alt="">
-      <span class="v-celular" aria-hidden="true"><span class="v-celular-tela"><svg viewBox="0 0 26 16"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg><b>Jessica Hair</b><i>CLUB</i></span></span>
+      <span class="v-moldura v-moldura-p"><img src="/inicio/v-megafone.webp" alt=""></span>
       <span class="v-influencer-txt">
         <strong>Quer ganhar dinheiro com a Jessica Hair?</strong>
         <span>Divulgue nossos cabelos e ganhe comissões pelas vendas feitas pelas suas indicações.</span>
