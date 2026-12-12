@@ -246,6 +246,7 @@ async function paginaInicio() {
 
     <section class="jc-bloco">
       <h2 class="jc-h2">Para todas as clientes</h2>
+      <p class="jc-desc">Clique na opção desejada.</p>
       <nav class="ji-gratis" aria-label="Para todas as clientes">
         <a href="/manual"><span class="ji-g-ic">${I.livro}</span><strong>Manual de cuidados</strong><small>Aprenda a cuidar do seu cabelo e prolongar sua durabilidade.</small></a>
         <a href="/suporte"><span class="ji-g-ic">${I.suporte}</span><strong>Suporte ao cliente</strong><small>Precisa de ajuda? Fale com nossa equipe.</small></a>
