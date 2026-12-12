@@ -1834,3 +1834,117 @@ body[data-tela=inicio] #app{font-family:Montserrat,system-ui,sans-serif;-webkit-
 .hv-instalar strong{font-size:15px;font-weight:600;color:#4E0A2E}
 .hv-instalar small{font-size:13px;font-weight:400;color:#8A5470}
 body[data-tela=inicio] .h-rodape p{font-size:11px;font-weight:600;letter-spacing:.28em}
+
+/* ═════ Jessica Hair Club — reorganização (12/12/2026): início como central de serviços, Clube VIP separado ═════ */
+body[data-tela=inicio]{background:#FFF0F7}
+body[data-tela=inicio] #app,.jv-hero~.jc-bloco,.jc-bloco{font-family:Montserrat,system-ui,sans-serif}
+.jc-topo{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 0 4px}
+.jc-logo{display:flex;flex-direction:column;align-items:flex-start;font-family:'Great Vibes',cursive;font-size:32px;line-height:1;color:#B5005A}
+.jc-logo small{font-family:Montserrat,sans-serif;font-size:10px;font-weight:600;letter-spacing:.42em;color:#68003D;margin:2px 0 0 4px}
+.jc-topo-acoes{display:flex;gap:8px}
+.jc-icone{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#68003D;background:#fff;border:1px solid #FFD9EB}
+.jc-icone svg{width:21px;height:21px}
+.jc-ola{margin-top:18px}
+.jc-ola h1{margin:0;font-size:24px;font-weight:700;color:#68003D;letter-spacing:-.01em}
+.jc-ola p{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:#8C3A68}
+.jc-bloco{margin-top:28px}
+.jc-h2{margin:0 0 6px;font-family:Montserrat,system-ui,sans-serif;font-style:normal;font-size:18px;font-weight:700;color:#68003D;letter-spacing:-.005em;line-height:1.3}
+.jc-desc{margin:0 0 14px;font-size:14px;line-height:1.5;color:#8C3A68}
+.jc-atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:12px}
+.jc-atalhos a{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:#68003D;font-size:12px;font-weight:500;text-align:center;line-height:1.25}
+.jc-at-ic{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#fff;border:1px solid #FFD9EB;color:#B5005A}
+.jc-at-ic svg{width:24px;height:24px;stroke-width:1.7}
+.jc-tag-vip{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#F3E3BC;color:#8A5B12;border:1.5px solid #fff}
+.jc-tag-vip svg{width:12px;height:8px}
+.jc-rastreio{padding:18px;border-radius:18px;background:#fff;border:1px solid #FFD9EB}
+.jc-rastreio form{display:flex;flex-direction:column;gap:10px}
+.jc-rastreio input{height:48px;border-radius:12px;border:1px solid #FFC7E3;padding:0 14px;font:inherit;font-size:15px;color:#68003D;background:#FFF0F7}
+.jc-rastreio input::placeholder{color:#B97A9A}
+.jc-rastreio button,.jc-btn{display:block;width:100%;height:48px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:600;text-align:center;line-height:48px;text-decoration:none;cursor:pointer}
+.jc-rastreio button,.jc-btn-rosa{background:#B5005A;color:#fff}
+.jc-btn-vip{background:linear-gradient(180deg,#F6E3B4,#E3C27E);color:#4A002B}
+.jc-btn-claro{background:#fff;color:#B5005A;border:1px solid #FFC7E3;margin-top:12px}
+.jc-vip{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:#fff;border:1px solid #F0DDB0;text-decoration:none;color:inherit}
+.jc-mascote{width:84px!important;height:84px!important;border-width:2px!important;border-color:#E9CF94!important;align-self:flex-start}
+.jc-vip-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.jc-vip-txt strong{font-size:16px;font-weight:700;color:#68003D;line-height:1.3}
+.jc-vip-txt small{margin-top:4px;font-size:13.5px;line-height:1.45;color:#8C3A68}
+.jc-vip-preco{margin:10px 0 12px;font-size:22px;font-weight:700;color:#B5005A}
+.jc-vip-preco span{font-size:13px;font-weight:500;color:#8C3A68;margin-left:2px}
+.jc-vip .jc-btn{height:44px;line-height:44px;font-size:14px}
+.jc-vip-ativo{align-items:center}.jc-vip-ativo .jc-mascote{align-self:center;width:64px!important;height:64px!important}
+.jc-selo-vip{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-bottom:4px;padding:3px 9px;border-radius:999px;background:#F6E9C8;color:#7A5410;font-size:11px;font-weight:700}
+.jc-selo-vip svg{width:13px;height:9px}
+.jc-vip-seta{flex:none;color:#B5005A}.jc-vip-seta svg{width:18px;height:18px}
+body[data-tela=inicio] .h-rodape{margin-top:36px}
+body[data-tela=inicio] .h-rodape p{font-size:12px;font-weight:500;letter-spacing:.02em;color:#8C3A68}
+
+/* Página Clube VIP */
+.jv-hero{margin:0 -16px}
+.jv-banner{display:block;width:100%;padding:0;border:0;background:#FDB5DD;cursor:pointer}
+.jv-banner img{width:100%;height:auto;display:block}
+.jv-ja{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:12px 16px;background:#F6E9C8;color:#5A3D08;font-weight:600;font-size:14px}
+.jv-ja svg{width:18px;height:18px}
+.jv-ben{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jv-ben > :last-child:nth-child(odd){grid-column:1/-1}
+.jv-ben-card{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:#fff;border:1px solid #F0DDB0;text-decoration:none;color:inherit}
+.jv-ben-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#FBF1DA;color:#8A5B12;margin-bottom:2px}
+.jv-ben-ic svg{width:20px;height:20px;stroke-width:1.7}
+.jv-ben-card strong{font-size:14px;font-weight:700;color:#68003D;line-height:1.3}
+.jv-ben-card small{font-size:12.5px;line-height:1.45;color:#8C3A68}
+.jv-economia{padding:18px;border-radius:18px;background:#fff;border:1px solid #FFD9EB}
+.jv-eco-linha{display:flex;gap:14px;align-items:center;margin-top:8px}
+.jv-eco-linha img{width:118px;height:150px;max-width:none;flex:none;object-fit:cover;border-radius:14px;background:#FFF0F7}
+.jv-eco-linha dl{margin:0;display:grid;grid-template-columns:auto;row-gap:1px}
+.jv-eco-linha dt{font-size:12px;color:#8C3A68;margin-top:6px}
+.jv-eco-linha dd{margin:0;font-weight:700}
+.jv-de{font-size:15px;color:#8C3A68;text-decoration:line-through;font-weight:500!important}
+.jv-por{font-size:24px;color:#B5005A}
+.jv-eco{font-size:15px;color:#1E8E5A}
+.jv-eco-nota{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#FFF0F7;font-size:13.5px;font-weight:500;line-height:1.45;color:#68003D}
+.jv-obs{margin:8px 0 0;font-size:12px;color:#A0708A}
+.jv-economia .jc-btn{margin-top:12px}
+.jv-prog{position:relative;height:6px;margin-top:16px;border-radius:999px;background:rgba(231,194,122,.18);overflow:hidden}
+.jv-prog div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#E7C27A,#F6E3B4)}
+.hv-fid{margin-top:4px}
+.hv-fid-selo{font-size:11px;letter-spacing:.06em}
+.jv-sorteio{overflow:hidden;border-radius:18px;background:#fff;border:1px solid #FFD9EB}
+.jv-sorteio img{width:100%;height:150px;object-fit:cover;display:block}
+.jv-sorteio div{padding:16px 18px 18px}
+.jv-breve{display:inline-block;padding:3px 10px;border-radius:999px;background:#FFF0F7;color:#B5005A;font-size:12px;font-weight:600}
+.jv-sorteio h2{margin:10px 0 6px;font-size:18px;font-weight:700;color:#68003D;line-height:1.3}
+.jv-sorteio p{margin:0;font-size:14px;line-height:1.5;color:#8C3A68}
+.jv-sorteio small{display:block;margin-top:8px;font-size:12px;color:#A0708A}
+.jv-tabela{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #FFD9EB;border-radius:16px;overflow:hidden;font-size:13.5px}
+.jv-tabela th,.jv-tabela td{padding:11px 10px;border-bottom:1px solid #FFE6F1;text-align:center}
+.jv-tabela tbody tr:last-child th,.jv-tabela tbody tr:last-child td{border-bottom:0}
+.jv-tabela thead th{font-size:12px;font-weight:700;color:#68003D;background:#FFF0F7}
+.jv-tabela tbody th{text-align:left;font-weight:500;color:#68003D}
+.jv-tabela thead th:first-child{text-align:left}
+.jv-col-vip{background:#FFFAEF}
+.jv-tabela thead .jv-col-vip{background:#F6E9C8;color:#5A3D08}
+.jv-sim{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#FFE3F0;color:#B5005A}
+.jv-col-vip .jv-sim{background:#F3E3BC;color:#7A5410}
+.jv-sim svg{width:13px;height:13px}
+.jv-nao{color:#C9A3B6}
+.jv-gratis{display:flex;flex-direction:column;background:#fff;border:1px solid #FFD9EB;border-radius:16px;overflow:hidden}
+.jv-gratis a{display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;border-bottom:1px solid #FFE6F1}
+.jv-gratis a:last-child{border-bottom:0}
+.jv-g-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#FFF0F7;color:#B5005A}
+.jv-g-ic svg{width:20px;height:20px;stroke-width:1.7}
+.jv-gratis strong,.jv-instalar strong{display:block;font-size:14px;font-weight:600;color:#68003D}
+.jv-gratis small,.jv-instalar small{display:block;margin-top:1px;font-size:12.5px;line-height:1.4;color:#8C3A68}
+.jv-seta{margin-left:auto;flex:none;color:#D08AAE}.jv-seta svg{width:16px;height:16px}
+.jv-instalar{display:flex;align-items:center;gap:12px;margin-top:10px;padding:13px 14px;background:#fff;border:1px solid #FFD9EB;border-radius:16px}
+.jv-assinar{padding:20px 18px;border-radius:18px;background:#fff;border:1px solid #F0DDB0;text-align:center}
+.jv-valor{margin:6px 0 4px;font-size:30px;font-weight:700;color:#68003D}
+.jv-valor span{font-size:14px;font-weight:500;color:#8C3A68;margin-left:2px}
+.jv-form{text-align:left;margin-top:6px}
+.jv-form-aviso{margin:0 0 6px;font-size:13.5px;line-height:1.5;color:#68003D}
+
+/* Menu inferior discreto: só a página atual em destaque */
+.menu{background:#fff!important;border-top:1px solid #FFD9EB!important;box-shadow:0 -6px 20px -16px rgba(104,0,61,.35)!important;border-radius:0!important;padding-bottom:env(safe-area-inset-bottom)}
+.menu a,.menu a svg,.menu a.menu-vip,.menu a.menu-vip svg{color:#A07890!important;filter:none!important}
+.menu a[aria-current=page],.menu a[aria-current=page] svg,.menu a.menu-vip[aria-current=page],.menu a.menu-vip[aria-current=page] svg{color:#B5005A!important;fill:none!important}
+.menu a[aria-current=page]{font-weight:700}
+.menu a[aria-current=page]::before{display:none!important}
