@@ -193,19 +193,10 @@ async function paginaInicio() {
   const selos = Math.min(meu.selos || 0, n);
   const preco = h(brl(c.vipPriceCents || 1490));
   app.innerHTML = `
-    <section class="mh-hero">
-      <a class="mh-conta" href="/conta" aria-label="Minha conta">${I.pessoa}</a>
-      <p class="mh-marca">Jessica Hair</p>
-      <p class="mh-club">CLUB</p>
-      <p class="mh-selo">BELEZA, ECONOMIA E RECOMPENSAS</p>
-      <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
-      <img class="mh-hero-foto" src="${h(c.heroUrl || '/inicio/modelo-topo.webp')}" alt="">
-      <p class="mh-hero-sub">Seja VIP e transforme suas compras em economia e recompensas.</p>
-      <p class="mh-preco">Por apenas <b>${preco}</b> <span>/mês</span></p>
-      ${meu.vip
-        ? `<a class="mh-botao-ouro" href="/beneficios"><span class="mh-coroa">${coroaCheia}</span> VOCÊ JÁ É VIP</a>`
-        : `<a class="mh-botao-ouro" href="/vip"><span class="mh-coroa">${coroaCheia}</span> QUERO SER VIP</a>`}
-    </section>
+    <a class="mh-banner" href="${meu.vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair — vantagens exclusivas por ${preco} por mês. Quero ser VIP">
+      <span class="mh-banner-img" role="img" aria-label="Clube VIP Jessica Hair"></span>
+    </a>
+    <a class="mh-conta mh-conta-banner" href="/conta" aria-label="Minha conta">${I.pessoa}</a>
 
     <h2 class="mh-titulo">Ser VIP vale a pena!</h2>
     <div class="mh-grade">
