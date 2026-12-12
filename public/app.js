@@ -198,7 +198,7 @@ const VANTAGENS_VIP = (pct) => [
 // Gratuito: só suporte, manual e rastreio (pedido da Jessica em 12/12/2026).
 const GRATUITOS = [
   [I.suporte, 'Suporte ao cliente', 'Precisa de ajuda? Fale com nossa equipe.', '/suporte'],
-  [I.livro, 'Manual de cuidados', 'Aprenda em 9 aulas como manter seu cabelo bonito por muito mais tempo.', '/manual'],
+  [I.livro, 'Manual de cuidados', 'Aprenda a cuidar do seu cabelo e prolongar sua durabilidade.', '/manual'],
   [I.caminhao, 'Rastreamento de pedidos', 'Acompanhe sua entrega até ela chegar à sua casa.', '/rastreio'],
 ];
 
@@ -207,56 +207,69 @@ async function paginaInicio() {
     config(),
     api('/api/clube/meu').catch(() => ({ vip: false })),
   ]);
-  const vitrineVip = await api('/api/vitrine-vip').catch(() => ({ produto: null }));
   const vip = !!meu.vip;
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
+  const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
-  const B = blocosVip(c, vip, meu, '/vip', vitrineVip.produto);
+  const topicos = [
+    [icoPorcento, 'Descontos exclusivos nos cabelos.'],
+    [I.selo, `Cartão fidelidade com ${pct}% de desconto após ${n} kits participantes.`],
+    [I.presente, 'Sorteios mensais <em>(em breve)</em>.'],
+    [I.pessoas, 'Seja influencer Jessica Hair e ganhe comissões.'],
+    [I.carteira, 'Carteira digital com resgate via Pix.'],
+    [I.etiqueta, 'Cupons exclusivos.'],
+    [I.coroa, 'Ofertas especiais para assinantes.'],
+  ];
   app.innerHTML = `
     <header class="rx-topo">
       <a class="rx-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       <div class="lx-logo rx-logo" role="img" aria-label="Jessica Hair Club"></div>
       <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
     </header>
-    <section class="hv-hero">
-      <a class="hv-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. ${vip ? 'Ver meus benefícios' : 'Quero ser VIP'}">
-        <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
-      </a>
-    </section>
 
-    <section class="jc-ola">
-      <h1>Olá, ${primeiroNome}!</h1>
-      <p>Tudo o que você precisa para comprar, cuidar e acompanhar seu cabelo em um só lugar.</p>
-    </section>
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Vantagens do Clube VIP</h2>
-      <p class="jc-desc">${vip ? 'Você é VIP. Toque em uma vantagem para usar.' : `Tudo o que é gratuito, mais benefícios exclusivos por ${preco}/mês.`}</p>
-      <div class="jv-ben">
-        ${VANTAGENS_VIP(pct).map(([ic, t, d, href]) => `<a class="jv-ben-card" href="${vip ? href : '/vip'}"><span class="jv-ben-ic">${ic}</span><strong>${t}</strong><small>${d}</small></a>`).join('')}
+    <section class="ji-ola">
+      <span class="ap-avatar ji-mascote" role="img" aria-label="Mascote Jessica Hair"></span>
+      <div>
+        <h1>Olá, ${primeiroNome}!</h1>
+        <p>Tudo o que você precisa para comprar, cuidar e acompanhar seu cabelo em um só lugar.</p>
       </div>
     </section>
 
-${B.economia}
-${B.fidelidade}
-${B.sorteio}
-    <section class="jc-bloco rx-quer">
-      <span class="rx-quer-coroa">${coroaCheia}</span>
-      <h2>${vip ? 'Você é VIP!' : 'Quer ser VIP?'}</h2>
-      <p>${vip ? 'Aproveite seus descontos, selos e comissões exclusivas.' : 'Ganhe dinheiro indicando amigas, economize nas suas compras e aproveite benefícios exclusivos!'}</p>
-      ${vip ? '' : `<p class="rx-quer-preco">Apenas <b>${preco}</b> por mês</p>`}
-      <a class="rx-btn-ouro" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Ver meus benefícios' : 'Quero ser VIP'} ${I.seta}</a>
+    <section class="jc-bloco ji-card ji-rastreio">
+      <h2 class="jc-h2"><span class="ji-h-ic">${I.caminhao}</span> Rastreamento de pedidos</h2>
+      <p class="jc-desc">Informe seu código de rastreio e acompanhe cada etapa da sua entrega.</p>
+      <form id="lx-form-rastreio">
+        <input id="lx-codigo" autocomplete="off" placeholder="Digite seu código de rastreio" aria-label="Código de rastreio">
+        <button type="submit">Rastrear pedido</button>
+      </form>
     </section>
 
-    <section class="jc-bloco jc-gratis-destaque">
-      <span class="jc-gratis-selo">Grátis para todas as clientes</span>
-      <h2 class="jc-h2">Acesso gratuito</h2>
-      <p class="jc-desc">Clique na opção desejada.</p>
-      <nav class="rx-gratis" aria-label="Acesso gratuito">
-        ${GRATUITOS.map(([ic, t, d, href]) => `<a href="${href}"><span class="rx-g-ic">${ic}</span><strong>${t}</strong><small>${d}</small><em>Acesso gratuito</em></a>`).join('')}
+    <section class="jc-bloco">
+      <h2 class="jc-h2">Para todas as clientes</h2>
+      <nav class="ji-gratis" aria-label="Para todas as clientes">
+        <a href="/manual"><span class="ji-g-ic">${I.livro}</span><strong>Manual de cuidados</strong><small>Aprenda a cuidar do seu cabelo e prolongar sua durabilidade.</small></a>
+        <a href="/suporte"><span class="ji-g-ic">${I.suporte}</span><strong>Suporte ao cliente</strong><small>Precisa de ajuda? Fale com nossa equipe.</small></a>
       </nav>
     </section>
+
+    <section class="jc-bloco ji-vip">
+      <div class="ji-vip-topo">
+        <span class="ji-vip-coroa">${coroaCheia}</span>
+        <div><span class="ji-vip-kicker">Clube VIP</span><h2>${vip ? 'Você é VIP' : 'Vantagens exclusivas'}</h2></div>
+      </div>
+      <ul class="ji-vip-lista">
+        ${topicos.map(([ic, t]) => `<li><span class="ji-vip-ic">${ic}</span><span>${t}</span></li>`).join('')}
+      </ul>
+      ${vip ? '' : `<p class="ji-vip-preco"><b>${preco}</b><span>/mês</span></p>`}
+      <a class="ji-vip-btn" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Acessar área VIP' : 'Conhecer o Clube VIP'}</a>
+    </section>
+
+    <a class="jc-bloco ji-card ji-instalar" href="/instalar">
+      <span class="ji-g-ic">${icoCelular}</span>
+      <span class="ji-instalar-txt"><strong>Instalação gratuita</strong><small>Tenha a Jessica Hair sempre à mão, direto pelo celular.</small></span>
+      <span class="ji-instalar-btn">Instalar</span>
+    </a>
 
     <footer class="h-rodape"><p>Jessica Hair Club © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
   document.querySelector('#lx-form-rastreio')?.addEventListener('submit', (e) => { e.preventDefault(); const cod = document.querySelector('#lx-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });

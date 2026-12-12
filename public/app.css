@@ -2041,3 +2041,43 @@ body[data-tela=inicio] .jc-h2,.jv-hero~.jc-bloco .jc-h2{color:#7A0C3E;font-size:
 .menu{background:linear-gradient(180deg,#A3104F,#6B0A3A)!important;border-top:1.5px solid #E7C27A!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 24px -14px rgba(107,10,58,.7)!important}
 .menu a,.menu a svg,.menu a.menu-vip,.menu a.menu-vip svg{color:rgba(255,255,255,.85)!important}
 .menu a[aria-current=page],.menu a[aria-current=page] svg,.menu a.menu-vip[aria-current=page],.menu a.menu-vip[aria-current=page] svg{color:#F3C97A!important}
+
+/* ═════ Início reorganizado (12/12/2026): saudação, rastreio, para todas, Clube VIP, instalação ═════ */
+.ji-ola{display:flex;align-items:center;gap:14px;margin-top:20px}
+.ji-mascote{width:64px!important;height:64px!important;border-width:2px!important;border-color:#E7C27A!important;flex:none}
+.ji-ola h1{margin:0;font-size:23px;font-weight:800;color:#7A0C3E;letter-spacing:-.01em}
+.ji-ola p{margin:4px 0 0;font-size:14.5px;line-height:1.45;color:#8C3A68}
+.ji-card{padding:18px;border-radius:20px;background:#fff;border:1px solid #F6D4E4;box-shadow:0 10px 24px -20px rgba(122,12,62,.5)}
+.ji-rastreio .jc-h2,.jc-h2{display:flex;align-items:center;gap:8px}
+.ji-h-ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FFF0F7;color:#B5005A}
+.ji-h-ic svg{width:17px;height:17px}
+.ji-rastreio form{display:flex;flex-direction:column;gap:10px}
+.ji-rastreio input{height:48px;border-radius:12px;border:1px solid #FFC7E3;padding:0 14px;font:inherit;font-size:15.5px;color:#68003D;background:#FFF0F7}
+.ji-rastreio input::placeholder{color:#B97A9A}
+.ji-rastreio button{height:48px;border:0;border-radius:999px;font:inherit;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(180deg,#C2185B,#8E1150);cursor:pointer}
+.ji-gratis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.ji-gratis a{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px 14px;border-radius:18px;background:#fff;border:1px solid #F6D4E4;text-decoration:none;box-shadow:0 10px 24px -20px rgba(122,12,62,.5)}
+.ji-g-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#FFF0F7;color:#B5005A;flex:none}
+.ji-g-ic svg{width:22px;height:22px;stroke-width:1.7}
+.ji-gratis strong{font-size:15.5px;font-weight:700;color:#68003D;line-height:1.25}
+.ji-gratis small{font-size:13.5px;line-height:1.45;color:#8C3A68}
+.ji-vip{padding:22px 20px;border-radius:24px;color:#fff;background:radial-gradient(130% 110% at 100% 0%,#7A0C3E 0%,#4A0628 55%,#2E0418 100%);border:1px solid rgba(231,194,122,.7);box-shadow:0 18px 34px -24px rgba(46,4,24,.9)}
+.ji-vip-topo{display:flex;align-items:center;gap:12px}
+.ji-vip-coroa{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#FFF1C9,#D9A64B);color:#4A0628;flex:none}
+.ji-vip-coroa svg{width:24px;height:15px}
+.ji-vip-kicker{display:block;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#E7C27A}
+.ji-vip h2{margin:2px 0 0;font-size:22px;font-weight:800;color:#fff}
+.ji-vip-lista{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.ji-vip-lista li{display:flex;align-items:center;gap:12px;font-size:15px;line-height:1.4;color:#FFEAF4}
+.ji-vip-lista em{font-style:normal;color:#E7C27A}
+.ji-vip-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;border:1px solid rgba(231,194,122,.55);color:#F3C97A}
+.ji-vip-ic svg{width:16px;height:16px;stroke-width:1.8}
+.ji-vip-preco{margin:20px 0 0;padding-top:16px;border-top:1px solid rgba(231,194,122,.3);text-align:center}
+.ji-vip-preco b{font-size:32px;font-weight:800;color:#F3C97A}
+.ji-vip-preco span{font-size:15px;color:#FFD6EA;margin-left:3px}
+.ji-vip-btn{display:block;margin-top:14px;height:50px;line-height:50px;border-radius:999px;text-align:center;text-decoration:none;font-size:16px;font-weight:700;color:#4A0628;background:linear-gradient(180deg,#FFF1C9,#E3B65C)}
+.ji-instalar{display:flex;align-items:center;gap:12px;text-decoration:none}
+.ji-instalar-txt{flex:1;min-width:0}
+.ji-instalar-txt strong{display:block;font-size:15.5px;font-weight:700;color:#68003D}
+.ji-instalar-txt small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:#8C3A68}
+.ji-instalar-btn{flex:none;padding:9px 14px;border-radius:999px;background:#FFF0F7;border:1px solid #FFC7E3;color:#B5005A;font-size:14px;font-weight:700}
