@@ -1389,3 +1389,58 @@ h2.secao {
   .cartao, .form, .sucesso { border-radius: 18px; }
   .botao { font-size: 14px; padding: 0 16px; }
 }
+
+/* Rastreio humanizado: mensagem da etapa e banners dinâmicos */
+.rt-mensagem {
+  margin-top: 14px; padding: 15px 16px; border-radius: 16px;
+  background: linear-gradient(135deg, #FFF9F6, #FDEEF4);
+  border: 1px solid var(--lux-borda, #F0D9C8);
+}
+.rt-mensagem p { margin: 0; font-size: 14.5px; line-height: 1.6; color: #5E0B34; }
+.rt-mensagem p + p { margin-top: 9px; }
+.rt-original {
+  margin: 0 0 16px; padding: 11px 13px; border-radius: 13px;
+  background: #FFF9F6; border: 1px solid #F6DCE7;
+  font-size: 13px; line-height: 1.5; color: #8C3A68; overflow-wrap: anywhere;
+}
+.rt-original span { font-weight: 700; letter-spacing: .02em; }
+.rt-original strong { color: #5E0B34; }
+.rt-banners { display: grid; gap: 14px; margin-top: 16px; }
+.rt-banner {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 18px; border-radius: 20px; background: #fff;
+  border: 1px solid var(--lux-borda, #F0D9C8);
+  box-shadow: 0 18px 34px -26px rgba(74, 6, 40, 0.45);
+}
+.rt-banner-ic {
+  flex: none; width: 50px; height: 50px; border-radius: 50%;
+  display: grid; place-items: center; color: #C2185B;
+  background: linear-gradient(180deg, #FDEEF4, #FBE3EE);
+  border: 1px solid rgba(227, 191, 116, 0.4);
+}
+.rt-banner-ic svg { width: 26px; height: 26px; }
+.rt-banner-txt { min-width: 0; flex: 1; }
+.rt-banner-txt strong {
+  display: block; font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(19px, 5.2vw, 22px); line-height: 1.25; color: #5E0B34;
+}
+.rt-banner-txt strong::after {
+  content: ''; display: block; width: 38px; height: 2px; margin-top: 7px;
+  border-radius: 2px; background: linear-gradient(90deg, var(--lux-ouro, #E3BF74), rgba(227, 191, 116, 0));
+}
+.rt-banner-txt p { margin: 9px 0 14px; font-size: 14px; line-height: 1.55; color: #8C3A68; }
+.rt-banner-txt .botao { width: 100%; font-size: 13.5px; letter-spacing: .04em; }
+.rt-banner-vip { background: linear-gradient(135deg, #5E0B34, #8E104E); border-color: rgba(227, 191, 116, 0.55); }
+.rt-banner-vip .rt-banner-txt strong { color: #FFF9F6; }
+.rt-banner-vip .rt-banner-txt p { color: #F8D0DA; }
+.rt-banner-vip .rt-banner-ic { background: rgba(255, 249, 246, 0.14); color: #F3C97A; }
+.rt-banner-suporte { background: linear-gradient(135deg, #FFF9F6, #FFF4E0); }
+.rt-banner-suporte .rt-banner-ic { color: #9A6206; background: #FFF0D6; }
+@media (max-width: 380px) {
+  .rt-mensagem { padding: 13px 14px; }
+  .rt-mensagem p { font-size: 14px; }
+  .rt-banner { padding: 16px 14px; gap: 11px; }
+  .rt-banner-ic { width: 44px; height: 44px; }
+  .rt-banner-ic svg { width: 23px; height: 23px; }
+  .rt-banner-txt strong { font-size: 19px; }
+}

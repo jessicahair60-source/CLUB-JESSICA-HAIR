@@ -5,15 +5,28 @@
  * (FRENET_SERVICOS no .env) até um deles devolver movimentação.
  */
 export interface EventoRastreio { data: string; local: string; descricao: string }
-export type StatusRastreio = 'postado' | 'em_transito' | 'saiu_para_entrega' | 'entregue' | 'problema';
+export type StatusRastreio = 'preparacao' | 'postado' | 'em_transito' | 'saiu_para_entrega' | 'entregue' | 'problema';
+/** Categoria detalhada usada para a mensagem humanizada exibida uma única vez. */
+export type CategoriaRastreio =
+  | 'preparacao' | 'etiqueta_emitida' | 'postado' | 'transferencia' | 'unidade_distribuicao'
+  | 'saiu_para_entrega' | 'entregue' | 'destinatario_ausente' | 'tentativa_sem_sucesso'
+  | 'aguardando_retirada' | 'endereco_incorreto' | 'atraso' | 'devolucao' | 'devolvido'
+  | 'extraviado' | 'desconhecido' | 'indisponivel';
+export type TransportadoraRastreio = 'correios' | 'transportadora';
 export interface ResultadoRastreio {
   encontrado: boolean;
   servico?: string;
   eventos: EventoRastreio[];
   /** Status derivado da movimentação (só quando encontrado). */
   status?: StatusRastreio;
-  /** Etapa do fluxo 1-4: postado, em trânsito, saiu para entrega, entregue. */
+  /** Etapa do fluxo 0-4: preparação/etiqueta, postado, em trânsito, saiu para entrega, entregue. */
   etapa?: number;
+  /** Categoria detalhada da etapa atual (mensagem personalizada e banner). */
+  categoria?: CategoriaRastreio;
+  /** Correios identificado pelo serviço/código; nos demais casos, transportadora genérica. */
+  transportadora?: TransportadoraRastreio;
+  /** Descrição original do evento mais recente, sem reescrever o status da transportadora. */
+  descricaoAtual?: string;
   /** Previsão de entrega devolvida pela Frenet, quando ela informa. Nunca inventada. */
   previsao?: string;
   /** Data do evento mais recente, como veio da Frenet. */
@@ -44,45 +57,139 @@ export function codigoValido(codigo: string): boolean {
 
 const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-/** Classifica um evento isolado pela descrição. Devolve null se não reconhecer. */
-export function classificarEvento(descricao: string): StatusRastreio | null {
-  const d = semAcento(descricao || '');
-  if (!d.trim()) return null;
-  // Problema vem antes de "entregue": "tentativa de entrega não realizada" não é entrega.
-  if (/tentativa.*nao realizad|nao foi possivel entregar|nao entregue|destinatario ausente|carteiro nao atendido|endereco (insuficiente|incorreto|incompleto|inexistente)|numero inexistente|cliente mudou|mudou-se|devolu|devolvid|retornando ao remetente|retorno ao remetente|extravi|roubad|furtad|avariad|recusad|falha na entrega|aguardando retirada/.test(d)) return 'problema';
-  if (/entrega efetuada|objeto entregue|entregue ao destinatario|entregue a|entregue$|entregue\s|entrega realizada|recebido pelo destinatario/.test(d)) return 'entregue';
-  if (/saiu para entrega|em rota de entrega|saiu para ser entregue/.test(d)) return 'saiu_para_entrega';
-  if (/objeto postado|postado|postagem|coletado|coleta realizada|recebido pela transportadora/.test(d)) return 'postado';
-  if (/encaminhad|em transito|transito|chegou|saiu d[aeo] unidade|transferid|recebido n[aeo] unidade|em distribuicao|unidade de tratamento|unidade de distribuicao|a caminho/.test(d)) return 'em_transito';
+const CATEGORIAS_PROBLEMA = new Set<CategoriaRastreio>([
+  'destinatario_ausente', 'tentativa_sem_sucesso', 'aguardando_retirada',
+  'endereco_incorreto', 'atraso', 'devolucao', 'devolvido', 'extraviado',
+]);
+
+/**
+ * Classifica um evento isolado na categoria detalhada. A ordem importa:
+ * problemas e devolução concluída vêm antes de "entregue", e etiqueta emitida
+ * vem antes de "postado" para nunca tratar etiqueta como postagem confirmada.
+ */
+export function classificarEventoDetalhado(descricao: string): CategoriaRastreio | null {
+  const d = semAcento(descricao || '').replace(/\s+/g, ' ').trim();
+  if (!d) return null;
+  if (/extravi|roubad|furtad|perda do objeto|objeto perdido|sinistro/.test(d)) return 'extraviado';
+  if (/devolvid[oa] ao remetente|devolucao concluida|retornou ao remetente|objeto devolvido|entregue ao remetente/.test(d)) return 'devolvido';
+  if (/em devolucao|devolucao ao remetente|retornando ao remetente|retorno ao remetente|devolvendo ao remetente|sendo devolvido/.test(d)) return 'devolucao';
+  if (/aguardando retirada|disponivel para retirada|retirar (na|no|em)|retirada disponivel|objeto aguardando|aguardando no local de retirada/.test(d)) return 'aguardando_retirada';
+  if (/endereco (insuficiente|incorreto|incompleto|inexistente|nao localizado|invalido)|numero inexistente|cliente mudou|mudou-se|destinatario desconhecido|endereco nao encontrado/.test(d)) return 'endereco_incorreto';
+  if (/destinatario ausente|carteiro nao atendido|ninguem para receber|sem responsavel para receber|local fechado|ausente/.test(d)) return 'destinatario_ausente';
+  if (/tentativa.*(nao realizad|sem sucesso|fracassad)|entrega nao realizad|nao foi possivel entregar|nao entregue|falha na entrega|tentativa de entrega|insucesso na entrega/.test(d)) return 'tentativa_sem_sucesso';
+  if (/entrega efetuada|objeto entregue|entregue ao destinatario|entregue a|entregue$|entregue\s|entrega realizada|recebido pelo destinatario|entrega concluida|delivered/.test(d)) return 'entregue';
+  if (/saiu para entrega|em rota de entrega|saiu para ser entregue|em rota para entrega|out for delivery/.test(d)) return 'saiu_para_entrega';
+  if (/unidade de distribuicao|centro de distribuicao|unidade de entrega|recebido n[aeo] unidade de distribuicao|chegou (a|na|ao) unidade de distribuicao|em distribuicao/.test(d)) return 'unidade_distribuicao';
+  if (/etiqueta (emitida|gerada|criada)|etiqueta de envio (emitida|gerada|criada)|aguardando postagem|pre[- ]?postagem|postagem autorizada|label created|shipment created|remessa criada/.test(d)) return 'etiqueta_emitida';
+  if (/pedido em preparacao|em preparacao|preparando (o )?pedido|em separacao|separando (o )?pedido|pedido recebido|em processamento|coleta solicitada|coleta agendada|aguardando coleta/.test(d)) return 'preparacao';
+  if (/objeto postado|postado|postagem realizada|coletado|coleta realizada|recebido pela transportadora|recebido pelos correios|objeto recebido|entregue a transportadora|entregue aos correios/.test(d)) return 'postado';
+  if (/encaminhad|em transito|transito|transferid|em transferencia|saiu d[aeo] unidade|chegou|recebido n[aeo] unidade|unidade de tratamento|a caminho|em transporte|deslocamento/.test(d)) return 'transferencia';
   return null;
 }
 
-const ETAPA: Record<Exclude<StatusRastreio, 'problema'>, number> = {
-  postado: 1, em_transito: 2, saiu_para_entrega: 3, entregue: 4,
+const ETAPA_CATEGORIA: Record<CategoriaRastreio, number> = {
+  preparacao: 0,
+  etiqueta_emitida: 0,
+  indisponivel: 0,
+  postado: 1,
+  transferencia: 2,
+  unidade_distribuicao: 2,
+  desconhecido: 2,
+  saiu_para_entrega: 3,
+  destinatario_ausente: 3,
+  tentativa_sem_sucesso: 3,
+  aguardando_retirada: 3,
+  endereco_incorreto: 3,
+  atraso: 2,
+  devolucao: 2,
+  devolvido: 2,
+  extraviado: 2,
+  entregue: 4,
 };
 
+const STATUS_CATEGORIA: Record<CategoriaRastreio, StatusRastreio> = {
+  preparacao: 'preparacao',
+  etiqueta_emitida: 'preparacao',
+  indisponivel: 'preparacao',
+  postado: 'postado',
+  transferencia: 'em_transito',
+  unidade_distribuicao: 'em_transito',
+  desconhecido: 'em_transito',
+  saiu_para_entrega: 'saiu_para_entrega',
+  entregue: 'entregue',
+  destinatario_ausente: 'problema',
+  tentativa_sem_sucesso: 'problema',
+  aguardando_retirada: 'problema',
+  endereco_incorreto: 'problema',
+  atraso: 'problema',
+  devolucao: 'problema',
+  devolvido: 'problema',
+  extraviado: 'problema',
+};
+
+/** Classifica um evento isolado pela descrição. Devolve null se não reconhecer. */
+export function classificarEvento(descricao: string): StatusRastreio | null {
+  const categoria = classificarEventoDetalhado(descricao);
+  return categoria ? STATUS_CATEGORIA[categoria] : null;
+}
+
+export interface ClassificacaoRastreio {
+  status: StatusRastreio;
+  etapa: number;
+  categoria: CategoriaRastreio;
+  descricaoAtual?: string;
+}
+
 /**
- * Status geral a partir dos eventos (mais recente primeiro):
- * entregue se qualquer evento confirmar a entrega; senão vale o evento mais
- * recente; descrição desconhecida com movimentação conta como em trânsito.
- * A etapa é a maior já atingida no fluxo (problema não volta a barra).
+ * Status geral a partir dos eventos (mais recente primeiro). Entregue vale se
+ * qualquer evento confirmar a entrega, salvo se o evento atual for um problema
+ * posterior mais específico. Atraso só existe com previsão real já vencida;
+ * ausência de atualização, sozinha, nunca vira atraso.
  */
-export function classificarRastreio(eventos: EventoRastreio[]): { status: StatusRastreio; etapa: number } {
-  const classes = eventos.map((e) => classificarEvento(e.descricao));
-  let etapa = 1;
-  for (const c of classes) if (c && c !== 'problema') etapa = Math.max(etapa, ETAPA[c]);
-  if (classes.includes('entregue')) return { status: 'entregue', etapa: 4 };
-  const atual = classes[0];
-  if (atual === 'problema') {
-    // Tentativa/ausente/endereço/retirada só acontecem na fase de entrega.
-    const d = semAcento(eventos[0]?.descricao || '');
-    if (/tentativa|ausente|endereco|retirada|nao entregue|nao foi possivel entregar|falha na entrega/.test(d)) etapa = Math.max(etapa, 3);
-    else etapa = Math.max(etapa, 2);
-    return { status: 'problema', etapa };
+export function classificarRastreio(
+  eventos: EventoRastreio[],
+  opcoes: { previsao?: string; agora?: number | Date } = {},
+): ClassificacaoRastreio {
+  const categorias = eventos.map((e) => classificarEventoDetalhado(e.descricao));
+  let etapa = 0;
+  for (const c of categorias) if (c) etapa = Math.max(etapa, ETAPA_CATEGORIA[c]);
+
+  const atual = categorias[0] ?? 'desconhecido';
+  let categoria: CategoriaRastreio = atual;
+  if (!CATEGORIAS_PROBLEMA.has(atual) && categorias.includes('entregue')) categoria = 'entregue';
+
+  const previsaoMs = opcoes.previsao ? dataEventoMs(opcoes.previsao) : null;
+  const agoraMs = opcoes.agora instanceof Date ? opcoes.agora.getTime() : (opcoes.agora ?? Date.now());
+  const previsaoVencida = previsaoMs !== null && previsaoMs < agoraMs;
+  if (previsaoVencida && categoria !== 'entregue' && !CATEGORIAS_PROBLEMA.has(categoria)) {
+    categoria = 'atraso';
   }
-  if (atual) return { status: atual, etapa: Math.max(etapa, ETAPA[atual]) };
-  // Movimentação sem descrição reconhecida: já saiu da postagem.
-  return { status: 'em_transito', etapa: Math.max(etapa, 2) };
+
+  etapa = Math.max(etapa, ETAPA_CATEGORIA[categoria]);
+  if (categoria === 'entregue') etapa = 4;
+  return {
+    status: STATUS_CATEGORIA[categoria],
+    etapa,
+    categoria,
+    descricaoAtual: eventos[0]?.descricao || undefined,
+  };
+}
+
+const SERVICOS_CORREIOS = new Set(['03298', '03220', '04510', '04014']);
+
+/** Identifica Correios pelo serviço que respondeu, pelo nome ou pelo código UPU terminado em BR. */
+export function identificarTransportadora(entrada: {
+  servicoCodigo?: string;
+  servicoNome?: string;
+  codigo?: string;
+}): TransportadoraRastreio {
+  const servicoCodigo = String(entrada.servicoCodigo || '').trim();
+  const servicoNome = semAcento(String(entrada.servicoNome || ''));
+  const codigo = String(entrada.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (SERVICOS_CORREIOS.has(servicoCodigo)) return 'correios';
+  if (/\b(correios|pac|sedex)\b/.test(servicoNome)) return 'correios';
+  if (/^[A-Z]{2}\d{9}BR$/.test(codigo)) return 'correios';
+  return 'transportadora';
 }
 
 /** Data da Frenet (ISO ou dd/mm/aaaa hh:mm) em milissegundos; null se não parsear. */
@@ -143,18 +250,31 @@ export async function rastrearFrenet(
       .filter((e) => e && (e.EventDescription || e.EventDateTime))
       .map((e) => ({ data: String(e.EventDateTime ?? ''), local: String(e.EventLocation ?? '').trim(), descricao: String(e.EventDescription ?? '').trim() })));
     if (eventos.length) {
-      const { status, etapa } = classificarRastreio(eventos);
+      const previsao = previsaoDaResposta(j);
+      const { status, etapa, categoria, descricaoAtual } = classificarRastreio(eventos, { previsao });
       return {
         encontrado: true,
         servico: j.ServiceDescrition || undefined,
         eventos,
         status,
         etapa,
-        previsao: previsaoDaResposta(j),
+        categoria,
+        transportadora: identificarTransportadora({
+          servicoCodigo: servico,
+          servicoNome: j.ServiceDescrition,
+          codigo,
+        }),
+        descricaoAtual,
+        previsao,
         ultimaAtualizacao: eventos[0]?.data || undefined,
       };
     }
   }
   if (falhas === opts.servicos.length) throw new Error('frenet_indisponivel');
-  return { encontrado: false, eventos: [] };
+  return {
+    encontrado: false,
+    eventos: [],
+    categoria: 'indisponivel',
+    transportadora: identificarTransportadora({ codigo }),
+  };
 }
