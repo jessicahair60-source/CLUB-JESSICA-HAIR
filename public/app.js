@@ -211,12 +211,13 @@ async function paginaInicio() {
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   const pct = c.loyaltyDiscountPercent || 50;
+  const B = blocosVip(c, vip, meu, '/vip');
   app.innerHTML = `
+    <header class="jc-barra">
+      <a class="jc-icone" href="/pedidos" aria-label="Notificações">${I.sino}</a>
+      <a class="jc-icone" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+    </header>
     <section class="hv-hero">
-      <div class="hv-hero-acoes">
-        <a class="hv-btn-topo" href="/pedidos" aria-label="Notificações">${I.sino}</a>
-        <a class="hv-btn-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
-      </div>
       <a class="hv-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. ${vip ? 'Ver meus benefícios' : 'Quero ser VIP'}">
         <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
       </a>
@@ -233,6 +234,16 @@ async function paginaInicio() {
       <div class="jv-ben">
         ${VANTAGENS_VIP(pct).map(([ic, t, d, href]) => `<a class="jv-ben-card" href="${vip ? href : '/vip'}"><span class="jv-ben-ic">${ic}</span><strong>${t}</strong><small>${d}</small></a>`).join('')}
       </div>
+    </section>
+
+${B.economia}
+${B.fidelidade}
+${B.sorteio}
+    <section class="jc-bloco jv-assinar">
+      <h2 class="jc-h2">${vip ? 'Você faz parte do Clube VIP' : 'Faça parte do Clube VIP'}</h2>
+      <p class="jv-valor">${preco}<span>/mês</span></p>
+      <p class="jc-desc">Economize nas suas compras e aproveite vantagens exclusivas durante todo o mês.</p>
+      <a class="jc-btn jc-btn-vip" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Ver meus benefícios' : 'Quero fazer parte do clube'}</a>
     </section>
 
     <section class="jc-bloco">
@@ -305,6 +316,72 @@ const CHAMADAS = {
   '/catalogo': ['Clientes VIP pagam menos aqui', 'Assine e use seu desconto nesses produtos.'],
 };
 
+// Blocos do Clube VIP usados no início e na página do clube (mesmos valores do painel).
+function blocosVip(c, vip, meu, assinar) {
+  const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes || 2;
+  const normal = 17999, comVip = normal - desc;
+  const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
+  const pct = c.loyaltyDiscountPercent || 50;
+  const selos = vip ? Math.min(meu.selos || 0, n) : 3;
+  const mensal = c.vipPriceCents || 1490;
+  const destaque = desc > mensal
+    ? 'Com apenas uma compra com esse desconto, você já economiza mais do que o valor da mensalidade.'
+    : desc * kits > mensal ? `Comprando ${kits} kits no mês com esse desconto, você já economiza mais do que o valor da mensalidade.` : '';
+  const botao = (txt, cls) => assinar.startsWith('#')
+    ? `<button type="button" class="${cls}" data-rolar="${assinar.slice(1)}">${txt}</button>`
+    : `<a class="${cls}" href="${assinar}">${txt}</a>`;
+  return {
+    economia: `
+    <section class="jc-bloco jv-economia">
+      <h2 class="jc-h2">Veja quanto você pode economizar</h2>
+      <div class="jv-eco-linha">
+        <img src="/inicio/modelo-topo.webp" width="486" height="540" alt="Cabelo da Jessica Hair" loading="lazy">
+        <dl>
+          <dt>Preço normal</dt><dd class="jv-de">${h(brl(normal))}</dd>
+          <dt>Preço VIP</dt><dd class="jv-por">${h(brl(comVip))}</dd>
+          <dt>Economia</dt><dd class="jv-eco">${h(brl(desc))}</dd>
+        </dl>
+      </div>
+      ${destaque ? `<p class="jv-eco-nota">${destaque}</p>` : ''}
+      <p class="jv-obs">Valores de exemplo. O desconto segue as regras do plano.</p>
+      ${vip ? '' : botao('Quero economizar', 'jc-btn jc-btn-rosa')}
+    </section>
+`,
+    fidelidade: `
+    <section class="jc-bloco">
+      <h2 class="jc-h2">Seu cartão fidelidade</h2>
+      <p class="jc-desc">Cada compra participante te deixa mais perto da sua recompensa!</p>
+      <div class="hv-fid">
+        <div class="hv-fid-brilho" aria-hidden="true"></div>
+        <div class="hv-fid-topo">
+          <span class="hv-fid-marca">Jessica Hair <b>CLUB</b></span>
+          <span class="hv-fid-selo">${vip ? 'VIP' : 'Demonstração'}</span>
+        </div>
+        <div class="hv-fid-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
+        <div class="jv-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${selos}"><div style="width:${Math.round((selos / n) * 100)}%"></div></div>
+        <div class="hv-fid-rodape">
+          <span><small>Selos</small><b>${selos} de ${n}</b></span>
+          <span class="hv-fid-premio"><small>Recompensa</small><b>${pct}% OFF</b></span>
+        </div>
+        <p class="hv-fid-txt">Compre ${n} kits participantes e ganhe ${pct}% de desconto no próximo kit.</p>
+      </div>
+      ${vip ? '' : '<p class="jv-obs">Exemplo ilustrativo. Seus selos reais aparecem aqui quando você for VIP.</p>'}
+    </section>
+`,
+    sorteio: `
+    <section class="jc-bloco jv-sorteio">
+      <img src="/inicio/sorteio-presente.webp" width="460" height="227" alt="" loading="lazy">
+      <div>
+        <span class="jv-breve">Em breve</span>
+        <h2>Seu próximo cabelo pode ser um presente!</h2>
+        <p>Em breve, nossas assinantes VIP poderão participar de sorteios mensais e concorrer a cabelos da Jessica Hair.</p>
+        <small>Campanhas sujeitas a autorização e regulamento.</small>
+      </div>
+    </section>
+`,
+  };
+}
+
 async function paginaVip() {
   const [c, vip, meu] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 }))]);
   const preco = h(brl(c.vipPriceCents || 1490));
@@ -320,6 +397,7 @@ async function paginaVip() {
       ? `Comprando ${kits} kits no mês com esse desconto, você já economiza mais do que o valor da mensalidade.`
       : '';
   const BEN = VANTAGENS_VIP(pct);
+  const B = blocosVip(c, vip, meu, '#vip-assinar');
   const GRATIS = GRATUITOS;
   // Permissões reais: cupom do app vale para todas; comissão por indicação, carteira e selos só para VIP.
   const COMPARA = [
@@ -347,51 +425,9 @@ async function paginaVip() {
       </div>
     </section>
 
-    <section class="jc-bloco jv-economia">
-      <h2 class="jc-h2">Veja quanto você pode economizar</h2>
-      <div class="jv-eco-linha">
-        <img src="/inicio/modelo-topo.webp" width="486" height="540" alt="Cabelo da Jessica Hair" loading="lazy">
-        <dl>
-          <dt>Preço normal</dt><dd class="jv-de">${h(brl(normal))}</dd>
-          <dt>Preço VIP</dt><dd class="jv-por">${h(brl(comVip))}</dd>
-          <dt>Economia</dt><dd class="jv-eco">${h(brl(desc))}</dd>
-        </dl>
-      </div>
-      ${destaque ? `<p class="jv-eco-nota">${destaque}</p>` : ''}
-      <p class="jv-obs">Valores de exemplo. O desconto segue as regras do plano.</p>
-      ${vip ? '' : '<button type="button" class="jc-btn jc-btn-rosa" data-rolar="vip-assinar">Quero economizar</button>'}
-    </section>
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Seu cartão fidelidade</h2>
-      <p class="jc-desc">Cada compra participante te deixa mais perto da sua recompensa!</p>
-      <div class="hv-fid">
-        <div class="hv-fid-brilho" aria-hidden="true"></div>
-        <div class="hv-fid-topo">
-          <span class="hv-fid-marca">Jessica Hair <b>CLUB</b></span>
-          <span class="hv-fid-selo">${vip ? 'VIP' : 'Demonstração'}</span>
-        </div>
-        <div class="hv-fid-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-        <div class="jv-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${selos}"><div style="width:${Math.round((selos / n) * 100)}%"></div></div>
-        <div class="hv-fid-rodape">
-          <span><small>Selos</small><b>${selos} de ${n}</b></span>
-          <span class="hv-fid-premio"><small>Recompensa</small><b>${pct}% OFF</b></span>
-        </div>
-        <p class="hv-fid-txt">Compre ${n} kits participantes e ganhe ${pct}% de desconto no próximo kit.</p>
-      </div>
-      ${vip ? '' : '<p class="jv-obs">Exemplo ilustrativo. Seus selos reais aparecem aqui quando você for VIP.</p>'}
-    </section>
-
-    <section class="jc-bloco jv-sorteio">
-      <img src="/inicio/sorteio-presente.webp" width="460" height="227" alt="" loading="lazy">
-      <div>
-        <span class="jv-breve">Em breve</span>
-        <h2>Seu próximo cabelo pode ser um presente!</h2>
-        <p>Em breve, nossas assinantes VIP poderão participar de sorteios mensais e concorrer a cabelos da Jessica Hair.</p>
-        <small>Campanhas sujeitas a autorização e regulamento.</small>
-      </div>
-    </section>
-
+${B.economia}
+${B.fidelidade}
+${B.sorteio}
     <section class="jc-bloco">
       <h2 class="jc-h2">Gratuito ou VIP?</h2>
       <p class="jc-desc">O Clube VIP inclui tudo o que é gratuito, mais as vantagens exclusivas.</p>
