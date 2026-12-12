@@ -1850,15 +1850,55 @@ body[data-tela=inicio] main { padding-top: 0; }
   nav.mn-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
-/* Banner do Clube VIP (arte enviada pela Jessica, 12/12/2026) */
-.mn-banner-arte { display: block; margin: 0 -16px; background: #FDDDEE; line-height: 0; }
-.mn-banner-arte img { width: 100%; height: auto; }
-.mn-banner-arte:active img { filter: brightness(.97); }
+/* ═════════ Página inicial com cara de aplicativo (12/12/2026: "é um aplicativo, não uma página de vendas") ═════════ */
+.ai-ola { margin: 20px 0 14px; }
+.ai-ola h1 { margin: 0; font-size: 26px; font-weight: 800; color: var(--mn-txt); letter-spacing: -.3px; }
+.ai-ola p { margin: 2px 0 0; color: var(--mn-suave); font-size: 15px; }
+.ai-banner { position: relative; display: flex; align-items: stretch; min-height: 150px; border-radius: 22px; overflow: hidden; text-decoration: none; background: linear-gradient(100deg, #FDDDEE 0%, #F9C6DE 100%); color: var(--mn-txt); }
+.ai-banner-txt { position: relative; z-index: 1; flex: 1; padding: 16px 0 16px 18px; display: flex; flex-direction: column; gap: 3px; }
+.ai-banner-txt small { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--mn-vinho); display: flex; align-items: center; gap: 6px; }
+.ai-banner-txt small svg { width: 16px; height: 10px; color: #C8913A; }
+.ai-banner-txt strong { font-size: 18px; line-height: 1.2; font-weight: 800; max-width: 190px; }
+.ai-banner-txt > span { font-size: 14px; color: var(--mn-suave); }
+.ai-banner-txt b { color: var(--mn-vinho); font-size: 16px; }
+.ai-banner-txt em { margin-top: auto; align-self: flex-start; font-style: normal; font-weight: 800; font-size: 13px; background: var(--mn-vinho); color: #fff; border-radius: 999px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 4px; }
+.ai-banner-txt em svg { width: 14px; height: 14px; }
+.ai-banner img { width: 128px; height: auto; object-fit: cover; object-position: center top; flex: none; align-self: stretch; }
+.ai-atalhos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; margin: 22px 0 6px; }
+.ai-atalhos a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--mn-txt); }
+.ai-atalhos span { width: 58px; height: 58px; border-radius: 18px; background: #fff; color: var(--mn-vinho); display: grid; place-items: center; box-shadow: 0 1px 2px rgba(74, 10, 38, .06); transition: transform .15s ease; }
+.ai-atalhos svg { width: 26px; height: 26px; }
+.ai-atalhos small { font-size: 12.5px; font-weight: 600; }
+.ai-atalhos a:active span { transform: scale(.94); }
+.ai-cartao { display: block; margin-top: 16px; background: #fff; border-radius: 20px; padding: 16px; text-decoration: none; color: var(--mn-txt); }
+.ai-cartao-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.ai-cartao-topo h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.ai-cartao-topo b { color: var(--mn-vinho); font-size: 16px; }
+.ai-rastreio { display: flex; gap: 8px; }
+.ai-rastreio input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px 14px; min-height: 48px; border-radius: 14px !important; background: var(--mn-fundo) !important; border: 1.5px solid transparent !important; }
+.ai-rastreio button { flex: none; width: 48px; height: 48px; border: 0; border-radius: 14px; background: var(--mn-vinho); color: #fff; display: grid; place-items: center; }
+.ai-rastreio button svg { width: 22px; height: 22px; }
+.ai-selos { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.ai-selos span { aspect-ratio: 1; border-radius: 50%; background: var(--mn-fundo); color: #D9A5BC; display: grid; place-items: center; }
+.ai-selos span svg { width: 58%; height: 58%; }
+.ai-selos .cheio { background: var(--mn-vinho); color: var(--mn-ouro); }
+.ai-fidelidade small { display: block; margin-top: 10px; color: var(--mn-suave); font-size: 13px; }
 @media (min-width: 600px) {
-  .mn-banner-arte { margin: 0; border-radius: 0 0 22px 22px; overflow: hidden; }
-  .mn-banner-arte img { max-width: 620px; margin: 0 auto; }
+  .ai-banner { min-height: 0; height: 200px; }
+  .ai-banner img { height: 100%; }
+  .ai-banner-txt { padding: 22px 0 22px 26px; }
+  .ai-banner-txt strong { font-size: 22px; max-width: none; }
+  .ai-banner img { width: 190px; }
+  .ai-atalhos { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .mn-banner-arte img { max-width: 560px; }
-  .mn-banner-arte:hover img { filter: brightness(1.03); }
+  .ai-ola h1 { font-size: 32px; }
+  .ai-banner { height: 210px; }
+  .ai-banner img { width: 240px; }
+  .ai-banner-txt { padding: 26px 0 26px 32px; }
+  .ai-banner-txt strong { font-size: 26px; }
+  body[data-tela=inicio] .ai-cartao:not(.ai-fidelidade) { grid-column: 1; }
+  body[data-tela=inicio] .ai-fidelidade { grid-column: 2; }
+  .ai-atalhos a:hover span { transform: translateY(-3px); box-shadow: 0 14px 24px -16px rgba(74, 10, 38, .5); }
+  .ai-banner:hover em { filter: brightness(1.1); }
 }

@@ -194,8 +194,7 @@ async function paginaInicio() {
   const n = meu.selosNecessarios || 10;
   const selos = Math.min(meu.selos || 0, n);
   const preco = h(brl(c.vipPriceCents || 1490));
-  // Exemplo de economia do modelo da Jessica (12/12/2026): kit de R$ 179,99 com 10% VIP.
-  const normal = 17999, vipCent = Math.round(normal * 0.9);
+  const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   app.innerHTML = `
     <header class="mn-topo">
       <button class="mn-ic" type="button" id="mn-abrir-menu" aria-label="Abrir menu">${I.menuHamburguer}</button>
@@ -203,79 +202,47 @@ async function paginaInicio() {
       <a class="mn-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
     </header>
 
-    ${meu.vip ? `
-    <section class="mn-hero">
-      <div class="mn-hero-foto"><img src="/inicio/banner-vip.webp" alt="Cliente Jessica Hair com cabelo ondulado" width="640" height="770"></div>
-      <div class="mn-hero-corpo">
-      <p class="mn-olho">BELEZA, ECONOMIA E RECOMPENSAS</p>
-      <h1>Seu cabelo favorito. Suas vantagens exclusivas.</h1>
-      <p class="mn-hero-txt">${meu.vip ? 'Você é <b>VIP</b>: aproveite seu desconto e suas recompensas.' : 'Seja VIP e transforme suas compras em economia e recompensas.'}</p>
-      ${meu.vip ? '' : `<p class="mn-preco">Por apenas <b>${preco}</b> <span>/mês</span></p>`}
-      <a class="mn-botao-ouro" href="${meu.vip ? '/beneficios' : '/vip'}">${I.coroa} ${meu.vip ? 'MEUS BENEFÍCIOS' : 'QUERO SER VIP'}</a>
-      </div>
-    </section>` : `
-    <a class="mn-banner-arte" href="/vip" aria-label="Clube VIP Jessica Hair por ${preco} por mês. Quero ser VIP">
-      <img src="/inicio/banner-clube-vip.webp" alt="Clube VIP Jessica Hair: vantagens exclusivas para você que ama cuidar do seu cabelo e que troca de cabelo sempre. Por apenas ${preco} por mês. Quero ser VIP." width="900" height="985">
-    </a>`}
-
-    <h2 class="mn-titulo">Ser VIP vale a pena!</h2>
-    <div class="mn-grade">
-      <div class="mn-card"><span class="mn-bola">${I.etiqueta}</span><strong>10% OFF</strong><small>Em um kit todos os meses</small></div>
-      <div class="mn-card"><span class="mn-bola">${I.presente}</span><strong>50% OFF</strong><small>No próximo kit após comprar ${n} elegíveis</small></div>
-      <a class="mn-card" href="/indicar"><span class="mn-bola">${I.carteira}</span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
-      <div class="mn-card"><span class="mn-bola">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></div>
-    </div>
-
-    <section class="mn-banner">
-      <img src="/inicio/sorteio-presente.webp" alt="" width="460" height="227">
-      <div>
-        <p class="mn-olho">EM BREVE NO CLUBE VIP</p>
-        <h2>Sorteios de cabelos!</h2>
-        <p>Uma nova oportunidade de ganhar seu cabelo dos sonhos todos os meses.</p>
-        <small>Campanhas sujeitas à autorização e regulamento.</small>
-      </div>
+    <section class="ai-ola">
+      <h1>Olá, ${primeiroNome}!</h1>
+      <p>${meu.vip ? 'Você é VIP. Aproveite seus benefícios.' : 'O que você quer fazer hoje?'}</p>
     </section>
 
-    <section class="mn-economia">
-      <h2>Olha quanto você economiza!</h2>
-      <div class="mn-economia-linha">
-        <img src="/inicio/r-cat-bio.webp" alt="Kit de cabelo cacheado" width="458" height="344">
-        <div>
-          <small>Preço normal</small>
-          <s>${h(brl(normal))}</s>
-          <b class="mn-rotulo-vip">PREÇO VIP</b>
-          <strong>${h(brl(vipCent))}</strong>
-          <em>Economize ${h(brl(normal - vipCent))}</em>
-        </div>
-      </div>
-      <p class="mn-caixa">Com uma única compra elegível, você já economiza mais que o valor da mensalidade.</p>
-      <a class="mn-botao-vinho" href="${meu.vip ? '/catalogo' : '/vip'}">QUERO MINHAS VANTAGENS</a>
-    </section>
+    <a class="ai-banner" href="${meu.vip ? '/beneficios' : '/vip'}">
+      <span class="ai-banner-txt">
+        <small>${coroaCheia} CLUBE VIP</small>
+        <strong>${meu.vip ? 'Seus benefícios VIP' : 'Vantagens exclusivas para você'}</strong>
+        <span>${meu.vip ? 'Desconto, selos e indicações' : `Por apenas <b>${preco}</b>/mês`}</span>
+        <em>${meu.vip ? 'Ver benefícios' : 'Quero ser VIP'} ${I.seta}</em>
+      </span>
+      <img src="/inicio/banner-vip-moca.webp" alt="" width="348" height="516">
+    </a>
 
-    <section class="mn-fidelidade">
-      <div class="mn-fid-topo"><h2>${coracao} Cartão fidelidade</h2><b>${selos}/${n}</b></div>
-      <div class="mn-selos" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <p>Após completar ${n} kits elegíveis, você ganha 50% OFF no próximo kit.</p>
-    </section>
-
-    <h2 class="mn-titulo">Tudo que você precisa, em um só lugar</h2>
-    <p class="mn-sub">Sua central de atendimento gratuita.</p>
-    <nav class="mn-grade" aria-label="Central gratuita">
+    <nav class="ai-atalhos" aria-label="Atalhos">
       ${[
-        ['/manual', 'Manual de cuidados', I.livro], ['/suporte', 'Suporte ao cliente', I.suporte],
-        ['/rastreio', 'Rastrear pedido', I.caminhao], ['/catalogo', 'Comprar cabelos', I.sacola],
-        ['/perguntas', 'Dúvidas frequentes', I.pergunta], ['/pedidos', 'Meus pedidos', I.caixa],
-      ].map(([href, t, ic]) => `<a class="mn-card mn-card-link" href="${href}"><span class="mn-ic-solto">${ic}</span><strong>${t}</strong><small>Acesso gratuito</small></a>`).join('')}
+        ['/catalogo', 'Comprar', I.sacola], ['/cupons', 'Cupons', I.etiqueta],
+        ['/pedidos', 'Pedidos', I.caixa], ['/rastreio', 'Rastrear', I.caminhao],
+        ['/manual', 'Manual', I.livro], ['/indicar', 'Indicar', I.pessoas],
+        ['/suporte', 'Suporte', I.suporte], ['/perguntas', 'Dúvidas', I.pergunta],
+      ].map(([href, t, ic]) => `<a href="${href}"><span>${ic}</span><small>${t}</small></a>`).join('')}
     </nav>
 
-    <a class="mn-instalar" href="/instalar">
-      <span class="mn-ic-solto">${icoCelular}</span>
-      <span><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span>
-      <span class="mn-ic-solto">${I.baixar}</span>
+    <section class="ai-cartao">
+      <div class="ai-cartao-topo"><h2>Onde está meu cabelo?</h2></div>
+      <form id="ai-form-rastreio" class="ai-rastreio">
+        <input id="ai-codigo" autocomplete="off" placeholder="Código de rastreio" aria-label="Código de rastreio">
+        <button type="submit" aria-label="Rastrear">${I.busca}</button>
+      </form>
+    </section>
+
+    <a class="ai-cartao ai-fidelidade" href="${meu.vip ? '/beneficios' : '/vip'}">
+      <div class="ai-cartao-topo"><h2>Cartão fidelidade</h2><b>${selos}/${n}</b></div>
+      <div class="ai-selos" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+      <small>${meu.vip ? `Complete ${n} kits e ganhe 50% OFF no próximo.` : `Exclusivo VIP: a cada ${n} kits, 50% OFF no próximo.`}</small>
     </a>
 
     <footer class="h-rodape mn-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
   $('#mn-abrir-menu').addEventListener('click', abrirMenuLateral);
+  $('#ai-form-rastreio').addEventListener('submit', (e) => { e.preventDefault(); const cod = $('#ai-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });
 }
 
 // Menu do botão ☰ da página inicial: todos os caminhos do app.
