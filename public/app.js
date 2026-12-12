@@ -213,14 +213,6 @@ async function paginaInicio() {
     </section>
 
 
-    <nav class="ap-atalhos" aria-label="Atalhos">
-      ${[
-        ['/catalogo', 'Comprar', I.sacola], ['/cupons', 'Cupons', I.etiqueta],
-        ['/manual', 'Manual', I.livro], ['/pedidos', 'Pedidos', I.caixa],
-        ['/indicar', 'Indicar', I.pessoas], ['/suporte', 'Suporte', I.suporte],
-        ['/perguntas', 'Dúvidas', I.pergunta], ['/instalar', 'Instalar', I.baixar],
-      ].map(([href, t, ic]) => `<a href="${href}"><span>${ic}</span><small>${t}</small></a>`).join('')}
-    </nav>
 
     <section class="ap-carteira">
       <div class="ap-carteira-topo">
@@ -237,6 +229,15 @@ async function paginaInicio() {
     </section>
 
     <h2 class="ap-secao">Para todas as clientes</h2>
+    <nav class="ap-atalhos" aria-label="Atalhos">
+      ${[
+        ['/catalogo', 'Comprar', I.sacola], ['/cupons', 'Cupons', I.etiqueta],
+        ['/manual', 'Manual', I.livro], ['/pedidos', 'Pedidos', I.caixa],
+        ['/indicar', 'Indicar', I.pessoas], ['/suporte', 'Suporte', I.suporte],
+        ['/perguntas', 'Dúvidas', I.pergunta], ['/instalar', 'Instalar', I.baixar],
+      ].map(([href, t, ic]) => `<a href="${href}"><span>${ic}</span><small>${t}</small></a>`).join('')}
+    </nav>
+
     <section class="lx-rastreio" style="margin-top:16px">
       <h2>Onde está meu cabelo?</h2>
       <p>Cole o código e acompanhe sua entrega em tempo real.</p>
