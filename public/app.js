@@ -222,7 +222,7 @@ async function paginaInicio() {
       <a class="pr-card" href="/cupons"><span class="rd-icone rd-icone-sacola"></span><strong>10% OFF</strong><small>Em um kit todos os meses</small></a>
       <a class="pr-card" href="/beneficios"><span class="rd-icone rd-icone-cartao"></span><strong>50% OFF</strong><small>No próximo kit após comprar 10 elegíveis</small></a>
       <a class="pr-card" href="/indicar"><span class="rd-icone rd-icone-megafone"></span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
-      <a class="pr-card" href="/cupons"><span class="pr-ic-circulo">${I.coroa}</span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
+      <a class="pr-card" href="/cupons"><span class="rd-icone rd-icone-coroa"></span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
     </div>
 
     <img class="mh-foto-larga" src="/inicio/sorteio-presente.webp" alt="" loading="lazy" style="margin-top:26px">
