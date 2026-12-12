@@ -1210,7 +1210,17 @@ window.addEventListener('offline', atualizarConexao);
 atualizarConexao();
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  // Quando uma versão nova do app assume, recarrega uma vez para a cliente ver a atualização sem precisar fechar o app.
+  const jaTinhaControle = !!navigator.serviceWorker.controller;
+  let recarregou = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (recarregou || !jaTinhaControle) return;
+    recarregou = true;
+    location.reload();
+  });
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')
+    .then((reg) => reg.update())
+    .catch(() => {}));
 }
 
 // Tela de abertura (coroa dourada): some quando a primeira tela fica pronta.

@@ -3,13 +3,16 @@
  * - Dados (/api): sempre buscados na hora; nunca guardados (nada de informação velha ou pessoal no aparelho).
  * - Manual: o último conteúdo visto fica disponível sem internet.
  */
-const VERSAO = 'jh-v16';
+const VERSAO = 'jh-v17';
 const ESSENCIAIS = ['/', '/app.css', '/fontes.css', '/app.js', '/manifest.webmanifest', '/icones/icone-192.png',
   '/fontes/montserrat-latin-400-normal.woff2', '/fontes/montserrat-latin-600-normal.woff2', '/fontes/montserrat-latin-700-normal.woff2',
   '/fontes/montserrat-latin-800-normal.woff2', '/fontes/great-vibes-latin-400-normal.woff2', '/fontes/playfair-display-latin-700-normal.woff2'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ESSENCIAIS)).then(() => self.skipWaiting()));
+  // cache: 'reload' para não guardar arquivo velho do cache HTTP do navegador.
+  e.waitUntil(caches.open(VERSAO)
+    .then((c) => Promise.all(ESSENCIAIS.map((u) => fetch(u, { cache: 'reload' }).then((r) => { if (r.ok) return c.put(u, r); }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -29,6 +32,15 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.pathname.startsWith('/api/')) return;
+
+  // Código e estilo do app: rede primeiro (atualização aparece na hora), cópia guardada sem internet.
+  if (url.pathname === '/app.js' || url.pathname === '/app.css' || url.pathname === '/fontes.css') {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then((r) => {
+      if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(req, copia)); }
+      return r;
+    }).catch(() => caches.match(req)));
+    return;
+  }
 
   // Páginas: sempre o app (index.html), com a versão mais nova quando houver internet.
   if (req.mode === 'navigate') {
