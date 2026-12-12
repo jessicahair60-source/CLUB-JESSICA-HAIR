@@ -1156,3 +1156,46 @@ body[data-tela=inicio] main { max-width: 560px; }
   .mh-hero { margin: 16px 0 0; border-radius: 28px; }
   .menu { border-radius: 24px; }
 }
+
+/* ═════════ Rastreio com status e previsão (.rt-*) ═════════ */
+.rt-salvo { margin: -6px 2px 0; font-size: 13px; color: var(--texto-suave); }
+.rt-salvo button { border: 0; background: none; padding: 2px 4px; font: inherit; font-weight: 700;
+  color: #C2185B; text-decoration: underline; cursor: pointer; }
+.rt-selo { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px;
+  background: linear-gradient(135deg, #FDEEF4, #FCE4EE); color: #5E0B34; }
+.rt-selo-ic { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: #C2185B; color: #fff; }
+.rt-selo-ic svg { width: 27px; height: 27px; }
+.rt-selo-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rt-selo-txt strong { font-size: clamp(19px, 5.4vw, 23px); font-weight: 800; line-height: 1.25; }
+.rt-selo-txt small { font-size: 14px; line-height: 1.45; color: #8C3A68; }
+.rt-entregue { background: linear-gradient(135deg, #E7F6EE, #D8F0E2); }
+.rt-entregue .rt-selo-ic { background: #1E8E5A; }
+.rt-entregue .rt-selo-txt small { color: #14663F; }
+.rt-problema { background: linear-gradient(135deg, #FFF4E0, #FFE8C7); }
+.rt-problema .rt-selo-ic { background: #D97706; }
+.rt-problema .rt-selo-txt small { color: #8A4B08; }
+.rt-etapas { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 20px 0 18px; padding: 0; position: relative; }
+.rt-etapas::before { content: ''; position: absolute; left: 12.5%; right: 12.5%; top: 13px; height: 3px;
+  border-radius: 3px; background: #F3D3E0; }
+.rt-etapas li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
+  text-align: center; padding: 0 2px; }
+.rt-ponto { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; border: 3px solid #F3D3E0; color: #fff; z-index: 1; }
+.rt-ponto svg { width: 15px; height: 15px; }
+.rt-etapas small { font-size: 11.5px; line-height: 1.3; color: var(--texto-suave); }
+.rt-etapas li.feita .rt-ponto { background: #C2185B; border-color: #C2185B; }
+.rt-etapas li.atual .rt-ponto { background: #fff; border-color: #C2185B; box-shadow: 0 0 0 4px #FCE4EE; }
+.rt-etapas li.atual small { font-weight: 800; color: #5E0B34; }
+.rt-etapas li.atual.problema .rt-ponto { border-color: #D97706; box-shadow: 0 0 0 4px #FFF0D6; }
+.rt-resultado .rastreio-topo { margin-top: 2px; }
+.rt-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.rt-acoes .botao { font-size: 13.5px; padding: 12px 8px; }
+@media (max-width: 380px) {
+  .rt-selo { padding: 14px; gap: 12px; }
+  .rt-selo-ic { width: 46px; height: 46px; }
+  .rt-selo-txt strong { font-size: 19px; }
+  .rt-etapas small { font-size: 10.5px; }
+  .rt-acoes { grid-template-columns: 1fr; }
+}

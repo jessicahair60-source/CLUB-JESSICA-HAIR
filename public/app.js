@@ -577,13 +577,25 @@ async function paginaSuporte() {
 const linkZap = (zap, texto) => `https://wa.me/55${zap}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
 
 // ───── Rastreamento ─────
+const RT_STATUS = {
+  postado: ['Pedido postado', 'caixa'],
+  em_transito: ['Em trânsito', 'caminhao'],
+  saiu_para_entrega: ['Saiu para entrega', 'sacola'],
+  entregue: ['Entregue', 'check'],
+  problema: ['Precisa de atenção', 'info'],
+};
+const RT_ETAPAS = ['Postado', 'Em trânsito', 'Saiu para entrega', 'Entregue'];
+
 async function paginaRastreio() {
   const c = await config();
+  let salvo = '';
+  try { salvo = localStorage.getItem('jh-ultimo-rastreio') || ''; } catch { /* sem armazenamento */ }
   app.innerHTML = `
     <h1 class="pagina-titulo">Rastrear pedido</h1>
     <p class="pagina-sub">Digite o código de rastreio que você recebeu quando o pedido foi enviado.</p>
     <form class="form" id="form-rastreio" novalidate>
-      <div class="campo"><label for="r-cod">Código de rastreio</label><input id="r-cod" name="codigo" type="text" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off" placeholder="Ex.: AB123456789BR" maxlength="30"></div>
+      <div class="campo"><label for="r-cod">Código de rastreio</label><input id="r-cod" name="codigo" type="text" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off" placeholder="Ex.: AB123456789BR" maxlength="30" value="${h(salvo)}"></div>
+      ${salvo ? '<p class="rt-salvo">Código da última consulta <button type="button" id="limpar-cod">limpar</button></p>' : ''}
       <p class="erro-form" role="alert"></p>
       <button class="botao botao-rosa" type="submit">${I.busca} RASTREAR</button>
     </form>
@@ -594,6 +606,12 @@ async function paginaRastreio() {
       ${c.whatsapp ? `<a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero o código de rastreio do meu pedido número ')}" target="_blank" rel="noopener">PEDIR MEU CÓDIGO NO WHATSAPP</a>` : '<a class="botao botao-claro" href="/suporte">Falar com o suporte</a>'}
     </div>`;
   const f = $('#form-rastreio');
+  $('#limpar-cod')?.addEventListener('click', () => {
+    try { localStorage.removeItem('jh-ultimo-rastreio'); } catch { /* segue */ }
+    f.codigo.value = '';
+    $('.rt-salvo')?.remove();
+    f.codigo.focus();
+  });
   const correios = (cod, aviso) => `
       <div class="sucesso" style="margin-top:16px">
         <span class="ok">${I.caixa}</span>
@@ -618,16 +636,39 @@ async function paginaRastreio() {
     catch (err) { botao.disabled = false; res.innerHTML = ''; erro.textContent = err.message; return; }
     botao.disabled = false;
     if (r.ativo && r.encontrado) {
+      try { localStorage.setItem('jh-ultimo-rastreio', cod); } catch { /* segue sem lembrar */ }
+      const [rotulo, icone] = RT_STATUS[r.status] || RT_STATUS.em_transito;
+      const etapa = Math.min(4, Math.max(1, r.etapa || 1));
+      const ultima = r.ultimaAtualizacao || r.eventos[0]?.data;
       res.innerHTML = `
-      <div class="cartao rastreio" style="margin-top:16px">
-        <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>${r.servico ? `<small>${h(r.servico)}</small>` : ''}</div>
+      <div class="cartao rastreio rt-resultado" style="margin-top:16px">
+        <div class="rt-selo rt-${h(r.status || 'em_transito')}">
+          <span class="rt-selo-ic">${I[icone] || I.caixa}</span>
+          <span class="rt-selo-txt"><strong>${h(rotulo)}</strong>
+          ${r.status === 'entregue' && ultima ? `<small>Entregue em ${h(dataPrevisao(ultima))}</small>`
+            : r.previsao ? `<small>Previsão de entrega: ${h(dataPrevisao(r.previsao))}</small>` : ''}
+          </span>
+        </div>
+        <ol class="rt-etapas" aria-label="Etapa ${etapa} de 4: ${h(RT_ETAPAS[etapa - 1])}">
+          ${RT_ETAPAS.map((nome, i) => `
+          <li class="${i + 1 < etapa ? 'feita' : i + 1 === etapa ? `atual${r.status === 'problema' ? ' problema' : ''}` : ''}">
+            <span class="rt-ponto">${i + 1 < etapa || r.status === 'entregue' ? I.check : ''}</span><small>${nome}</small>
+          </li>`).join('')}
+        </ol>
+        <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>${r.servico ? `<small>${h(r.servico)}</small>` : ''}
+        ${ultima ? `<small>Última atualização: ${h(dataRastreio(ultima))}</small>` : ''}</div>
         <ol class="linha-tempo">${r.eventos.map((ev, i) => `
           <li class="${i === 0 ? 'atual' : ''}">
             <strong>${h(ev.descricao)}</strong>
             ${ev.local ? `<span>${h(ev.local)}</span>` : ''}
             <small>${h(dataRastreio(ev.data))}</small>
           </li>`).join('')}</ol>
+        <div class="rt-acoes">
+          <button class="botao botao-claro" type="button" id="copiar-cod-2">${I.copiar} Copiar código</button>
+          <a class="botao botao-claro" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">Ver nos Correios</a>
+        </div>
       </div>`;
+      $('#copiar-cod-2').addEventListener('click', () => copiar(cod));
       return;
     }
     res.innerHTML = correios(cod, r.ativo ? 'Ainda não há movimentação para este código. Ele pode levar até 2 dias úteis para aparecer depois do envio.' : '');
@@ -642,6 +683,15 @@ function dataRastreio(v) {
   const iso = /^\d{4}-\d{2}-\d{2}T/.test(v) ? new Date(v) : null;
   if (iso && !isNaN(iso)) return iso.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' às ' + iso.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   return v;
+}
+
+/** Previsão em dd/mm/aaaa, sem deslocar o dia por fuso. */
+function dataPrevisao(v) {
+  if (!v) return '';
+  const iso = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+  const br = String(v).match(/^(\d{2}\/\d{2}\/\d{4})/);
+  return br ? br[1] : String(v);
 }
 
 // ───── Catálogo ─────
