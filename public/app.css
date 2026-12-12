@@ -1851,7 +1851,7 @@ body[data-tela=inicio] main { padding-top: 0; }
 }
 
 /* Banner do Clube VIP (arte enviada pela Jessica, 12/12/2026) */
-.mn-banner-arte { display: block; margin: 0 -16px; background: #F1B2AE; line-height: 0; }
+.mn-banner-arte { display: block; margin: 0 -16px; background: #FDDDEE; line-height: 0; }
 .mn-banner-arte img { width: 100%; height: auto; }
 .mn-banner-arte:active img { filter: brightness(.97); }
 @media (min-width: 600px) {
