@@ -2143,3 +2143,8 @@ body{background:linear-gradient(180deg,#FFF7FA,#FFF0F7) fixed!important}
 .ab-nome{color:#fff!important}
 .ab-club{color:rgba(255,255,255,.9)!important;font-weight:600!important;font-size:12px!important}
 .topo,.rx-topo{border-radius:0 0 22px 22px!important}
+/* Logo numa linha só: Jessica Hair CLUB */
+.topo .logo,.rx-topo .logo{flex-direction:row!important;align-items:baseline!important;gap:8px!important}
+.topo .logo .club,.rx-topo .logo .club{margin-top:0!important;padding-left:0!important;font-size:11px!important;letter-spacing:.32em!important}
+.abertura{flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:10px}
+.ab-club{padding-left:0!important}
