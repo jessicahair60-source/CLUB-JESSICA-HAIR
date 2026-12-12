@@ -1717,3 +1717,235 @@ body[data-tela=inicio]{background:#FFF4F9}
 .hv-seta{margin-left:auto;flex:none;color:#D9A64B}.hv-seta svg{width:18px;height:18px}
 body[data-tela=inicio] .h-rodape{margin-top:40px}
 .menu{background:linear-gradient(180deg,#D81B60,#A80F52)!important;border-top:2px solid #E7C27A}
+
+/* Início v3: textos da Jessica (12/12/2026) */
+.hv-vip-lista{display:flex;flex-direction:column;gap:12px}
+.hv-vip-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:22px;border:1.5px solid #F2D29A;background:linear-gradient(180deg,#fff,#FFF7FA);text-decoration:none;color:inherit;font:inherit;box-shadow:0 14px 26px -22px rgba(122,12,62,.6)}
+.hv-vip-item .hv-ic{width:52px;height:52px;border-radius:17px}
+.hv-txt{flex:1;min-width:0}
+.hv-txt strong{display:block;color:#7A0C3E;font-size:15.5px;line-height:1.25}
+.hv-txt small{display:block;margin-top:3px;color:#9A4A72;font-size:13.5px;line-height:1.4}
+.hv-fim{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#FCE4EF;color:#C2185B}
+.hv-fim svg{width:14px;height:14px}
+.hv-preco{text-align:center}
+.hv-preco-rotulo{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:20px;color:#FFE9B0}
+.hv-preco-valor{margin:6px 0 0;font-size:40px;font-weight:800;line-height:1.1;color:#fff}
+.hv-preco-valor small{font-size:16px;font-weight:600;color:#FFD6EA;margin-left:4px}
+.hv-cartao-btn svg:first-child{width:22px;height:14px}
+.hv-gratis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hv-gratis a{display:flex;flex-direction:column;gap:8px;padding:18px 16px;border-radius:24px;background:#fff;border:1.5px solid #F7D3E3;text-decoration:none;box-shadow:0 16px 28px -22px rgba(122,12,62,.55)}
+.hv-gratis .hv-ic{margin-bottom:4px}
+.hv-gratis strong{color:#7A0C3E;font-size:15px;line-height:1.25}
+.hv-gratis small{color:#9A4A72;font-size:13px;line-height:1.4}
+
+/* Início v4: estrutura do modelo da Jessica (12/12/2026) */
+.hv-h2{margin:0;color:#6B0A3A;font-size:clamp(25px,7vw,30px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.hv-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hv-cards > :last-child:nth-child(odd){grid-column:1/-1}
+.hv-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 14px 20px;border-radius:24px;background:#fff;border:1px solid #F6DCE8;text-decoration:none;color:inherit;font:inherit;box-shadow:0 14px 28px -24px rgba(122,12,62,.55)}
+.hv-card strong{color:#7A0C3E;font-size:16px;font-weight:800;line-height:1.2}
+.hv-card small{color:#9A4A72;font-size:13.5px;line-height:1.4}
+.hv-card .hv-ic{margin-bottom:6px}
+.hv-ic-suave{width:64px!important;height:64px!important;border-radius:50%!important;background:#FCE4EF;color:#B0144F}
+.hv-ic-suave svg{width:30px!important;height:30px!important}
+.hv-sorteio{margin-top:22px;border-radius:24px;overflow:hidden;background:#5E0B34;color:#fff;box-shadow:0 20px 34px -24px rgba(74,6,40,.8)}
+.hv-sorteio img{width:100%;height:auto;display:block;aspect-ratio:460/227;object-fit:cover}
+.hv-sorteio div{padding:20px 22px 22px}
+.hv-kicker{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#F3C97A}
+.hv-sorteio h3{margin:8px 0 6px;font-size:27px;font-weight:800;line-height:1.1}
+.hv-sorteio p{margin:0;font-size:15.5px;color:#FFE3F0}
+.hv-sorteio small{display:block;margin-top:10px;color:#F3C97A;font-size:13.5px}
+.hv-economia{margin-top:22px;padding:22px 20px;border-radius:24px;background:#fff;border:1px solid #F6DCE8;box-shadow:0 14px 28px -24px rgba(122,12,62,.55)}
+.hv-economia h3{margin:0 0 16px;color:#6B0A3A;font-size:22px;font-weight:800}
+.hv-economia-linha{display:flex;gap:16px;align-items:center}
+.hv-economia-linha img{width:42%;flex:none;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:#FCE4EF}
+.hv-economia-linha div{display:flex;flex-direction:column;gap:2px}
+.hv-de{color:#9A4A72;font-size:14px}
+.hv-economia s{color:#9A4A72;font-size:18px;font-weight:700}
+.hv-por{margin-top:8px;color:#C2185B;font-size:13px;font-weight:800;letter-spacing:.04em}
+.hv-economia strong{color:#B0144F;font-size:30px;font-weight:800;line-height:1.1}
+.hv-economia em{font-style:normal;color:#1E8E5A;font-weight:700;font-size:15px;margin-top:4px}
+.hv-economia-nota{margin:18px 0 0;padding:14px 16px;border-radius:18px;background:#FDF0F6;color:#6B0A3A;text-align:center;font-weight:600;font-size:14.5px;line-height:1.45}
+.hv-btn-rosa{display:block;margin-top:16px;padding:16px;border-radius:18px;text-align:center;text-decoration:none;color:#fff;font-weight:800;letter-spacing:.02em;background:linear-gradient(180deg,#C2185B,#9E1150)}
+.hv-cartao-txt{margin:14px 0 0;text-align:center;color:#FFE3F0;font-size:14.5px}
+.hv-cartao-txt b{color:#FFE9B0}
+.hv-instalar{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:24px;background:#fff;border:1px solid #F6DCE8;text-decoration:none;box-shadow:0 14px 28px -24px rgba(122,12,62,.55)}
+.hv-instalar .hv-ic-suave{width:52px!important;height:52px!important}
+.hv-instalar .hv-ic-suave svg{width:26px!important;height:26px!important}
+.hv-instalar strong{display:block;color:#7A0C3E;font-size:16px;font-weight:800}
+.hv-instalar small{display:block;margin-top:2px;color:#9A4A72;font-size:13.5px}
+.hv-instalar .hv-seta{color:#C2185B}.hv-instalar .hv-seta svg{width:22px;height:22px}
+.hv-economia-linha img{width:140px;height:186px;max-width:none;aspect-ratio:auto}
+
+/* Cartão fidelidade premium (coroas) */
+.hv-fid{position:relative;overflow:hidden;margin-top:22px;padding:22px 20px 20px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#7A0C3E 0%,#3A0520 55%,#1E0211 100%);border:1.5px solid transparent;background-clip:padding-box;box-shadow:0 26px 44px -24px rgba(30,2,17,.9),inset 0 0 0 1.5px rgba(231,194,122,.75)}
+.hv-fid-brilho{position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(243,201,122,.28),transparent 65%);pointer-events:none}
+.hv-fid-topo{position:relative;display:flex;justify-content:space-between;align-items:center}
+.hv-fid-marca{font-family:'Great Vibes','Playfair Display',cursive;font-size:24px;line-height:1;background:linear-gradient(180deg,#FFF1C9,#E7C27A 55%,#B8862E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hv-fid-marca b{font-family:Montserrat,sans-serif;font-size:11px;letter-spacing:.32em;margin-left:6px;vertical-align:4px}
+.hv-fid-selo{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.16em;color:#3A0520;background:linear-gradient(180deg,#FFF1C9,#D9A64B)}
+.hv-fid-titulo{position:relative;margin:14px 0 16px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:25px;color:#FFE9B0}
+.hv-fid-coroas{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.hv-fid-coroas span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:1.5px dashed rgba(231,194,122,.45);color:rgba(231,194,122,.32);background:rgba(255,255,255,.03)}
+.hv-fid-coroas span svg{width:52%;height:auto}
+.hv-fid-coroas span.cheio{border:0;color:#5E0B34;background:linear-gradient(145deg,#FFF1C9,#E7C27A 55%,#B8862E);box-shadow:0 6px 14px -6px rgba(231,194,122,.8)}
+.hv-fid-rodape{position:relative;display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid rgba(231,194,122,.3)}
+.hv-fid-rodape small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,233,176,.7)}
+.hv-fid-rodape b{display:block;margin-top:2px;font-size:18px;color:#fff}
+.hv-fid-premio{text-align:right}.hv-fid-premio b{color:#F3C97A}
+.hv-fid-txt{position:relative;margin:12px 0 0;font-size:13.5px;color:rgba(255,227,240,.85)}
+.hv-fid-marca{padding:2px 4px 4px 6px;margin-left:-6px}
+
+/* Tipografia minimalista e premium do início (12/12/2026) */
+body[data-tela=inicio]{background:#FFF7FA}
+body[data-tela=inicio] #app{font-family:Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hv-secao{margin-top:44px}
+.hv-ola{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#C2185B;margin:0 0 10px}
+.hv-h2{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-style:normal;font-size:clamp(26px,7.2vw,31px);letter-spacing:-.005em;color:#4E0A2E;line-height:1.15}
+.hv-sub{margin:8px 0 22px;font-size:14.5px;font-weight:400;color:#8A5470;line-height:1.5}
+.hv-cards{gap:12px}
+.hv-card{padding:24px 14px 22px;gap:6px;border:1px solid #F3E1EA;box-shadow:0 10px 24px -22px rgba(78,10,46,.45)}
+.hv-card strong{font-size:14.5px;font-weight:600;letter-spacing:.005em;color:#4E0A2E;line-height:1.3}
+.hv-card small{font-size:12.5px;font-weight:400;color:#8A5470;line-height:1.55}
+.hv-card .hv-ic{margin-bottom:10px}
+.hv-ic-suave{width:58px!important;height:58px!important;background:#FBEAF2;color:#A8114D}
+.hv-ic-suave svg{width:26px!important;height:26px!important;stroke-width:1.6}
+.hv-cadeado{background:transparent;color:#D9A9BF;width:22px;height:22px;top:14px;right:14px}
+.hv-kicker{font-size:11px;font-weight:600;letter-spacing:.2em}
+.hv-sorteio h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:27px;letter-spacing:-.005em}
+.hv-sorteio p{font-size:14.5px;font-weight:400;line-height:1.5}
+.hv-sorteio small{font-size:12px;font-weight:500;opacity:.9}
+.hv-economia{border:1px solid #F3E1EA;box-shadow:0 10px 24px -22px rgba(78,10,46,.45)}
+.hv-economia h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:23px;color:#4E0A2E;margin-bottom:18px}
+.hv-de{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.hv-economia s{font-size:16px;font-weight:500}
+.hv-por{font-size:11px;font-weight:600;letter-spacing:.18em}
+.hv-economia strong{font-size:29px;font-weight:700;letter-spacing:-.01em}
+.hv-economia em{font-size:13.5px;font-weight:600}
+.hv-economia-nota{font-size:13.5px;font-weight:500;color:#5E0B34;background:#FCF1F6}
+.hv-btn-rosa,.hv-cartao-btn{font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.hv-btn-rosa{border-radius:999px;padding:17px}
+.hv-preco-rotulo{font-family:Montserrat,sans-serif;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#FFE3A8}
+.hv-preco-valor{font-size:42px;font-weight:700;letter-spacing:-.02em;margin-top:8px}
+.hv-preco-valor small{font-weight:400}
+.hv-fid-titulo{font-size:24px}
+.hv-fid-txt{font-weight:400}
+.hv-instalar{border:1px solid #F3E1EA;box-shadow:0 10px 24px -22px rgba(78,10,46,.45)}
+.hv-instalar strong{font-size:15px;font-weight:600;color:#4E0A2E}
+.hv-instalar small{font-size:13px;font-weight:400;color:#8A5470}
+body[data-tela=inicio] .h-rodape p{font-size:11px;font-weight:600;letter-spacing:.28em}
+
+/* ═════ Jessica Hair Club — reorganização (12/12/2026): início como central de serviços, Clube VIP separado ═════ */
+body[data-tela=inicio]{background:#FFF0F7}
+body[data-tela=inicio] #app,.jv-hero~.jc-bloco,.jc-bloco{font-family:Montserrat,system-ui,sans-serif}
+.jc-topo{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 0 4px}
+.jc-logo{display:flex;flex-direction:column;align-items:flex-start;font-family:'Great Vibes',cursive;font-size:32px;line-height:1;color:#B5005A}
+.jc-logo small{font-family:Montserrat,sans-serif;font-size:10px;font-weight:600;letter-spacing:.42em;color:#68003D;margin:2px 0 0 4px}
+.jc-topo-acoes{display:flex;gap:8px}
+.jc-icone{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#68003D;background:#fff;border:1px solid #FFD9EB}
+.jc-icone svg{width:21px;height:21px}
+.jc-ola{margin-top:18px}
+.jc-ola h1{margin:0;font-size:24px;font-weight:700;color:#68003D;letter-spacing:-.01em}
+.jc-ola p{margin:6px 0 0;font-size:14.5px;line-height:1.5;color:#8C3A68}
+.jc-bloco{margin-top:28px}
+.jc-h2{margin:0 0 6px;font-family:Montserrat,system-ui,sans-serif;font-style:normal;font-size:18px;font-weight:700;color:#68003D;letter-spacing:-.005em;line-height:1.3}
+.jc-desc{margin:0 0 14px;font-size:14px;line-height:1.5;color:#8C3A68}
+.jc-atalhos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:12px}
+.jc-atalhos a{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:#68003D;font-size:12px;font-weight:500;text-align:center;line-height:1.25}
+.jc-at-ic{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:#fff;border:1px solid #FFD9EB;color:#B5005A}
+.jc-at-ic svg{width:24px;height:24px;stroke-width:1.7}
+.jc-tag-vip{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#F3E3BC;color:#8A5B12;border:1.5px solid #fff}
+.jc-tag-vip svg{width:12px;height:8px}
+.jc-rastreio{padding:18px;border-radius:18px;background:#fff;border:1px solid #FFD9EB}
+.jc-rastreio form{display:flex;flex-direction:column;gap:10px}
+.jc-rastreio input{height:48px;border-radius:12px;border:1px solid #FFC7E3;padding:0 14px;font:inherit;font-size:15px;color:#68003D;background:#FFF0F7}
+.jc-rastreio input::placeholder{color:#B97A9A}
+.jc-rastreio button,.jc-btn{display:block;width:100%;height:48px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:600;text-align:center;line-height:48px;text-decoration:none;cursor:pointer}
+.jc-rastreio button,.jc-btn-rosa{background:#B5005A;color:#fff}
+.jc-btn-vip{background:linear-gradient(180deg,#F6E3B4,#E3C27E);color:#4A002B}
+.jc-btn-claro{background:#fff;color:#B5005A;border:1px solid #FFC7E3;margin-top:12px}
+.jc-vip{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:#fff;border:1px solid #F0DDB0;text-decoration:none;color:inherit}
+.jc-mascote{width:84px!important;height:84px!important;border-width:2px!important;border-color:#E9CF94!important;align-self:flex-start}
+.jc-vip-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.jc-vip-txt strong{font-size:16px;font-weight:700;color:#68003D;line-height:1.3}
+.jc-vip-txt small{margin-top:4px;font-size:13.5px;line-height:1.45;color:#8C3A68}
+.jc-vip-preco{margin:10px 0 12px;font-size:22px;font-weight:700;color:#B5005A}
+.jc-vip-preco span{font-size:13px;font-weight:500;color:#8C3A68;margin-left:2px}
+.jc-vip .jc-btn{height:44px;line-height:44px;font-size:14px}
+.jc-vip-ativo{align-items:center}.jc-vip-ativo .jc-mascote{align-self:center;width:64px!important;height:64px!important}
+.jc-selo-vip{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-bottom:4px;padding:3px 9px;border-radius:999px;background:#F6E9C8;color:#7A5410;font-size:11px;font-weight:700}
+.jc-selo-vip svg{width:13px;height:9px}
+.jc-vip-seta{flex:none;color:#B5005A}.jc-vip-seta svg{width:18px;height:18px}
+body[data-tela=inicio] .h-rodape{margin-top:36px}
+body[data-tela=inicio] .h-rodape p{font-size:12px;font-weight:500;letter-spacing:.02em;color:#8C3A68}
+
+/* Página Clube VIP */
+.jv-hero{margin:0 -16px}
+.jv-banner{display:block;width:100%;padding:0;border:0;background:#FDB5DD;cursor:pointer}
+.jv-banner img{width:100%;height:auto;display:block}
+.jv-ja{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:12px 16px;background:#F6E9C8;color:#5A3D08;font-weight:600;font-size:14px}
+.jv-ja svg{width:18px;height:18px}
+.jv-ben{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jv-ben > :last-child:nth-child(odd){grid-column:1/-1}
+.jv-ben-card{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:#fff;border:1px solid #F0DDB0;text-decoration:none;color:inherit}
+.jv-ben-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#FBF1DA;color:#8A5B12;margin-bottom:2px}
+.jv-ben-ic svg{width:20px;height:20px;stroke-width:1.7}
+.jv-ben-card strong{font-size:14px;font-weight:700;color:#68003D;line-height:1.3}
+.jv-ben-card small{font-size:12.5px;line-height:1.45;color:#8C3A68}
+.jv-economia{padding:18px;border-radius:18px;background:#fff;border:1px solid #FFD9EB}
+.jv-eco-linha{display:flex;gap:14px;align-items:center;margin-top:8px}
+.jv-eco-linha img{width:118px;height:150px;max-width:none;flex:none;object-fit:cover;border-radius:14px;background:#FFF0F7}
+.jv-eco-linha dl{margin:0;display:grid;grid-template-columns:auto;row-gap:1px}
+.jv-eco-linha dt{font-size:12px;color:#8C3A68;margin-top:6px}
+.jv-eco-linha dd{margin:0;font-weight:700}
+.jv-de{font-size:15px;color:#8C3A68;text-decoration:line-through;font-weight:500!important}
+.jv-por{font-size:24px;color:#B5005A}
+.jv-eco{font-size:15px;color:#1E8E5A}
+.jv-eco-nota{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#FFF0F7;font-size:13.5px;font-weight:500;line-height:1.45;color:#68003D}
+.jv-obs{margin:8px 0 0;font-size:12px;color:#A0708A}
+.jv-economia .jc-btn{margin-top:12px}
+.jv-prog{position:relative;height:6px;margin-top:16px;border-radius:999px;background:rgba(231,194,122,.18);overflow:hidden}
+.jv-prog div{height:100%;border-radius:inherit;background:linear-gradient(90deg,#E7C27A,#F6E3B4)}
+.hv-fid{margin-top:4px}
+.hv-fid-selo{font-size:11px;letter-spacing:.06em}
+.jv-sorteio{overflow:hidden;border-radius:18px;background:#fff;border:1px solid #FFD9EB}
+.jv-sorteio img{width:100%;height:150px;object-fit:cover;display:block}
+.jv-sorteio div{padding:16px 18px 18px}
+.jv-breve{display:inline-block;padding:3px 10px;border-radius:999px;background:#FFF0F7;color:#B5005A;font-size:12px;font-weight:600}
+.jv-sorteio h2{margin:10px 0 6px;font-size:18px;font-weight:700;color:#68003D;line-height:1.3}
+.jv-sorteio p{margin:0;font-size:14px;line-height:1.5;color:#8C3A68}
+.jv-sorteio small{display:block;margin-top:8px;font-size:12px;color:#A0708A}
+.jv-tabela{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #FFD9EB;border-radius:16px;overflow:hidden;font-size:13.5px}
+.jv-tabela th,.jv-tabela td{padding:11px 10px;border-bottom:1px solid #FFE6F1;text-align:center}
+.jv-tabela tbody tr:last-child th,.jv-tabela tbody tr:last-child td{border-bottom:0}
+.jv-tabela thead th{font-size:12px;font-weight:700;color:#68003D;background:#FFF0F7}
+.jv-tabela tbody th{text-align:left;font-weight:500;color:#68003D}
+.jv-tabela thead th:first-child{text-align:left}
+.jv-col-vip{background:#FFFAEF}
+.jv-tabela thead .jv-col-vip{background:#F6E9C8;color:#5A3D08}
+.jv-sim{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#FFE3F0;color:#B5005A}
+.jv-col-vip .jv-sim{background:#F3E3BC;color:#7A5410}
+.jv-sim svg{width:13px;height:13px}
+.jv-nao{color:#C9A3B6}
+.jv-gratis{display:flex;flex-direction:column;background:#fff;border:1px solid #FFD9EB;border-radius:16px;overflow:hidden}
+.jv-gratis a{display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;border-bottom:1px solid #FFE6F1}
+.jv-gratis a:last-child{border-bottom:0}
+.jv-g-ic{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;background:#FFF0F7;color:#B5005A}
+.jv-g-ic svg{width:20px;height:20px;stroke-width:1.7}
+.jv-gratis strong,.jv-instalar strong{display:block;font-size:14px;font-weight:600;color:#68003D}
+.jv-gratis small,.jv-instalar small{display:block;margin-top:1px;font-size:12.5px;line-height:1.4;color:#8C3A68}
+.jv-seta{margin-left:auto;flex:none;color:#D08AAE}.jv-seta svg{width:16px;height:16px}
+.jv-instalar{display:flex;align-items:center;gap:12px;margin-top:10px;padding:13px 14px;background:#fff;border:1px solid #FFD9EB;border-radius:16px}
+.jv-assinar{padding:20px 18px;border-radius:18px;background:#fff;border:1px solid #F0DDB0;text-align:center}
+.jv-valor{margin:6px 0 4px;font-size:30px;font-weight:700;color:#68003D}
+.jv-valor span{font-size:14px;font-weight:500;color:#8C3A68;margin-left:2px}
+.jv-form{text-align:left;margin-top:6px}
+.jv-form-aviso{margin:0 0 6px;font-size:13.5px;line-height:1.5;color:#68003D}
+
+/* Menu inferior discreto: só a página atual em destaque */
+.menu{background:#fff!important;border-top:1px solid #FFD9EB!important;box-shadow:0 -6px 20px -16px rgba(104,0,61,.35)!important;border-radius:0!important;padding-bottom:env(safe-area-inset-bottom)}
+.menu a,.menu a svg,.menu a.menu-vip,.menu a.menu-vip svg{color:#A07890!important;filter:none!important}
+.menu a[aria-current=page],.menu a[aria-current=page] svg,.menu a.menu-vip[aria-current=page],.menu a.menu-vip[aria-current=page] svg{color:#B5005A!important;fill:none!important}
+.menu a[aria-current=page]{font-weight:700}
+.menu a[aria-current=page]::before{display:none!important}
+.jc-mt{margin-top:14px}
