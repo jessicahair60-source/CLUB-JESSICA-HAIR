@@ -1951,3 +1951,36 @@ body[data-tela=inicio] .h-rodape p{font-size:12px;font-weight:500;letter-spacing
 .jc-mt{margin-top:14px}
 .jc-barra{display:flex;justify-content:flex-end;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
 body[data-tela=inicio] .hv-hero{padding-top:0}
+
+/* Textos maiores e mais legíveis no celular (12/12/2026) */
+.jc-ola h1{font-size:26px}
+.jc-ola p{font-size:16px}
+.jc-h2{font-size:20px}
+.jc-desc{font-size:15.5px}
+.jv-ben-card{padding:16px}
+.jv-ben-card strong{font-size:16px}
+.jv-ben-card small{font-size:14.5px;line-height:1.5}
+.jv-ben-ic{width:42px;height:42px}.jv-ben-ic svg{width:22px;height:22px}
+.jv-eco-linha dt{font-size:14px}
+.jv-de{font-size:17px}
+.jv-por{font-size:27px}
+.jv-eco{font-size:17px}
+.jv-eco-nota{font-size:15.5px}
+.jv-obs{font-size:13.5px}
+.hv-fid-rodape small{font-size:12.5px}
+.hv-fid-rodape b{font-size:20px}
+.hv-fid-txt{font-size:15.5px}
+.hv-fid-selo{font-size:12.5px}
+.jv-breve{font-size:13.5px}
+.jv-sorteio h2{font-size:20px}
+.jv-sorteio p{font-size:15.5px}
+.jv-sorteio small{font-size:13.5px}
+.jv-tabela{font-size:15px}
+.jv-tabela thead th{font-size:14px}
+.jv-gratis strong,.jv-instalar strong{font-size:16px}
+.jv-gratis small,.jv-instalar small{font-size:14.5px;line-height:1.45}
+.jv-valor{font-size:32px}
+.jc-btn,.jc-rastreio button{font-size:16px}
+.jv-form-aviso{font-size:15px}
+body[data-tela=inicio] .h-rodape p{font-size:13.5px}
+.menu a{font-size:12px!important}
