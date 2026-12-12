@@ -32,7 +32,7 @@ const CSP = [
   "style-src 'self'",
   "style-src-attr 'unsafe-inline'",
   "font-src 'self'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://*.mitiendanube.com https://*.nuvemshop.com.br",
   "media-src 'self' blob:",
   "connect-src 'self'",
   'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
