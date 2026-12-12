@@ -1532,3 +1532,5 @@ a{color:#C2185B}
 .rd-seta{margin-left:auto;color:#D4AF70;flex:none}.rd-seta svg{width:18px;height:18px}
 @media(max-width:420px){.rd-vip-grade{grid-template-columns:1fr}.rd-vip-card{flex-direction:row;text-align:left}.rd-central{grid-template-columns:1fr}}
 @media(min-width:640px){.rd-topo,.rd-boas{margin-left:0;margin-right:0}.rd-topo{border-radius:28px}}
+.rd-icone{border-radius:18px;mix-blend-mode:multiply}
+.rd-personagem{background-size:112% auto;background-position:center 18%}
