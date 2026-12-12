@@ -1115,6 +1115,8 @@ async function rotear() {
   }
   if (USUARIO?.trocarSenha && path !== '/conta/senha' && !(rota && rota[3])) { history.replaceState(null, '', '/conta/senha'); return rotear(); }
   document.body.classList.toggle('sem-login', !USUARIO);
+  // Largura da tela no computador: início e listas de produtos usam a tela larga; o resto fica centralizado.
+  document.body.dataset.tela = path === '/' ? 'inicio' : /^\/(catalogo|lancamentos|favoritos)$/.test(path) ? 'lista' : 'pagina';
   $('#conta').hidden = !USUARIO;
   $('#conta').toggleAttribute('aria-current', path.startsWith('/conta'));
   if (USUARIO) await souVip();
