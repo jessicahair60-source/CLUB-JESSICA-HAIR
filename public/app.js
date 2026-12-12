@@ -612,14 +612,12 @@ async function paginaRastreio() {
     $('.rt-salvo')?.remove();
     f.codigo.focus();
   });
-  const correios = (cod, aviso) => `
-      <div class="sucesso" style="margin-top:16px">
+  // A cliente acompanha tudo aqui no aplicativo: nada de copiar código nem abrir site de transportadora.
+  const avisoRastreio = (texto) => `
+      <div class="sucesso rt-aviso" style="margin-top:16px">
         <span class="ok">${I.caixa}</span>
-        ${aviso ? `<p style="margin:0">${h(aviso)}</p>` : '<p style="margin:0">Seu código:</p>'}
-        <div class="protocolo">${h(cod)}</div>
-        <button class="botao botao-claro" type="button" id="copiar-cod">${I.copiar} Copiar código</button>
-        <a class="botao botao-rosa" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">ABRIR SITE DOS CORREIOS</a>
-        <small style="color:var(--texto-suave)">No site dos Correios, cole o código e toque em Consultar.</small>
+        <p style="margin:0">${h(texto)}</p>
+        <a class="botao botao-claro" href="/suporte">Falar com o suporte</a>
       </div>`;
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -633,7 +631,14 @@ async function paginaRastreio() {
     res.innerHTML = '<p class="carregando" style="margin-top:16px">Buscando seu pedido…</p>';
     let r;
     try { r = await api('/api/rastreio/' + encodeURIComponent(cod)); }
-    catch (err) { botao.disabled = false; res.innerHTML = ''; erro.textContent = err.message; return; }
+    catch (err) {
+      botao.disabled = false;
+      // Indisponibilidade do rastreio vira aviso elegante, sem citar transportadora.
+      if (err.status && err.status >= 500) {
+        res.innerHTML = avisoRastreio('O rastreio está temporariamente indisponível. Tente de novo em alguns minutos ou fale com o suporte.');
+      } else { res.innerHTML = ''; erro.textContent = err.message; }
+      return;
+    }
     botao.disabled = false;
     if (r.ativo && r.encontrado) {
       try { localStorage.setItem('jh-ultimo-rastreio', cod); } catch { /* segue sem lembrar */ }
@@ -655,7 +660,7 @@ async function paginaRastreio() {
             <span class="rt-ponto">${i + 1 < etapa || r.status === 'entregue' ? I.check : ''}</span><small>${nome}</small>
           </li>`).join('')}
         </ol>
-        <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>${r.servico ? `<small>${h(r.servico)}</small>` : ''}
+        <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>
         ${ultima ? `<small>Última atualização: ${h(dataRastreio(ultima))}</small>` : ''}</div>
         <ol class="linha-tempo">${r.eventos.map((ev, i) => `
           <li class="${i === 0 ? 'atual' : ''}">
@@ -663,21 +668,16 @@ async function paginaRastreio() {
             ${ev.local ? `<span>${h(ev.local)}</span>` : ''}
             <small>${h(dataRastreio(ev.data))}</small>
           </li>`).join('')}</ol>
-        <div class="rt-acoes">
-          <button class="botao botao-claro" type="button" id="copiar-cod-2">${I.copiar} Copiar código</button>
-          <a class="botao botao-claro" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">Ver nos Correios</a>
-        </div>
       </div>`;
-      $('#copiar-cod-2').addEventListener('click', () => copiar(cod));
       return;
     }
-    res.innerHTML = correios(cod, r.ativo ? 'Ainda não há movimentação para este código. Ele pode levar até 2 dias úteis para aparecer depois do envio.' : '');
-    $('#copiar-cod').addEventListener('click', () => copiar(cod));
-    if (!r.ativo) copiar(cod);
+    res.innerHTML = avisoRastreio(r.ativo
+      ? 'Ainda não há movimentação para este código. Depois do envio, pode levar até 2 dias úteis para aparecer. Confira o código e tente de novo mais tarde.'
+      : 'O rastreio está temporariamente indisponível. Tente de novo em alguns minutos ou fale com o suporte.');
   });
 }
 
-/** Data da Frenet (ISO ou dd/mm/aaaa hh:mm) em "10/12 às 14:30". */
+/** Data do rastreio (ISO ou dd/mm/aaaa hh:mm) em "10/12 às 14:30". */
 function dataRastreio(v) {
   if (!v) return '';
   const iso = /^\d{4}-\d{2}-\d{2}T/.test(v) ? new Date(v) : null;

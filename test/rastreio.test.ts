@@ -18,7 +18,7 @@ async function montar(token: string, fetchFrenet?: typeof fetch) {
 }
 
 describe('rastreio pela Frenet', () => {
-  it('sem token: avisa que não está ativo (o app abre o site dos Correios)', async () => {
+  it('sem token: avisa que não está ativo (o app mostra aviso de indisponível)', async () => {
     const app = await montar('');
     const r = await app.inject({ url: '/api/rastreio/AB123456789BR', headers: await cliente(app) });
     expect(r.json()).toEqual({ ativo: false });

@@ -1199,3 +1199,193 @@ body[data-tela=inicio] main { max-width: 560px; }
   .rt-etapas small { font-size: 10.5px; }
   .rt-acoes { grid-template-columns: 1fr; }
 }
+
+/* ═════════ Luxo Jessica Hair Club (12/12/2026): vinho profundo, magenta, dourado champanhe, marfim rosado ═════════ */
+:root {
+  --lux-vinho: #4A0628;
+  --lux-vinho-2: #5E0B34;
+  --lux-magenta: #C2185B;
+  --lux-ouro: #E3BF74;
+  --lux-ouro-claro: #F3C97A;
+  --lux-marfim: #FDF7F4;
+  --lux-borda: rgba(227, 191, 116, 0.38);
+  --lux-sombra: 0 18px 38px -22px rgba(74, 6, 40, 0.38);
+}
+body {
+  background: linear-gradient(180deg, #FFF9F6 0%, var(--lux-marfim) 46%, #FBEFF3 100%) fixed;
+  color: #3D1226;
+}
+::selection { background: rgba(194, 24, 91, 0.22); }
+:focus-visible { outline: 3px solid rgba(227, 191, 116, 0.95); outline-offset: 2px; }
+
+/* Topo */
+.topo {
+  background: linear-gradient(180deg, var(--lux-vinho) 0%, var(--lux-vinho-2) 62%, #7A0C3E 100%);
+  box-shadow: inset 0 -1px 0 rgba(227, 191, 116, 0.55), 0 14px 28px -18px rgba(74, 6, 40, 0.75);
+}
+.logo .coroa { color: var(--lux-ouro-claro); }
+.logo .nome { color: #FFF9F6; }
+.logo .club { color: var(--lux-ouro-claro); letter-spacing: 7px; padding-left: 7px; }
+.topo .voltar { color: #FFF9F6; }
+
+/* Títulos e textos */
+.pagina-titulo {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(24px, 6.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: 0.005em;
+  color: var(--lux-vinho);
+  margin: 28px 0 6px;
+}
+.pagina-titulo::after {
+  content: '';
+  display: block;
+  width: 46px;
+  height: 2px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--lux-ouro), rgba(227, 191, 116, 0));
+}
+.entrada .pagina-titulo::after { margin-left: auto; margin-right: auto; background: linear-gradient(90deg, rgba(227,191,116,0), var(--lux-ouro), rgba(227,191,116,0)); }
+.pagina-sub { font-size: 14.5px; line-height: 1.55; color: #8C5A72; margin-bottom: 18px; }
+h2.secao {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9A6A2F;
+  margin: 30px 0 12px;
+}
+.secao-sub { font-size: 14px; line-height: 1.55; color: #8C5A72; }
+
+/* Botões */
+.botao {
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 15px;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.botao:active { transform: translateY(1px); }
+.botao-rosa {
+  background: linear-gradient(135deg, var(--lux-vinho-2) 0%, #9C1450 52%, var(--lux-magenta) 100%);
+  color: #FFF9F6;
+  box-shadow: 0 14px 26px -14px rgba(94, 11, 52, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.botao-ouro {
+  background: linear-gradient(180deg, #F8E3AC 0%, var(--lux-ouro-claro) 55%, #D9AE5F 100%);
+  color: var(--lux-vinho);
+  box-shadow: 0 14px 26px -14px rgba(154, 106, 47, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.botao-claro {
+  background: #FFFDFB;
+  color: var(--lux-vinho-2);
+  border: 1px solid var(--lux-borda);
+  box-shadow: 0 10px 22px -18px rgba(74, 6, 40, 0.55);
+}
+.botao:focus-visible, a:focus-visible, button:focus-visible {
+  outline: 3px solid rgba(227, 191, 116, 0.95);
+  outline-offset: 2px;
+}
+
+/* Cartões, listas e superfícies */
+.cartao, .form, .sucesso, .vazio, .faq-item, .item, .card-beneficio, .artigo {
+  background: #FFFDFB;
+  border: 1px solid var(--lux-borda);
+  border-radius: 20px;
+  box-shadow: var(--lux-sombra);
+}
+.cartao { padding: 20px 18px; }
+.item { border-radius: 18px; }
+.card-beneficio strong { color: var(--lux-vinho); }
+.card-beneficio > svg { color: var(--lux-magenta); }
+.cadeado { background: #FDEEF4; color: #9A6A2F; border: 1px solid var(--lux-borda); }
+.faq-item summary { color: var(--lux-vinho); font-size: 15px; line-height: 1.45; }
+.faq-item summary::after { color: #B98A3E; }
+.faq-resposta { color: #6B4257; line-height: 1.6; }
+.aviso { background: #FDEEF4; border: 1px solid rgba(194, 24, 91, 0.16); border-radius: 16px; color: #5E0B34; }
+.protocolo { background: #FDF3E7; border: 1px solid var(--lux-borda); color: var(--lux-vinho); border-radius: 14px; }
+
+/* Formulários */
+.campo label, .campo .rotulo {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8C5A72;
+}
+.campo input[type=text], .campo input[type=tel], .campo input[type=email],
+.campo input[type=password], .campo textarea, .campo select {
+  background: #FFFDFB;
+  border: 1px solid rgba(194, 24, 91, 0.22);
+  border-radius: 14px;
+  color: #3D1226;
+  box-shadow: inset 0 1px 3px rgba(74, 6, 40, 0.05);
+}
+.campo input:focus, .campo textarea:focus, .campo select:focus {
+  border-color: var(--lux-magenta);
+  box-shadow: 0 0 0 3px rgba(227, 191, 116, 0.35);
+  background: #FFFDFB;
+}
+.chips span { background: #FFFDFB; border: 1px solid var(--lux-borda); color: var(--lux-vinho-2); }
+.chips input:checked + span { background: linear-gradient(135deg, var(--lux-vinho-2), var(--lux-magenta)); border-color: transparent; color: #FFF9F6; }
+.anexar { border-color: var(--lux-borda); color: var(--lux-vinho-2); background: #FFFDFB; border-radius: 14px; }
+
+/* Menu inferior */
+.menu {
+  background: linear-gradient(180deg, rgba(94, 11, 52, 0.98), rgba(58, 4, 31, 0.99));
+  border-top: 1px solid rgba(227, 191, 116, 0.45);
+  box-shadow: 0 -16px 34px -20px rgba(58, 4, 31, 0.85);
+  backdrop-filter: blur(10px);
+}
+.menu a { color: rgba(255, 249, 246, 0.78); letter-spacing: 0.02em; }
+.menu a svg { color: rgba(255, 249, 246, 0.78); stroke-width: 1.7; }
+.menu a[aria-current=page], .menu a.menu-vip[aria-current=page] { color: var(--lux-ouro-claro); }
+.menu a[aria-current=page] svg, .menu a.menu-vip[aria-current=page] svg { color: var(--lux-ouro-claro); }
+
+/* Home: mesmo tamanho de letra, acabamento mais fino */
+.mh-marca { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: 0.01em; }
+.mh-hero { box-shadow: inset 0 -1px 0 rgba(227, 191, 116, 0.55); }
+.mh-hero-foto { border: 1px solid rgba(243, 201, 122, 0.45); box-shadow: 0 22px 36px -24px rgba(0, 0, 0, 0.65); }
+.mh-titulo { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; }
+.mh-titulo::after {
+  content: '';
+  display: block;
+  width: 42px;
+  height: 2px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--lux-ouro), rgba(227, 191, 116, 0));
+}
+.mh-card, .mh-economia, .mh-fidelidade, .mh-instalar {
+  border: 1px solid var(--lux-borda);
+  box-shadow: 0 18px 34px -26px rgba(74, 6, 40, 0.45);
+}
+.mh-ic { background: linear-gradient(180deg, #FDEEF4, #FBE3EE); border: 1px solid rgba(227, 191, 116, 0.35); }
+.mh-sorteio { border: 1px solid rgba(227, 191, 116, 0.35); border-top: 0; }
+.mh-eco-caixa { border: 1px solid rgba(227, 191, 116, 0.4); }
+.mh-botao-ouro, .mh-botao-magenta { letter-spacing: 0.06em; }
+
+/* Rastreio: aviso elegante, sem botões de transportadora */
+.rt-aviso { gap: 14px; }
+.rt-aviso p { font-size: 15px; line-height: 1.6; color: #5E0B34; max-width: 420px; }
+.rt-aviso .botao { max-width: 340px; }
+.rt-selo { border: 1px solid var(--lux-borda); }
+.linha-tempo::before { background: linear-gradient(180deg, var(--lux-ouro), #F3D3E0); }
+.linha-tempo li::before { border-color: var(--lux-ouro); }
+.linha-tempo li.atual::before { background: var(--lux-magenta); border-color: var(--lux-magenta); box-shadow: 0 0 0 4px rgba(227, 191, 116, 0.35); }
+.linha-tempo li.atual strong { color: var(--lux-vinho-2); }
+
+/* Rodapé e detalhes */
+.rodape a, .h-rodape p { color: #9A7387; }
+.h-rodape p { letter-spacing: 0.22em; }
+.toast { background: var(--lux-vinho); color: #FFF9F6; border: 1px solid rgba(227, 191, 116, 0.5); }
+
+@media (max-width: 380px) {
+  .pagina-titulo { font-size: 24px; margin-top: 24px; }
+  .cartao, .form, .sucesso { border-radius: 18px; }
+  .botao { font-size: 14px; padding: 0 16px; }
+}
