@@ -94,7 +94,9 @@ describe('manual de cuidados e painel', () => {
     const p = await ctx.app.inject({ method: 'GET', url: '/api/clube/progresso', headers: cli });
     expect(p.json()).toEqual({ ativas: 0, meta: 50 });
     const cfg = await ctx.app.inject({ method: 'GET', url: '/api/config' });
-    expect(cfg.json().subscriptionsOpen).toBe(false);
+    // Com o checkout da Kiwify configurado (padrão), a assinatura fica aberta.
+    expect(cfg.json().subscriptionsOpen).toBe(true);
+    expect(cfg.json().checkoutUrl).toMatch(/^https:\/\/pay\.kiwify\.com\.br\//);
     expect(cfg.json().whatsapp).toBe('37999529778');
   });
 });
