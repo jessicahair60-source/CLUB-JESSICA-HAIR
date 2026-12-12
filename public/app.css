@@ -2111,3 +2111,24 @@ body[data-tela=inicio]{background:linear-gradient(180deg,#FFF7FA,#FFF0F7)!import
 .menu a[aria-current=page],.menu a[aria-current=page] svg,.menu a.menu-vip[aria-current=page],.menu a.menu-vip[aria-current=page] svg{color:var(--z-pink)!important}
 .menu a[aria-current=page]{font-weight:700}
 body[data-tela=inicio] .jc-h2,body .jv-hero~.jc-bloco .jc-h2{color:var(--z-fg)!important}
+
+/* ═════ Cores padronizadas em todas as telas, desde o login (estilo Zap) — 12/12/2026 ═════ */
+body{background:linear-gradient(180deg,#FFF7FA,#FFF0F7) fixed!important}
+.topo{background:linear-gradient(180deg,#E86AB0 0%,#D2338E 45%,#B8286E 100%)!important;border-bottom:0!important;box-shadow:0 8px 22px -14px rgba(184,40,110,.6)!important}
+.topo .voltar,.topo .conta{color:#fff!important}
+/* títulos sem itálico e sem enfeite dourado */
+.pagina-titulo,.mh-titulo,h1.pagina-titulo{font-family:'Montserrat',system-ui,sans-serif!important;font-style:normal!important;font-weight:800!important;color:var(--z-fg)!important;font-size:clamp(25px,7vw,30px)!important;letter-spacing:-.01em}
+.pagina-titulo::after,.pagina-titulo::before{background:var(--z-grad)!important}
+.pagina-sub{color:var(--z-muted)!important;font-family:'Inter',sans-serif!important}
+/* formulários */
+.cartao,.form.cartao,.vazio,.sucesso{background:#fff!important;border:1.5px solid var(--z-line)!important;border-radius:22px!important;box-shadow:0 10px 26px -22px rgba(233,30,133,.55)!important}
+.campo label,.campo .rotulo{font-family:'Inter',sans-serif!important;font-size:13.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--z-fg)!important}
+.campo input,.campo textarea,.campo select,input[type=text],input[type=tel],input[type=password],input[type=email]{border:1.5px solid var(--z-line)!important;background:var(--z-rosa)!important;border-radius:16px!important;color:var(--z-fg)!important;font-family:'Inter',sans-serif!important}
+.campo input:focus,.campo textarea:focus,input:focus{border-color:var(--z-pink)!important;outline:3px solid rgba(233,30,133,.18)!important;outline-offset:0}
+/* botões: todos no padrão do Zap */
+.botao{font-family:'Montserrat',sans-serif!important;font-weight:800!important;text-transform:none!important;letter-spacing:.01em!important;border-radius:18px!important;min-height:56px}
+.botao-rosa,button.botao[type=submit]:not(.botao-claro):not(.botao-ouro){background:var(--z-grad)!important;color:#fff!important;border:0!important;box-shadow:0 14px 30px -14px rgba(233,30,133,.75),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.botao-claro{background:#fff!important;color:var(--z-pink-d)!important;border:1.5px solid var(--z-line)!important;box-shadow:none!important}
+/* links e destaques */
+#app a:not(.botao):not([class]){color:var(--z-pink-d)}
+.chamada-vip .cv-btn{border-radius:14px}
