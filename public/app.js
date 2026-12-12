@@ -229,7 +229,6 @@ async function paginaInicio() {
     </header>
 
     <section class="ji-ola">
-      <span class="ap-avatar ji-mascote" role="img" aria-label="Mascote Jessica Hair"></span>
       <div>
         <h1>Olá, ${primeiroNome}!</h1>
         <p>Tudo o que você precisa para comprar, cuidar e acompanhar seu cabelo em um só lugar.</p>
