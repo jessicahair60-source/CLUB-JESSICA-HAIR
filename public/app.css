@@ -1655,3 +1655,101 @@ input:focus,select:focus,textarea:focus{border-color:#B5005A!important;box-shado
 .ap-lista strong{display:block;color:#68003D;font-size:16px}
 .ap-lista small{display:block;color:#8C3A68;margin-top:2px}
 @media(min-width:640px){.ap-topo{margin:16px auto 0;border-radius:26px;max-width:560px}}
+
+/* ═════════ Layout responsivo moderno (12/12/2026): celular, tablet e computador ═════════
+   Celular continua igual. Tablet: tela mais larga, cartões em 2 colunas e menu flutuante.
+   Computador: menu vira barra lateral fixa, conteúdo largo e página inicial em painel. */
+
+/* Toque e movimento suaves em qualquer tela */
+.ap-lista a, .ap-atalhos a, .ap-carteira-btn, .menu a, .faq-item, .vip-lista li, .aula .tela { transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, color .18s ease; }
+.ap-lista a:active, .ap-atalhos a:active { transform: scale(.98); }
+
+/* ───── Tablet (600px ou mais) ───── */
+@media (min-width: 600px) {
+  main, body[data-tela=inicio] main { max-width: 760px !important; padding-left: 24px; padding-right: 24px; }
+  .ap-topo { max-width: none !important; margin: 16px 0 0 !important; }
+  .ap-atalhos { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+  .ap-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .ap-lista a { height: 100%; }
+  .aulas { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .vip-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vitrine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .produtos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .menu { width: min(620px, calc(100% - 48px)) !important; max-width: none !important; }
+  /* Gaveta vira janela centralizada */
+  .gaveta-fundo { align-items: center; padding: 24px; }
+  .gaveta { border-radius: 26px; max-width: 520px; padding-bottom: 24px; }
+  .gaveta .puxador { display: none; }
+}
+
+/* ───── Computador (1024px ou mais): menu lateral ───── */
+@media (min-width: 1024px) {
+  :root { --lateral: 252px; }
+  body:not(.sem-login) { padding-left: var(--lateral); }
+  body:not(.sem-login) .menu {
+    position: fixed !important; top: 0 !important; bottom: 0 !important; left: 0 !important; right: auto !important;
+    width: var(--lateral) !important; max-width: none !important; height: 100vh !important; margin: 0 !important;
+    transform: none !important; border-radius: 0 !important; padding: 28px 16px !important;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    background: radial-gradient(120% 60% at 0% 0%, #A80F52, #5E0B34 70%, #3B0820) !important;
+    border-right: 2px solid #D4AF70; box-shadow: 8px 0 30px -18px rgba(59, 8, 32, .7) !important;
+  }
+  body:not(.sem-login) .menu::before {
+    content: 'Jessica Hair'; display: block; text-align: center; color: #FFE9A8;
+    font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 30px; line-height: 1.1;
+  }
+  body:not(.sem-login) .menu::after {
+    content: 'CLUB'; display: block; order: -1; text-align: center; color: #FFC7E3;
+    font-size: 11px; letter-spacing: .6em; padding-left: .6em; margin: 4px 0 26px; position: absolute; top: 66px; left: 0; right: 0;
+  }
+  body:not(.sem-login) .menu .itens { flex-direction: column; gap: 6px; max-width: none; margin-top: 40px; }
+  body:not(.sem-login) .menu a {
+    flex: none; flex-direction: row; justify-content: flex-start; gap: 14px;
+    padding: 13px 16px; border-radius: 16px; font-size: 15px !important; font-weight: 600; color: rgba(255, 240, 247, .82);
+  }
+  body:not(.sem-login) .menu a svg { width: 22px; height: 22px; }
+  body:not(.sem-login) .menu a:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+  body:not(.sem-login) .menu a[aria-current=page] { background: linear-gradient(180deg, #FFE9A8, #D4AF70); color: #5E0B34 !important; font-weight: 800; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .6); }
+  body:not(.sem-login) .menu a[aria-current=page] svg { color: #5E0B34 !important; }
+  body:not(.sem-login) main { padding-bottom: 48px !important; }
+  body:not(.sem-login) .topo .logo { visibility: hidden; }
+
+  /* Larguras: páginas de leitura confortáveis, início e listas largas */
+  main { max-width: 860px !important; padding-left: 40px !important; padding-right: 40px !important; }
+  body[data-tela=inicio] main, body[data-tela=lista] main { max-width: 1180px !important; }
+  .vitrine { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .produtos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  /* Página inicial em painel */
+  body[data-tela=inicio] main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  body[data-tela=inicio] main > * { grid-column: 1 / -1; }
+  body[data-tela=inicio] .ap-topo { margin-top: 24px !important; padding: 18px 28px; }
+  body[data-tela=inicio] .ap-ola { grid-column: 1; grid-row: 2; margin-top: 28px; }
+  body[data-tela=inicio] .ap-ola h1 { font-size: 40px; }
+  body[data-tela=inicio] .ap-secao { grid-column: 1; grid-row: 3; margin-top: 26px; }
+  body[data-tela=inicio] .ap-atalhos { grid-column: 1; grid-row: 4; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; margin-top: 0; }
+  body[data-tela=inicio] .ap-carteira { grid-column: 2; grid-row: 2 / span 3; margin-top: 28px; padding: 26px; }
+  body[data-tela=inicio] .lx-rastreio { margin-top: 28px !important; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 28px; align-items: center; padding: 26px 28px; }
+  body[data-tela=inicio] .lx-rastreio h2, body[data-tela=inicio] .lx-rastreio p { grid-column: 1; margin: 0; }
+  body[data-tela=inicio] .lx-rastreio form { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  body[data-tela=inicio] .ap-lista { margin-top: 20px; }
+
+  /* Efeitos de passar o mouse */
+  .ap-atalhos a:hover span { transform: translateY(-3px); box-shadow: 0 16px 26px -14px rgba(122, 12, 62, .6); }
+  .ap-atalhos span { transition: transform .18s ease, box-shadow .18s ease; }
+  .ap-lista a:hover, .vip-lista li:hover, .faq-item:hover { transform: translateY(-2px); box-shadow: 0 20px 32px -20px rgba(122, 12, 62, .6) !important; }
+  .ap-carteira-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .aula:hover .tela { transform: translateY(-2px); box-shadow: 0 20px 32px -18px rgba(74, 0, 43, .6); }
+}
+
+/* Telas muito largas */
+@media (min-width: 1440px) {
+  :root { --lateral: 280px; }
+  .aulas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .produtos { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  main:has(.aulas) { max-width: 1180px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-lista a, .ap-atalhos a, .ap-atalhos span, .menu a, .faq-item, .vip-lista li, .aula .tela { transition: none !important; transform: none !important; }
+}
