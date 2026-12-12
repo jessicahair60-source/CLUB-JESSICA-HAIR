@@ -194,85 +194,68 @@ async function paginaInicio() {
   const n = meu.selosNecessarios || 10;
   const selos = Math.min(meu.selos || 0, n);
   const preco = h(brl(c.vipPriceCents || 1490));
+  const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   app.innerHTML = `
-    <header class="pr-topo">
-      <div class="pr-barra">
-        <details class="rd-lateral">
-          <summary aria-label="Abrir menu">${I.menuHamburguer}</summary>
-          <nav aria-label="Menu">
-            <a href="/catalogo">Comprar cabelos</a><a href="/cupons">Meus cupons</a>
-            <a href="/manual">Manual de cuidados</a><a href="/rastreio">Rastrear pedidos</a>
-            <a href="/pedidos">Meus pedidos</a><a href="/indicar">Indique e ganhe</a>
-            <a href="/instalar">Instalar aplicativo</a><a href="/conta">Minha conta</a>
-          </nav>
-        </details>
-        <div class="lx-logo" role="img" aria-label="Jessica Hair Club"></div>
+    <header class="ap-topo">
+      <div class="lx-logo" role="img" aria-label="Jessica Hair Club"></div>
+      <div class="ap-topo-acoes">
+        <a class="lx-icone-topo" href="/pedidos" aria-label="Pedidos e avisos">${I.sino}</a>
         <a class="lx-icone-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       </div>
-      <p class="pr-olho">BELEZA, ECONOMIA E RECOMPENSAS</p>
-      <h1>Seu cabelo favorito.<br>Suas vantagens exclusivas.</h1>
-      <div class="pr-foto" role="img" aria-label="Bonequinha oficial Jessica Hair"></div>
-      <p class="pr-frase">Seja VIP e transforme suas compras em economia e recompensas.</p>
-      <p class="pr-preco">Por apenas <b>${preco}</b> /mês</p>
-      <a class="pr-btn" href="${meu.vip ? '/beneficios' : '/vip'}">${coroaCheia} ${meu.vip ? 'MEUS BENEFÍCIOS VIP' : 'QUERO SER VIP'}</a>
     </header>
 
-    <h2 class="pr-titulo">Ser VIP vale a pena!</h2>
-    <div class="pr-grade">
-      <a class="pr-card" href="/cupons"><span class="rd-icone rd-icone-sacola"></span><strong>10% OFF</strong><small>Em um kit todos os meses</small></a>
-      <a class="pr-card" href="/beneficios"><span class="rd-icone rd-icone-cartao"></span><strong>50% OFF</strong><small>No próximo kit após comprar 10 elegíveis</small></a>
-      <a class="pr-card" href="/indicar"><span class="rd-icone rd-icone-megafone"></span><strong>Indique e ganhe</strong><small>Recompensas por indicações</small></a>
-      <a class="pr-card" href="/cupons"><span class="rd-icone rd-icone-coroa"></span><strong>Ofertas VIP</strong><small>Promoções e lançamentos exclusivos</small></a>
-    </div>
-
-    <img class="mh-foto-larga" src="/inicio/sorteio-presente.webp" alt="" loading="lazy" style="margin-top:26px">
-    <section class="mh-sorteio">
-      <p class="mh-selo">EM BREVE NO CLUBE VIP</p>
-      <h2>Sorteios de cabelos!</h2>
-      <p>Uma nova oportunidade de ganhar seu cabelo dos sonhos todos os meses.</p>
-      <p class="mh-sorteio-nota">Campanhas sujeitas à autorização e regulamento.</p>
-    </section>
-
-    <section class="mh-economia">
-      <h2>Olha quanto você economiza!</h2>
-      <div class="mh-eco-linha">
-        <img src="/inicio/modelo-topo.webp" alt="" loading="lazy">
-        <div class="mh-eco-precos">
-          <p class="mh-eco-normal">Preço normal<br><s>${h(brl(17999))}</s></p>
-          <p class="mh-eco-vip">PREÇO VIP<br><b>${h(brl(16199))}</b></p>
-          <p class="mh-eco-ganho">Economize ${h(brl(1800))}</p>
-        </div>
+    <section class="ap-ola">
+      <div class="ap-avatar" role="img" aria-label="Bonequinha Jessica Hair"></div>
+      <div>
+        <h1>Olá, ${primeiroNome}!</h1>
+        <p>${meu.vip ? 'Você é <b>VIP</b> — aproveite seus benefícios.' : 'Bem-vinda ao seu clube de beleza.'}</p>
       </div>
-      <p class="mh-eco-caixa">Com uma única compra elegível, você já economiza mais que o valor da mensalidade.</p>
-      <a class="mh-botao-magenta" href="/vip">QUERO MINHAS VANTAGENS</a>
     </section>
 
-    <section class="mh-fidelidade" aria-label="Cartão fidelidade VIP">
-      <h2>Cartão fidelidade VIP</h2>
-      <div class="mh-coracoes" role="img" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <p><b>${selos} de ${n} selos.</b> Após completar ${n} kits elegíveis, ganhe 50% OFF no próximo kit.</p>
+    <section class="lx-rastreio" style="margin-top:16px">
+      <h2>Onde está meu cabelo?</h2>
+      <p>Cole o código e acompanhe sua entrega em tempo real.</p>
+      <form id="lx-form-rastreio">
+        <input id="lx-codigo" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
+        <button type="submit">RASTREAR</button>
+      </form>
     </section>
 
-    <h2 class="pr-titulo">Tudo que você precisa, em um só lugar</h2>
-    <p class="mh-subtitulo">Sua central de atendimento gratuita.</p>
-    <nav class="pr-grade" aria-label="Central de atendimento gratuita">
+    <nav class="ap-atalhos" aria-label="Atalhos">
       ${[
-        ['/manual', 'Manual de cuidados', I.livro],
-        ['/suporte', 'Suporte ao cliente', I.suporte],
-        ['/rastreio', 'Rastrear pedido', I.caminhao],
-        ['/catalogo', 'Comprar cabelos', I.sacola],
-        ['/perguntas', 'Dúvidas frequentes', I.pergunta],
-        ['/pedidos', 'Meus pedidos', I.caixa],
-      ].map(([href, t, ic]) => `<a class="pr-card" href="${href}"><span class="pr-ic-circulo">${ic}</span><strong style="font-size:20px;color:#68003D">${t}</strong><small>Acesso gratuito</small></a>`).join('')}
+        ['/catalogo', 'Comprar', I.sacola], ['/cupons', 'Cupons', I.etiqueta],
+        ['/manual', 'Manual', I.livro], ['/pedidos', 'Pedidos', I.caixa],
+        ['/indicar', 'Indicar', I.pessoas], ['/suporte', 'Suporte', I.suporte],
+        ['/perguntas', 'Dúvidas', I.pergunta], ['/instalar', 'Instalar', I.baixar],
+      ].map(([href, t, ic]) => `<a href="${href}"><span>${ic}</span><small>${t}</small></a>`).join('')}
     </nav>
 
-    <a class="mh-instalar" href="/instalar">
-      <span class="mh-ic-plano">${icoCelular}</span>
-      <span class="mh-instalar-txt"><strong>Jessica Hair no seu celular</strong><small>Instale nosso aplicativo gratuitamente.</small></span>
-      <span class="mh-baixar">${I.baixar}</span>
-    </a>
+    <section class="ap-carteira">
+      <div class="ap-carteira-topo">
+        <span>${coroaCheia} Clube VIP</span>
+        <b>${meu.vip ? 'ATIVO' : preco + '/mês'}</b>
+      </div>
+      <div class="ap-carteira-grade">
+        <div><strong>10% OFF</strong><small>em um kit todo mês</small></div>
+        <div><strong>${selos}/${n}</strong><small>selos fidelidade</small></div>
+        <div><strong>50% OFF</strong><small>após ${n} kits</small></div>
+      </div>
+      <div class="rd-selos" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+      <a class="ap-carteira-btn" href="${meu.vip ? '/beneficios' : '/vip'}">${meu.vip ? 'Ver meus benefícios' : 'Conhecer o Clube VIP'} ${I.seta}</a>
+    </section>
+
+    <h2 class="ap-secao">Para você</h2>
+    <nav class="ap-lista" aria-label="Para você">
+      ${[
+        ['/catalogo', 'Cabelos com desconto no app', 'Seu cupom já vai aplicado na loja', I.sacola],
+        ['/manual', 'Manual de cuidados', '9 aulas para seu cabelo durar mais', I.livro],
+        ['/indicar', 'Indique e ganhe', 'Comissão pelas suas indicações', I.carteira],
+        ['/suporte', 'Suporte ao cliente', 'Fale com nossa equipe no WhatsApp', I.suporte],
+      ].map(([href, t, d, ic]) => `<a href="${href}"><span class="pr-ic-circulo">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="rd-seta">${I.seta}</span></a>`).join('')}
+    </nav>
 
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
+  document.querySelector('#lx-form-rastreio')?.addEventListener('submit', (e) => { e.preventDefault(); const cod = document.querySelector('#lx-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });
 }
 
 // ───── Meus pedidos ─────
@@ -1297,8 +1280,8 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/manual', 'Manual', I.livro], ['/vip', 'Clube VIP', I.coroa],
-  ['/suporte', 'Suporte', I.suporte], ['/instalar', 'Instalar', I.baixar],
+  ['/', 'Início', I.inicio], ['/pedidos', 'Pedidos', I.sacola], ['/vip', 'Clube VIP', I.coroa],
+  ['/suporte', 'Suporte', I.suporte], ['/conta', 'Perfil', I.pessoa],
 ];
 
 const ROTAS = [
