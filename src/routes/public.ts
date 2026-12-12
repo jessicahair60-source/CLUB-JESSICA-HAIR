@@ -171,8 +171,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const desconto = Number(vip_discount_cents) || 1000;
     const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
     const comFoto = cacheProdutos.lista.filter((p) => p.foto && (p.precoPromoCentavos ?? p.precoCentavos) > desconto);
-    // Um cabelo (preço a partir de R$ 100); sem isso, o mais caro com foto.
-    const p = comFoto.find((x) => (x.precoPromoCentavos ?? x.precoCentavos) >= 10000)
+    // O cabelo Bella (escolha da Jessica); sem ele, um cabelo a partir de R$ 100; sem isso, o mais caro com foto.
+    const semAc = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const p = comFoto.find((x) => /\bbella\b/.test(semAc(x.nome)))
+      ?? comFoto.find((x) => (x.precoPromoCentavos ?? x.precoCentavos) >= 10000)
       ?? comFoto.sort((a, b) => (b.precoPromoCentavos ?? b.precoCentavos) - (a.precoPromoCentavos ?? a.precoCentavos))[0];
     if (!p) return { produto: null };
     const preco = p.precoPromoCentavos ?? p.precoCentavos;

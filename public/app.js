@@ -337,7 +337,7 @@ function blocosVip(c, vip, meu, assinar, produto) {
     <section class="jc-bloco jv-economia">
       <h2 class="jc-h2">Veja quanto o seu cabelo pode sair</h2>
       <a class="jv-eco-linha" ${produto ? `href="${h(produto.link)}" target="_blank" rel="noopener"` : 'href="/catalogo"'}>
-        <img src="${produto ? h(produto.foto) : '/inicio/modelo-topo.webp'}" alt="" loading="lazy">
+        <img src="/inicio/cabelo-vip.webp" width="540" height="676" alt="Cabelo cacheado Jessica Hair" loading="lazy">
         <dl>
           ${produto ? `<dt class="jv-nome">${h(produto.nome)}</dt>` : ''}
           <dt>Preço normal</dt><dd class="jv-de">${h(brl(produto ? produto.precoCentavos : normal))}</dd>
