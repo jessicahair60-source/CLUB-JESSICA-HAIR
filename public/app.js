@@ -224,7 +224,7 @@ async function paginaInicio() {
   app.innerHTML = `
     <header class="rx-topo">
       <a class="rx-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
-      <div class="lx-logo rx-logo" role="img" aria-label="Jessica Hair Club"></div>
+      <a class="logo" href="/" aria-label="Jessica Hair Club, início"><span class="nome">Jessica Hair</span><span class="club">CLUB</span></a>
       <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
     </header>
 

@@ -2132,3 +2132,19 @@ body{background:linear-gradient(180deg,#FFF7FA,#FFF0F7) fixed!important}
 /* links e destaques */
 #app a:not(.botao):not([class]){color:var(--z-pink-d)}
 .chamada-vip .cv-btn{border-radius:14px}
+
+/* ═════ Logo única e minimalista em todos os topos (12/12/2026) ═════ */
+.topo .logo,.rx-topo .logo{display:flex;flex-direction:column;align-items:center;gap:0;text-decoration:none;color:#fff;line-height:1}
+.topo .logo .coroa,.ab-coroa{display:none!important}
+.topo .logo .nome,.rx-topo .logo .nome{font-family:'Great Vibes',cursive!important;font-style:normal!important;font-weight:400!important;font-size:30px!important;color:#fff!important;letter-spacing:0!important;background:none!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
+.topo .logo .club,.rx-topo .logo .club{font-family:'Montserrat',sans-serif!important;font-size:9.5px!important;font-weight:600!important;letter-spacing:.45em!important;padding-left:.45em;margin-top:2px;color:rgba(255,255,255,.9)!important;background:none!important;-webkit-text-fill-color:rgba(255,255,255,.9)!important}
+.rx-topo{padding-top:calc(14px + env(safe-area-inset-top))!important;padding-bottom:14px!important}
+.abertura{background:linear-gradient(180deg,#E86AB0 0%,#D2338E 45%,#B8286E 100%)!important}
+.ab-nome{color:#fff!important}
+.ab-club{color:rgba(255,255,255,.9)!important;font-weight:600!important;font-size:12px!important}
+.topo,.rx-topo{border-radius:0 0 22px 22px!important}
+/* Logo numa linha só: Jessica Hair CLUB */
+.topo .logo,.rx-topo .logo{flex-direction:row!important;align-items:baseline!important;gap:8px!important}
+.topo .logo .club,.rx-topo .logo .club{margin-top:0!important;padding-left:0!important;font-size:11px!important;letter-spacing:.32em!important}
+.abertura{flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:10px}
+.ab-club{padding-left:0!important}
