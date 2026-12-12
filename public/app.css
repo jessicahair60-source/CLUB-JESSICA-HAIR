@@ -1717,3 +1717,62 @@ body[data-tela=inicio]{background:#FFF4F9}
 .hv-seta{margin-left:auto;flex:none;color:#D9A64B}.hv-seta svg{width:18px;height:18px}
 body[data-tela=inicio] .h-rodape{margin-top:40px}
 .menu{background:linear-gradient(180deg,#D81B60,#A80F52)!important;border-top:2px solid #E7C27A}
+
+/* Início v3: textos da Jessica (12/12/2026) */
+.hv-vip-lista{display:flex;flex-direction:column;gap:12px}
+.hv-vip-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:22px;border:1.5px solid #F2D29A;background:linear-gradient(180deg,#fff,#FFF7FA);text-decoration:none;color:inherit;font:inherit;box-shadow:0 14px 26px -22px rgba(122,12,62,.6)}
+.hv-vip-item .hv-ic{width:52px;height:52px;border-radius:17px}
+.hv-txt{flex:1;min-width:0}
+.hv-txt strong{display:block;color:#7A0C3E;font-size:15.5px;line-height:1.25}
+.hv-txt small{display:block;margin-top:3px;color:#9A4A72;font-size:13.5px;line-height:1.4}
+.hv-fim{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#FCE4EF;color:#C2185B}
+.hv-fim svg{width:14px;height:14px}
+.hv-preco{text-align:center}
+.hv-preco-rotulo{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:20px;color:#FFE9B0}
+.hv-preco-valor{margin:6px 0 0;font-size:40px;font-weight:800;line-height:1.1;color:#fff}
+.hv-preco-valor small{font-size:16px;font-weight:600;color:#FFD6EA;margin-left:4px}
+.hv-cartao-btn svg:first-child{width:22px;height:14px}
+.hv-gratis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hv-gratis a{display:flex;flex-direction:column;gap:8px;padding:18px 16px;border-radius:24px;background:#fff;border:1.5px solid #F7D3E3;text-decoration:none;box-shadow:0 16px 28px -22px rgba(122,12,62,.55)}
+.hv-gratis .hv-ic{margin-bottom:4px}
+.hv-gratis strong{color:#7A0C3E;font-size:15px;line-height:1.25}
+.hv-gratis small{color:#9A4A72;font-size:13px;line-height:1.4}
+
+/* Início v4: estrutura do modelo da Jessica (12/12/2026) */
+.hv-h2{margin:0;color:#6B0A3A;font-size:clamp(25px,7vw,30px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.hv-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hv-cards > :last-child:nth-child(odd){grid-column:1/-1}
+.hv-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 14px 20px;border-radius:24px;background:#fff;border:1px solid #F6DCE8;text-decoration:none;color:inherit;font:inherit;box-shadow:0 14px 28px -24px rgba(122,12,62,.55)}
+.hv-card strong{color:#7A0C3E;font-size:16px;font-weight:800;line-height:1.2}
+.hv-card small{color:#9A4A72;font-size:13.5px;line-height:1.4}
+.hv-card .hv-ic{margin-bottom:6px}
+.hv-ic-suave{width:64px!important;height:64px!important;border-radius:50%!important;background:#FCE4EF;color:#B0144F}
+.hv-ic-suave svg{width:30px!important;height:30px!important}
+.hv-sorteio{margin-top:22px;border-radius:24px;overflow:hidden;background:#5E0B34;color:#fff;box-shadow:0 20px 34px -24px rgba(74,6,40,.8)}
+.hv-sorteio img{width:100%;height:auto;display:block;aspect-ratio:460/227;object-fit:cover}
+.hv-sorteio div{padding:20px 22px 22px}
+.hv-kicker{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#F3C97A}
+.hv-sorteio h3{margin:8px 0 6px;font-size:27px;font-weight:800;line-height:1.1}
+.hv-sorteio p{margin:0;font-size:15.5px;color:#FFE3F0}
+.hv-sorteio small{display:block;margin-top:10px;color:#F3C97A;font-size:13.5px}
+.hv-economia{margin-top:22px;padding:22px 20px;border-radius:24px;background:#fff;border:1px solid #F6DCE8;box-shadow:0 14px 28px -24px rgba(122,12,62,.55)}
+.hv-economia h3{margin:0 0 16px;color:#6B0A3A;font-size:22px;font-weight:800}
+.hv-economia-linha{display:flex;gap:16px;align-items:center}
+.hv-economia-linha img{width:42%;flex:none;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:#FCE4EF}
+.hv-economia-linha div{display:flex;flex-direction:column;gap:2px}
+.hv-de{color:#9A4A72;font-size:14px}
+.hv-economia s{color:#9A4A72;font-size:18px;font-weight:700}
+.hv-por{margin-top:8px;color:#C2185B;font-size:13px;font-weight:800;letter-spacing:.04em}
+.hv-economia strong{color:#B0144F;font-size:30px;font-weight:800;line-height:1.1}
+.hv-economia em{font-style:normal;color:#1E8E5A;font-weight:700;font-size:15px;margin-top:4px}
+.hv-economia-nota{margin:18px 0 0;padding:14px 16px;border-radius:18px;background:#FDF0F6;color:#6B0A3A;text-align:center;font-weight:600;font-size:14.5px;line-height:1.45}
+.hv-btn-rosa{display:block;margin-top:16px;padding:16px;border-radius:18px;text-align:center;text-decoration:none;color:#fff;font-weight:800;letter-spacing:.02em;background:linear-gradient(180deg,#C2185B,#9E1150)}
+.hv-cartao-txt{margin:14px 0 0;text-align:center;color:#FFE3F0;font-size:14.5px}
+.hv-cartao-txt b{color:#FFE9B0}
+.hv-instalar{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px;border-radius:24px;background:#fff;border:1px solid #F6DCE8;text-decoration:none;box-shadow:0 14px 28px -24px rgba(122,12,62,.55)}
+.hv-instalar .hv-ic-suave{width:52px!important;height:52px!important}
+.hv-instalar .hv-ic-suave svg{width:26px!important;height:26px!important}
+.hv-instalar strong{display:block;color:#7A0C3E;font-size:16px;font-weight:800}
+.hv-instalar small{display:block;margin-top:2px;color:#9A4A72;font-size:13.5px}
+.hv-instalar .hv-seta{color:#C2185B}.hv-instalar .hv-seta svg{width:22px;height:22px}
+.hv-economia-linha img{width:140px;height:186px;max-width:none;aspect-ratio:auto}
