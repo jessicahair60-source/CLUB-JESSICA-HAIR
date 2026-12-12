@@ -1597,3 +1597,8 @@ a{color:#C2185B}
 .pr-ic-circulo{width:76px;height:76px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF0F7,#FFC7E3);display:grid;place-items:center;color:#B5005A;border:1.5px solid #D4AF70}
 .pr-ic-circulo svg{width:36px;height:36px}
 @media(min-width:640px){.pr-topo{margin:16px auto 0;border-radius:32px;max-width:560px}}
+.pr-card .rd-icone{display:block}
+.mh-botao-magenta{background:linear-gradient(135deg,#8A0E45,#5E0B34)!important;border:1.5px solid #D4AF70;color:#FFE9A8!important}
+.ab-coroa{color:#FFE9A8!important;width:54px;height:34px}
+.ab-nome{color:#FFF0F7!important;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:34px}
+.ab-club{color:#FFE9A8!important;letter-spacing:.5em}

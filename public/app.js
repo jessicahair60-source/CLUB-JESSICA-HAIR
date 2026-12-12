@@ -250,7 +250,7 @@ async function paginaInicio() {
     <section class="mh-fidelidade" aria-label="Cartão fidelidade VIP">
       <h2>Cartão fidelidade VIP</h2>
       <div class="mh-coracoes" role="img" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
-      <p>Após completar ${n} kits elegíveis, ganhe 50% OFF no próximo kit.</p>
+      <p><b>${selos} de ${n} selos.</b> Após completar ${n} kits elegíveis, ganhe 50% OFF no próximo kit.</p>
     </section>
 
     <h2 class="pr-titulo">Tudo que você precisa, em um só lugar</h2>
