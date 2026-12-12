@@ -586,8 +586,9 @@ const RT_STATUS = {
 };
 const RT_ETAPAS = ['Postado', 'Em trânsito', 'Saiu para entrega', 'Entregue'];
 
-// Mensagem humanizada da etapa atual: aparece uma única vez, abaixo do status.
-// O histórico continua mostrando somente status, local, data e horário originais.
+// Mensagem humanizada de cada movimentação: entra no lugar do texto frio da
+// transportadora na linha do tempo (ex.: "Objeto postado" vira o título da
+// etapa + a mensagem dela), mantendo local, data e horário originais.
 const RT_CATEGORIAS = {
   preparacao: {
     titulo: 'Pedido em preparação', icone: 'caixa',
@@ -791,9 +792,6 @@ async function paginaRastreio() {
             : r.previsao ? `<small>Previsão de entrega: ${h(dataPrevisao(r.previsao))}</small>` : ''}
           </span>
         </div>
-        <div class="rt-mensagem">
-          ${mensagens.map((texto) => `<p>${h(texto)}</p>`).join('')}
-        </div>
         <ol class="rt-etapas" aria-label="${etapa === 0 ? 'Preparação, antes da postagem' : `Etapa ${etapa} de 4: ${h(RT_ETAPAS[etapa - 1])}`}">
           ${RT_ETAPAS.map((nome, i) => `
           <li class="${i + 1 < etapa ? 'feita' : i + 1 === etapa ? `atual${r.status === 'problema' ? ' problema' : ''}` : ''}">
@@ -802,13 +800,18 @@ async function paginaRastreio() {
         </ol>
         <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>
         ${ultima ? `<small>Última atualização: ${h(dataRastreio(ultima))}</small>` : ''}</div>
-        ${descricaoOriginal ? `<p class="rt-original"><span>Status informado:</span> <strong>${h(descricaoOriginal)}</strong>${eventoAtual.local ? ` · ${h(eventoAtual.local)}` : ''}${eventoAtual.data ? ` · ${h(dataRastreio(eventoAtual.data))}` : ''}</p>` : ''}
-        <ol class="linha-tempo">${r.eventos.map((ev, i) => `
+        <ol class="linha-tempo">${r.eventos.map((ev, i) => {
+          const det = RT_CATEGORIAS[ev.categoria];
+          const tituloEv = det?.titulo || ev.descricao;
+          const msgsEv = det ? det.mensagem(r.transportadora === 'correios') : [];
+          return `
           <li class="${i === 0 ? 'atual' : ''}">
-            <strong>${h(ev.descricao)}</strong>
-            ${ev.local ? `<span>${h(ev.local)}</span>` : ''}
+            <strong>${h(tituloEv)}</strong>
+            ${msgsEv.map((texto) => `<span class="rt-ev-msg">${h(texto)}</span>`).join('')}
+            ${ev.local && ev.local !== '-BR' ? `<span>${h(ev.local)}</span>` : ''}
             <small>${h(dataRastreio(ev.data))}</small>
-          </li>`).join('')}</ol>
+          </li>`;
+        }).join('')}</ol>
       </div>
       <div class="rt-banners">${bannersRastreio(categoria, c)}</div>`;
       return;

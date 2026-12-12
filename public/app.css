@@ -1444,3 +1444,6 @@ h2.secao {
   .rt-banner-ic svg { width: 23px; height: 23px; }
   .rt-banner-txt strong { font-size: 19px; }
 }
+
+.linha-tempo .rt-ev-msg { font-size: 14px; line-height: 1.5; color: var(--texto-suave); }
+.linha-tempo li.atual .rt-ev-msg { color: var(--texto); }

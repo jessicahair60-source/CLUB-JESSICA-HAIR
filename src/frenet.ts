@@ -4,7 +4,7 @@
  * A cliente só sabe o código de rastreio, então tentamos os serviços da loja em ordem
  * (FRENET_SERVICOS no .env) até um deles devolver movimentação.
  */
-export interface EventoRastreio { data: string; local: string; descricao: string }
+export interface EventoRastreio { data: string; local: string; descricao: string; categoria?: CategoriaRastreio }
 export type StatusRastreio = 'preparacao' | 'postado' | 'em_transito' | 'saiu_para_entrega' | 'entregue' | 'problema';
 /** Categoria detalhada usada para a mensagem humanizada exibida uma única vez. */
 export type CategoriaRastreio =
@@ -248,7 +248,10 @@ export async function rastrearFrenet(
     const j = (await r.json().catch(() => ({}))) as TrackingResponse;
     const eventos = ordenarEventos((j.TrackingEvents ?? [])
       .filter((e) => e && (e.EventDescription || e.EventDateTime))
-      .map((e) => ({ data: String(e.EventDateTime ?? ''), local: String(e.EventLocation ?? '').trim(), descricao: String(e.EventDescription ?? '').trim() })));
+      .map((e) => {
+        const descricao = String(e.EventDescription ?? '').trim();
+        return { data: String(e.EventDateTime ?? ''), local: String(e.EventLocation ?? '').trim(), descricao, categoria: classificarEventoDetalhado(descricao) ?? 'desconhecido' as CategoriaRastreio };
+      }));
     if (eventos.length) {
       const previsao = previsaoDaResposta(j);
       const { status, etapa, categoria, descricaoAtual } = classificarRastreio(eventos, { previsao });

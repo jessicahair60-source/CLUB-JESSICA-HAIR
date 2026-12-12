@@ -42,7 +42,7 @@ describe('rastreio pela Frenet', () => {
     const app = await montar('tok-secreto', falso);
     const r = await app.inject({ url: '/api/rastreio/ab 123456789 br', headers: await cliente(app) });
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toEqual({ ativo: true, codigo: 'AB123456789BR', encontrado: true, servico: 'SEDEX', status: 'postado', etapa: 1, categoria: 'postado', transportadora: 'correios', descricaoAtual: 'Objeto postado', ultimaAtualizacao: '10/12/2026 14:30', eventos: [{ data: '10/12/2026 14:30', local: 'Divinópolis - MG', descricao: 'Objeto postado' }] });
+    expect(r.json()).toEqual({ ativo: true, codigo: 'AB123456789BR', encontrado: true, servico: 'SEDEX', status: 'postado', etapa: 1, categoria: 'postado', transportadora: 'correios', descricaoAtual: 'Objeto postado', ultimaAtualizacao: '10/12/2026 14:30', eventos: [{ data: '10/12/2026 14:30', local: 'Divinópolis - MG', descricao: 'Objeto postado', categoria: 'postado' }] });
     expect(chamadas.map((c) => c.corpo.ShippingServiceCode)).toEqual(['03298', '03220']);
     expect(chamadas.every((c) => c.token === 'tok-secreto' && c.corpo.TrackingNumber === 'AB123456789BR')).toBe(true);
   });
