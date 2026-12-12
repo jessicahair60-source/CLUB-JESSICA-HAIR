@@ -49,8 +49,39 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       loyaltyDiscountPercent: s.loyalty_discount_percent,
       loyaltyStampsRequired: s.loyalty_stamps_required,
       // A assinatura só abre quando um provedor de pagamento estiver configurado (etapa 2).
-      subscriptionsOpen: false,
+      subscriptionsOpen: Boolean(env.KIWIFY_CHECKOUT_URL),
+      checkoutUrl: env.KIWIFY_CHECKOUT_URL || null,
     };
+  });
+
+
+  // Webhook Kiwify: pagou/renovou ativa VIP; cancelou/atrasou/estornou encerra.
+  app.post('/api/webhooks/kiwify', async (req, reply) => {
+    const body: any = req.body || {};
+    const token = String(body.token || req.headers['x-kiwify-token'] || '');
+    if (env.KIWIFY_WEBHOOK_TOKEN && token !== env.KIWIFY_WEBHOOK_TOKEN) return reply.code(401).send({ erro: 'token inválido' });
+    const evento = String(body.webhook_event_type || body.event || '').toLowerCase();
+    const email = String(body.Customer?.email || body.customer?.email || body.email || '').trim().toLowerCase();
+    const fone = String(body.Customer?.mobile || body.customer?.mobile || '').replace(/\D/g, '');
+    const pedido = String(body.order_id || body.id || body.Subscription?.id || '');
+    if (!email && !fone) return { ok: true, ignorado: 'sem cliente' };
+    const u = await db.query<any>(
+      `select id from users where deleted_at is null and (lower(email)=$1 or ($2 <> '' and phone like '%' || right($2, 11))) limit 1`, [email, fone]);
+    if (!u.rows[0]) return { ok: true, ignorado: 'cliente não encontrado' };
+    const userId = u.rows[0].id;
+    const aprovado = /order_approved|subscription_renewed|approved|paid/.test(evento);
+    const encerrado = /subscription_canceled|subscription_late|order_refunded|chargeback|cancel|refund|late/.test(evento);
+    if (aprovado) {
+      await db.query(`update subscriptions set status='encerrada', updated_at=now() where user_id=$1 and status in ('pendente','inadimplente')`, [userId]);
+      await db.query(
+        `insert into subscriptions (user_id, provider, provider_subscription_id, status, amount_cents, current_period_end, next_charge_at)
+         values ($1,'kiwify',$2,'ativa',1490, now() + interval '32 days', now() + interval '30 days')
+         on conflict (provider, provider_subscription_id) do update set status='ativa', current_period_end=now() + interval '32 days', next_charge_at=now() + interval '30 days', canceled_at=null, updated_at=now()`,
+        [userId, pedido || `kiwify-${userId}`]);
+    } else if (encerrado) {
+      await db.query(`update subscriptions set status='cancelada', canceled_at=now(), updated_at=now() where user_id=$1 and provider='kiwify' and status in ('ativa','pendente','inadimplente')`, [userId]);
+    }
+    return { ok: true };
   });
 
   app.get('/api/clube/progresso', logada, async () => {

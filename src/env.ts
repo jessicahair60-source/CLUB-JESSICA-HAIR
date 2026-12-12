@@ -30,6 +30,8 @@ const schema = z.object({
   NUVEMSHOP_LOJA_URL: z.string().default('https://www.jessicahair.com.br'),
   /** De quantos em quantos minutos o app busca pedidos novos na Nuvemshop (0 desliga). */
   NUVEMSHOP_SYNC_MINUTOS: z.coerce.number().int().min(0).default(15),
+  KIWIFY_CHECKOUT_URL: z.string().default('https://pay.kiwify.com.br/fg5tGb3'),
+  KIWIFY_WEBHOOK_TOKEN: z.string().default(''),
 });
 
 export type Env = z.infer<typeof schema>;
