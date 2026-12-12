@@ -196,7 +196,7 @@ async function paginaInicio() {
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   app.innerHTML = `
-    <header class="lx-topo">
+    <div class="jh-home"><header class="lx-topo">
       <div class="lx-barra">
         <details class="rd-lateral">
           <summary aria-label="Abrir menu">${I.menuHamburguer}</summary>
@@ -219,22 +219,13 @@ async function paginaInicio() {
       </section>
     </header>
 
-    <section class="lx-rastreio">
-      <h2>Onde está meu cabelo?</h2>
-      <p>Cole o código de rastreio e acompanhe cada etapa da sua entrega.</p>
-      <form id="lx-form-rastreio">
-        <input id="lx-codigo" inputmode="text" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
-        <button type="submit">RASTREAR</button>
-      </form>
-      <div class="lx-etapas"><span>● Postado</span><span>● A caminho</span><span>○ Saiu p/ entrega</span><span>○ Entregue</span></div>
-    </section>
-
     <section class="lx-vip" style="margin-top:26px">
       <h2>Vem ser VIP e ganhe:</h2>
       <div class="rd-vip-grade">
-        <a class="rd-vip-card" href="/cupons"><span class="rd-icone rd-icone-sacola"></span><strong>Descontos nas compras</strong><small>Descontos exclusivos em todas as suas compras.</small></a>
-        <a class="rd-vip-card" href="/beneficios"><span class="rd-icone rd-icone-cartao"></span><strong>Cartão fidelidade com prêmios</strong><small>Acumule compras e desbloqueie recompensas.</small></a>
-        <a class="rd-vip-card" href="/indicar"><span class="rd-icone rd-icone-megafone"></span><strong>Seja influencer Jessica Hair</strong><small>Ganhe comissões pelas suas indicações.</small></a>
+        <a class="rd-vip-card" href="/cupons"><span class="jh-icon">${icoPorcento}</span><strong>Descontos nas compras</strong><small>Economize ${h(brl(c.vipDiscountCents || 1000))} por kit elegível, em até ${h(c.vipKitsPorMes || 2)} kits por mês.</small></a>
+        <button type="button" class="rd-vip-card" data-beneficio="fidelidade"><span class="jh-icon">${icoSelo}</span><strong>Cartão fidelidade</strong><small>${h(BENEFICIOS(c).find(b => b.id === 'fidelidade').curto)}.</small></button>
+        <a class="rd-vip-card" href="/indicar"><span class="jh-icon">${I.pessoas}</span><strong>Seja influencer</strong><small>Ganhe ${h(brl(c.referralCommissionCents || 1000))} por cabelo indicado e receba via Pix.</small></a>
+        <button type="button" class="rd-vip-card" data-beneficio="sorteio"><span class="jh-icon">${I.presente}</span><strong>Sorteio mensal</strong><small>Concorra a cabelos em campanhas futuras, sujeitas à autorização e regulamento.</small></button>
       </div>
       ${meu.vip
         ? `<div class="rd-preco"><span>Você já é VIP</span><a class="rd-btn-ouro" href="/beneficios">${coroaCheia} MEUS BENEFÍCIOS</a></div>`
@@ -248,7 +239,17 @@ async function paginaInicio() {
         <p>Divulgue nossos cabelos e ganhe comissões pelas vendas realizadas através das suas indicações.</p>
         <a class="rd-btn-ouro" href="/indicar">QUERO SER INFLUENCER</a>
       </div>
-      <div class="lx-bonequinha" style="border-radius:22px" role="img" aria-label="Bonequinha oficial Jessica Hair"></div>
+      
+    </section>
+
+    <section class="lx-rastreio">
+      <h2>Onde está meu cabelo?</h2>
+      <p>Cole o código de rastreio e acompanhe cada etapa da sua entrega.</p>
+      <form id="lx-form-rastreio">
+        <input id="lx-codigo" inputmode="text" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
+        <button type="submit">RASTREAR</button>
+      </form>
+      
     </section>
 
     <h2 class="rd-central-titulo">Sua central de beleza</h2>
@@ -264,12 +265,12 @@ async function paginaInicio() {
       ].map(([href, t, d, ic]) => `<a class="rd-central-card" href="${href}"><span class="rd-central-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="rd-seta">${I.seta}</span></a>`).join('')}
     </nav>
 
-    <img class="mh-foto-larga" src="/inicio/sorteio-presente.webp" alt="" loading="lazy">
+
     <section class="mh-sorteio">
       <p class="mh-selo">EM BREVE NO CLUBE VIP</p>
       <h2>Sorteios de cabelos!</h2>
       <p>Uma nova oportunidade de ganhar seu cabelo dos sonhos todos os meses.</p>
-      <p class="mh-sorteio-nota">Campanhas sujeitas à autorização e regulamento.</p>
+      <p class="mh-sorteio-nota">Campanhas sujeitas à autorização e regulamento.</p><div id="jh-sorteio-progresso"></div>
     </section>
 
     <a class="mh-instalar" href="/instalar">
@@ -278,7 +279,8 @@ async function paginaInicio() {
       <span class="mh-baixar">${I.baixar}</span>
     </a>
 
-    <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
+    <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer></div>`;
+  progressoSorteio(document.querySelector('#jh-sorteio-progresso'));
   document.querySelector('#lx-form-rastreio')?.addEventListener('submit', (e) => { e.preventDefault(); const cod = document.querySelector('#lx-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });
 }
 
