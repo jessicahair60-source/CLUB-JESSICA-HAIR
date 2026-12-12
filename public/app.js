@@ -213,11 +213,11 @@ async function paginaInicio() {
   const pct = c.loyaltyDiscountPercent || 50;
   const B = blocosVip(c, vip, meu, '/vip');
   app.innerHTML = `
+    <header class="jc-barra">
+      <a class="jc-icone" href="/pedidos" aria-label="Notificações">${I.sino}</a>
+      <a class="jc-icone" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
+    </header>
     <section class="hv-hero">
-      <div class="hv-hero-acoes">
-        <a class="hv-btn-topo" href="/pedidos" aria-label="Notificações">${I.sino}</a>
-        <a class="hv-btn-topo" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
-      </div>
       <a class="hv-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. ${vip ? 'Ver meus benefícios' : 'Quero ser VIP'}">
         <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
       </a>

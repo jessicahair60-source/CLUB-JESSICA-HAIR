@@ -1949,3 +1949,5 @@ body[data-tela=inicio] .h-rodape p{font-size:12px;font-weight:500;letter-spacing
 .menu a[aria-current=page]{font-weight:700}
 .menu a[aria-current=page]::before{display:none!important}
 .jc-mt{margin-top:14px}
+.jc-barra{display:flex;justify-content:flex-end;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+body[data-tela=inicio] .hv-hero{padding-top:0}
