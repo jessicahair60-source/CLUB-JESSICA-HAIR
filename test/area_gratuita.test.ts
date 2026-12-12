@@ -35,3 +35,19 @@ describe('catálogo', () => {
     expect(r.json().storeUrl).toBe('https://adm.jrferramentas.com/jessicahair');
   });
 });
+
+describe('avisos (sino do topo)', () => {
+  it('pede login, mostra os avisos da cliente e do grupo dela, e marca como lidos', async () => {
+    expect((await ctx.app.inject({ url: '/api/avisos' })).statusCode).toBe(401);
+    const h = await cliente(ctx.app, '37966665555');
+    const eu = (await ctx.app.inject({ url: '/api/auth/eu', headers: h })).json();
+    const uid = eu.usuario?.id ?? eu.id ?? (await ctx.db.query(`select id from users where whatsapp like '%37966665555'`)).rows[0].id;
+    await ctx.db.query(`insert into notifications (segment, title, body) values ('todas', 'Para todas', 'a'), ('vip', 'Só VIP', 'b')`);
+    await ctx.db.query(`insert into notifications (user_id, title, body) values ($1, 'Só sua', 'c')`, [uid]);
+    const lista = (await ctx.app.inject({ url: '/api/avisos', headers: h })).json().avisos;
+    expect(lista.map((x: any) => x.titulo).sort()).toEqual(['Para todas', 'Só sua']);
+    expect(lista.every((x: any) => !x.lido)).toBe(true);
+    await ctx.app.inject({ method: 'POST', url: '/api/avisos/lidos', headers: h, payload: {} });
+    expect((await ctx.app.inject({ url: '/api/avisos', headers: h })).json().avisos.every((x: any) => x.lido)).toBe(true);
+  });
+});

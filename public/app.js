@@ -4,6 +4,8 @@
 // ───────────── Ícones (traço) ─────────────
 const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const I = {
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 'stroke-width="2.2"'),
+  sino: svg('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M12 3v2"/>'),
   inicio: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>'),
   livro: svg('<path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/>'),
   suporte: svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4" height="6" rx="1.5"/><rect x="17.5" y="13" width="4" height="6" rx="1.5"/><path d="M19.5 19c0 1.5-2 2.5-5 2.5H12"/>'),
@@ -183,70 +185,76 @@ const icoEstrela = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const icoCartao = '<svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="38" height="24" rx="4" transform="rotate(-12 23 18)"/><path d="M23 24s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.7 3.2 3.2 0 0 1 6 1.7C29 20.4 23 24 23 24z" fill="currentColor" stroke="none"/><path d="M9 20l4-1M33 15l4-1"/></svg>';
 
 // Página inicial: modelo final enviado pela Jessica em 10/12/2026 ("quero exatamente esse").
+// Ícones de linha da "Sua central de beleza" (traço vinho → rosa, como no modelo)
+const icoCentral = (corpo) => `<svg viewBox="0 0 48 48" fill="none" stroke="url(#v-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="v-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#68003D"/><stop offset="1" stop-color="#D81B72"/></linearGradient></defs>${corpo}</svg>`;
+const CENTRAL = [
+  ['/manual', 'Manual de cuidados', 'Aprenda a cuidar do seu cabelo e aumentar sua durabilidade.', icoCentral('<path d="M4 11c6-3 13-3 20 1.5C31 8 38 8 44 11v26c-6-3-13-3-20 1.5C17 34 10 34 4 37z"/><path d="M24 12.5v26"/><path d="M9 16c4-1 8-.6 11 1M9 22c4-1 8-.6 11 1M28 17c3-1.6 7-2 11-1M28 23c3-1.6 7-2 11-1"/>')],
+  ['/rastreio', 'Rastrear pedidos', 'Acompanhe todas as etapas da sua entrega.', icoCentral('<path d="M16 13h18v20H16zM34 19h6l5 6v8h-11"/><circle cx="21" cy="35" r="4"/><circle cx="39" cy="35" r="4"/><path d="M3 17h9M5 23h7M7 29h5"/>')],
+  ['/catalogo', 'Produtos recomendados', 'Descubra os produtos ideais para o seu cabelo.', `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="v-ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4DDA8"/><stop offset=".55" stop-color="#D4AF70"/><stop offset="1" stop-color="#A97C3A"/></linearGradient></defs><path fill="url(#v-ouro)" d="M18 10c1.6 9 4.4 12 13 14-8.6 2-11.4 5-13 14-1.6-9-4.4-12-13-14 8.6-2 11.4-5 13-14z"/><path fill="#D81B72" d="M36 4c.8 4.6 2.2 6 6.6 7-4.4 1-5.8 2.4-6.6 7-.8-4.6-2.2-6-6.6-7 4.4-1 5.8-2.4 6.6-7z"/></svg>`],
+  ['/perguntas', 'Dúvidas frequentes', 'Encontre respostas para suas principais dúvidas.', icoCentral('<path d="M24 6c10 0 18 7 18 16s-8 16-18 16c-2.4 0-4.6-.4-6.6-1.1L8 42l2.6-8C7.8 31 6 26.8 6 22 6 13 14 6 24 6z"/><path d="M19.5 18a4.6 4.6 0 1 1 6.4 4.2c-1.3.6-1.9 1.6-1.9 3v.8"/><circle cx="24" cy="31.5" r=".6" fill="#D81B72"/>')],
+  ['/suporte', 'Suporte ao cliente', 'Precisa de ajuda? Fale com nossa equipe.', icoCentral('<path d="M9 27v-4a15 15 0 0 1 30 0v4"/><rect x="5" y="25" width="8" height="12" rx="3"/><rect x="35" y="25" width="8" height="12" rx="3"/><path d="M39 37c0 4-4 6-10 6h-3"/><circle cx="24" cy="43" r="2.4" fill="#D81B72"/>')],
+];
+
 async function paginaInicio() {
   const [c, meu] = await Promise.all([
     config(),
     api('/api/clube/meu').catch(() => ({ vip: false, selos: 0, selosNecessarios: 10 })),
   ]);
-  const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
-  const pct = c.loyaltyDiscountPercent || 50;
-  const selos = Math.min(meu.selos || 0, n);
+  const nome = USUARIO?.name ? primeiroNome(USUARIO.name) : '';
+  const [reais, centavos] = brl(c.vipPriceCents || 1490).replace('R$', '').trim().split(',');
   app.innerHTML = `
-    <section class="r-hero">
-      <img class="r-hero-foto" src="${h(c.heroUrl || '/inicio/r-topo.webp')}" alt="">
-      <div class="r-hero-texto">
-        <span class="r-coroa">${I.coroa}</span>
-        <p class="r-clube">CLUBE VIP</p>
-        <p class="r-marca">Jessica Hair <span>${coracao}</span></p>
-        <p class="r-sub">${USUARIO?.name ? `Olá, ${h(primeiroNome(USUARIO.name))}! ` : ''}Vantagens exclusivas para nossas clientes!</p>
+    <section class="v-boas" aria-label="Boas-vindas">
+      <img class="v-personagem" src="/inicio/v-personagem.webp" alt="Personagem da Jessica Hair sorrindo">
+      <svg class="v-coracao" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="v-ouro2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4DDA8"/><stop offset=".6" stop-color="#D4AF70"/><stop offset="1" stop-color="#A97C3A"/></linearGradient></defs><path fill="none" stroke="url(#v-ouro2)" stroke-width="5" stroke-linecap="round" d="M14 124C30 92 48 70 60 40 70 16 100 4 112 22c10 16-6 34-26 46M60 40C54 22 36 10 22 18 6 28 18 50 36 58"/></svg>
+      <div class="v-boas-txt">
+        ${nome ? `<p class="v-ola">Olá, <span>${h(nome)}!</span></p>` : '<p class="v-ola">Olá!</p>'}
+        <p class="v-bemvinda">Bem-vinda ao</p>
+        <h1 class="v-titulo">Clube VIP da Jessica Hair</h1>
+        <p class="v-frase">Vantagens exclusivas para você que ama trocar de cabelo!</p>
       </div>
     </section>
 
-    <nav class="r-grade" aria-label="Atalhos">
-      ${[
-        ['/catalogo', 'Ofertas Exclusivas', I.etiqueta],
-        ['/lancamentos', 'Lançamentos', icoEstrela],
-        ['#sorteio', 'Sorteio Mensal', I.presente],
-        ['/cupons', 'Cupons de Desconto', icoPorcento],
-        ['/pedidos', 'Meus Pedidos', I.caixa],
-        ['/rastreio', 'Rastrear Pedido', I.caminhao],
-        ['/favoritos', 'Favoritos', coracao],
-        ['/suporte', meu.vip ? 'Suporte VIP' : 'Suporte', I.suporte],
-      ].map(([href, t, ic]) => href === '#sorteio'
-        ? `<button type="button" data-beneficio="sorteio"><span class="ic">${ic}</span><strong>${t}</strong></button>`
-        : `<a href="${href}"><span class="ic">${ic}</span><strong>${t}</strong></a>`).join('')}
-    </nav>
-    <div class="r-faixas">
-      <a href="/manual">${I.livro} Manual de cuidados</a>
-      <a href="/indicar">${I.pessoas} Indique e ganhe</a>
-    </div>
-
     ${meu.vip ? `
-    ${cartaoVip(meu)}
-    <a class="r-banner" href="/catalogo">
-      <span class="r-banner-txt"><strong>Você é VIP</strong><em>aproveite</em><span class="r-banner-btn">COMPRAR COM DESCONTO ${I.seta}</span></span>
-      <img src="/inicio/r-presentes.webp" alt="">
-    </a>` : `
-    <a class="r-banner" href="/vip">
-      <span class="r-banner-txt"><strong>Seja VIP</strong><em>por ${h(brl(c.vipPriceCents))}/mês</em><span class="r-banner-btn">QUERO SER VIP ${I.seta}</span></span>
-      <img src="/inicio/r-presentes.webp" alt="">
-    </a>`}
+    <section class="v-painel v-ativo" aria-labelledby="v-ativo-t">
+      <h2 class="v-painel-titulo" id="v-ativo-t">Seus benefícios VIP</h2>
+      ${cartaoVip(meu)}
+      <div class="v-cards">
+        <a class="v-card" href="/cupons"><img src="/inicio/v-bolsa.webp" alt=""><strong>Meu cupom de desconto</strong><span>Use nas suas compras deste mês.</span></a>
+        <a class="v-card" href="/conta"><img src="/inicio/v-cartao.webp" alt=""><strong>Cartão fidelidade</strong><span>Veja seus selos e recompensas.</span></a>
+        <a class="v-card" href="/indicar"><img src="/inicio/v-megafone.webp" alt=""><strong>Influencer Jessica Hair</strong><span>Seu link, suas indicações e seu saldo.</span></a>
+      </div>
+    </section>` : `
+    <section class="v-painel" aria-labelledby="v-vip-t">
+      <h2 class="v-painel-titulo" id="v-vip-t">Vem ser VIP e ganhe:</h2>
+      <div class="v-cards">
+        <button class="v-card" type="button" data-beneficio="ofertas"><img src="/inicio/v-bolsa.webp" alt=""><strong>Descontos nas compras</strong><span>Tenha acesso a descontos exclusivos nas suas compras.</span></button>
+        <button class="v-card" type="button" data-beneficio="fidelidade"><img src="/inicio/v-cartao.webp" alt=""><strong>Cartão fidelidade com prêmios</strong><span>Acumule compras e desbloqueie recompensas especiais.</span></button>
+        <a class="v-card" href="/indicar"><img src="/inicio/v-megafone.webp" alt=""><strong>Seja influencer Jessica Hair</strong><span>Divulgue nossos produtos e ganhe comissões pelas suas indicações.</span></a>
+      </div>
+      <div class="v-preco">
+        <span class="v-preco-tudo">Tudo isso por apenas</span>
+        <span class="v-preco-valor"><b>R$ ${h(reais)},${h(centavos)}</b><small>/mês</small></span>
+        <a class="v-botao-ouro" href="/vip">${I.coroa} QUERO SER VIP</a>
+      </div>
+    </section>`}
 
-    <h2 class="r-titulo">Nossas Categorias</h2>
-    <div class="r-categorias">
-      ${[['/inicio/r-cat-bio.webp', 'Cabelos Bio Humano Russo'], ['/inicio/r-cat-lace.webp', 'Laces Frontais'], ['/inicio/r-cat-rabo.webp', 'Rabos de Cavalo']]
-        .map(([img, t]) => `<a href="/catalogo"><img src="${img}" alt="" loading="lazy"><strong>${t}</strong></a>`).join('')}
-    </div>
+    <a class="v-influencer" href="/indicar">
+      <img src="/inicio/v-personagem.webp" alt="">
+      <span class="v-celular" aria-hidden="true"><span class="v-celular-tela"><svg viewBox="0 0 26 16"><path fill="currentColor" d="M1 4l6 5 6-8 6 8 6-5-2 11H3z"/></svg><b>Jessica Hair</b><i>CLUB</i></span></span>
+      <span class="v-influencer-txt">
+        <strong>Quer ganhar dinheiro com a Jessica Hair?</strong>
+        <span>Divulgue nossos cabelos e ganhe comissões pelas vendas feitas pelas suas indicações.</span>
+        <span class="v-botao-rosa">QUERO SER INFLUENCER ${I.seta}</span>
+      </span>
+    </a>
 
-    ${meu.vip ? '' : `
-    <h2 class="r-titulo">Por que ser VIP?</h2>
-    <ul class="r-vantagens">
-      <li>${I.check} <span><b>${h(brl(c.vipDiscountCents || 1000)).replace(',00', '')} OFF</b> em até ${c.vipKitsPorMes || 2} kits por mês</span></li>
-      <li>${I.check} <span><b>${h(brl(c.referralCommissionCents || 1000)).replace(',00', '')}</b> por cada compra de amiga indicada</span></li>
-      <li>${I.check} <span><b>${pct}% OFF</b> no kit depois de ${n} compras</span></li>
-      <li>${I.check} <span>Sorteio mensal de <b>cabelo</b></span></li>
-    </ul>
-    <a class="botao botao-rosa" href="/vip" style="margin-top:14px">QUERO SER VIP ${I.seta}</a>`}
+    <section class="v-central" aria-labelledby="v-central-t">
+      <h2 class="v-central-titulo" id="v-central-t"><span>Sua central de beleza</span></h2>
+      <p class="v-central-sub">Acesse conteúdos e serviços exclusivos da Jessica Hair.</p>
+      <div class="v-central-grade">
+        ${CENTRAL.map(([href, t, d, ic]) => `<a class="v-servico" href="${href}"><span class="v-servico-ic">${ic}</span><span class="v-servico-txt"><strong>${t}</strong><span>${d}</span></span><span class="v-servico-seta">${I.seta}</span></a>`).join('')}
+      </div>
+    </section>
 
     <footer class="h-rodape"><p>JESSICA HAIR CLUB © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
 }
@@ -1058,8 +1066,8 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/catalogo', 'Produtos', icoGrade], ['/carrinho', 'Carrinho', I.sacola],
-  ['/favoritos', 'Favoritos', coracao], ['/conta', 'Minha Conta', I.pessoa],
+  ['/', 'Início', I.inicio], ['/pedidos', 'Pedidos', I.sacola], ['/vip', 'Clube VIP', I.coroa],
+  ['/suporte', 'Suporte', I.suporte], ['/conta', 'Perfil', I.pessoa],
 ];
 
 const ROTAS = [
@@ -1091,11 +1099,55 @@ const ROTAS = [
 function desenharMenu(path) {
   const vip = VIP_CACHE?.vip;
   $('#menu').innerHTML = MENU.map(([href, nome, icone]) => {
-    // Para quem ainda não é VIP, o 2º item vira "Seja VIP", em dourado.
-    if (href === '/beneficios' && USUARIO && !vip) { href = '/vip'; nome = 'Seja VIP'; icone = I.coroa; }
-    const ativo = href === '/' ? path === '/' : path.startsWith(href) || (href === '/beneficios' && path.startsWith('/vip'));
-    return `<a href="${href}" ${ativo ? 'aria-current="page"' : ''} ${href === '/vip' ? 'class="menu-vip"' : ''}>${icone}<span>${nome}</span></a>`;
+    const ativo = href === '/' ? path === '/' : path.startsWith(href) || (href === '/vip' && path.startsWith('/beneficios'));
+    return `<a href="${href}" ${ativo ? 'aria-current="page"' : ''} ${href === '/vip' ? `class="menu-vip${vip ? ' sou-vip' : ''}"` : ''}>${icone}<span>${nome}</span></a>`;
   }).join('');
+}
+
+// ───── Menu lateral e avisos (topo) ─────
+function gavetaLateral(classe, titulo, corpo) {
+  document.querySelectorAll('.lateral-fundo').forEach((g) => g.remove());
+  const fundo = document.createElement('div');
+  fundo.className = `lateral-fundo ${classe}`;
+  fundo.innerHTML = `<aside class="lateral" role="dialog" aria-modal="true" aria-label="${h(titulo)}">
+    <div class="lateral-topo"><strong>${h(titulo)}</strong><button type="button" class="lateral-fechar" data-fechar aria-label="Fechar">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>
+    ${corpo}</aside>`;
+  const fechar = () => { fundo.remove(); document.removeEventListener('keydown', esc); };
+  const esc = (e) => { if (e.key === 'Escape') fechar(); };
+  fundo.addEventListener('click', (e) => { if (e.target === fundo || e.target.closest('[data-fechar], a[href]')) fechar(); });
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(fundo);
+  fundo.querySelector('.lateral-fechar').focus();
+  return fundo;
+}
+
+function abrirMenuLateral() {
+  const vip = VIP_CACHE?.vip;
+  const grupos = [
+    ['Clube VIP', [['/vip', vip ? 'Meu Clube VIP' : 'Quero ser VIP', I.coroa], ['/beneficios', 'Benefícios', I.presente], ['/cupons', 'Cupons de desconto', I.etiqueta], ['/indicar', 'Seja influencer', I.pessoas]]],
+    ['Loja', [['/catalogo', 'Produtos e ofertas', icoGrade], ['/lancamentos', 'Lançamentos', icoEstrela], ['/favoritos', 'Favoritos', coracao], ['/carrinho', 'Carrinho', I.sacola]]],
+    ['Central de beleza', [['/manual', 'Manual de cuidados', I.livro], ['/rastreio', 'Rastrear pedido', I.caminhao], ['/pedidos', 'Meus pedidos', I.caixa], ['/perguntas', 'Dúvidas frequentes', I.pergunta], ['/suporte', 'Suporte', I.suporte]]],
+    ['Conta', [['/conta', 'Meu perfil', I.pessoa], ['/instalar', 'Instalar aplicativo', I.baixar]]],
+  ];
+  gavetaLateral('menu-lateral', 'Menu', `
+    <p class="lateral-ola">Olá, ${h(primeiroNome(USUARIO?.name || ''))}${vip ? ` <span class="selo-vip">${I.coroa} VIP</span>` : ''}</p>
+    ${grupos.map(([g, itens]) => `<p class="lateral-grupo">${g}</p><nav class="lateral-lista">${itens.map(([href, t, ic]) => `<a href="${href}">${ic}<span>${t}</span></a>`).join('')}</nav>`).join('')}`);
+}
+
+async function atualizarSino() {
+  const r = await api('/api/avisos').catch(() => null);
+  const ponto = document.querySelector('#avisos .sino-ponto');
+  if (ponto) ponto.hidden = !r?.avisos?.some((a) => !a.lido);
+  return r;
+}
+
+async function abrirAvisos() {
+  const r = await atualizarSino();
+  const lista = r?.avisos || [];
+  gavetaLateral('avisos-lateral', 'Avisos', lista.length
+    ? `<ul class="avisos-lista">${lista.map((a) => `<li class="${a.lido ? '' : 'novo'}">${a.url ? `<a href="${h(a.url)}">` : '<div>'}<strong>${h(a.titulo)}</strong><span>${h(a.texto)}</span><small>${h(new Date(a.em).toLocaleDateString('pt-BR'))}</small>${a.url ? '</a>' : '</div>'}</li>`).join('')}</ul>`
+    : `<div class="avisos-vazio">${I.sino}<p><strong>Nenhum aviso por enquanto</strong><br>Quando a Jessica Hair mandar uma novidade, ela aparece aqui.</p></div>`);
+  if (lista.some((a) => !a.lido)) api('/api/avisos/lidos', { method: 'POST', body: {} }).then(atualizarSino).catch(() => {});
 }
 
 async function rotear() {
@@ -1123,6 +1175,9 @@ async function rotear() {
   desenharMenu(path);
   const voltar = $('#voltar');
   voltar.hidden = path === '/' || (!USUARIO && /^\/(entrar|cadastro)$/.test(path));
+  $('#abrir-menu').hidden = !USUARIO || !voltar.hidden;
+  $('#avisos').hidden = !USUARIO;
+  if (USUARIO) atualizarSino();
   if (rota) {
     const [re, fn, titulo] = rota;
     const m = re.exec(path);
@@ -1191,6 +1246,10 @@ document.addEventListener('click', (e) => {
 window.addEventListener('popstate', () => rotear().then(prepararRevelar));
 $('#voltar').innerHTML = I.voltar;
 $('#conta').innerHTML = I.pessoa;
+$('#abrir-menu').innerHTML = I.menu;
+$('#avisos').innerHTML = I.sino + '<span class="sino-ponto" hidden></span>';
+$('#abrir-menu').addEventListener('click', abrirMenuLateral);
+$('#avisos').addEventListener('click', abrirAvisos);
 $('#voltar').addEventListener('click', () => (history.length > 1 ? history.back() : ir('/')));
 
 const atualizarConexao = () => { $('#offline').hidden = navigator.onLine; };

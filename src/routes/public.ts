@@ -168,6 +168,29 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Cupons de desconto da cliente ─────
+  // Avisos da cliente (sino do topo): os dela e os enviados para o grupo dela (todas, gratuitas ou vip).
+  app.get('/api/avisos', logada, async (req) => {
+    const id = req.user!.id;
+    const grupo = (await vipAte(db, id)) ? 'vip' : 'gratuitas';
+    const r = await db.query<any>(
+      `select n.id, n.title, n.body, n.url, n.created_at, (r.user_id is not null) as lido
+         from notifications n
+         left join notification_reads r on r.notification_id = n.id and r.user_id = $1
+        where n.user_id = $1 or n.segment = 'todas' or n.segment = $2
+        order by n.created_at desc limit 30`, [id, grupo]);
+    return { avisos: r.rows.map((x) => ({ id: x.id, titulo: x.title, texto: x.body, url: x.url, em: x.created_at, lido: !!x.lido })) };
+  });
+
+  app.post('/api/avisos/lidos', logada, async (req) => {
+    const id = req.user!.id;
+    const grupo = (await vipAte(db, id)) ? 'vip' : 'gratuitas';
+    await db.query(
+      `insert into notification_reads (notification_id, user_id)
+       select n.id, $1 from notifications n where n.user_id = $1 or n.segment = 'todas' or n.segment = $2
+       on conflict do nothing`, [id, grupo]);
+    return { ok: true };
+  });
+
   app.get('/api/cupons', logada, async (req) => {
     const ns = deps.nuvemshop;
     const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
