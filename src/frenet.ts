@@ -175,7 +175,7 @@ export function classificarRastreio(
   };
 }
 
-const SERVICOS_CORREIOS = new Set(['03298', '03220', '04510', '04014']);
+const SERVICOS_CORREIOS = new Set(['03298', '03220', '04510', '04014', '04227']);
 
 /** Identifica Correios pelo serviço que respondeu, pelo nome ou pelo código UPU terminado em BR. */
 export function identificarTransportadora(entrada: {
@@ -243,8 +243,8 @@ export async function servicosDaLoja(opts: { token: string; url?: string; fetch?
     });
     if (!r.ok) return [];
     const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-    const lista = (j.ShippingSeviceAvailableArray ?? j.ShippingServiceAvailableArray ?? j.ShippingSevicesArray ?? j.ShippingServicesArray ?? []) as { ServiceCode?: unknown }[];
-    const codigos = Array.isArray(lista) ? [...new Set(lista.map((x) => String(x?.ServiceCode ?? '').trim()).filter(Boolean))] : [];
+    const lista = (j.ShippingSeviceAvailableArray ?? j.ShippingServiceAvailableArray ?? j.ShippingSevicesArray ?? j.ShippingServicesArray ?? j.ShippingServiceArray ?? j.ServicesArray ?? []) as { ServiceCode?: unknown; serviceCode?: unknown }[];
+    const codigos = Array.isArray(lista) ? [...new Set(lista.map((x) => String(x?.ServiceCode ?? x?.serviceCode ?? '').trim()).filter(Boolean))] : [];
     if (codigos.length) cacheServicosLoja = { token: opts.token, em: Date.now(), codigos };
     return codigos;
   } catch { return []; }
@@ -253,19 +253,40 @@ export async function servicosDaLoja(opts: { token: string; url?: string; fetch?
 /** Só para os testes. */
 export function limparCacheServicosLoja() { cacheServicosLoja = null; }
 
+/**
+ * Códigos de serviço das transportadoras de etiqueta na Frenet (documentação oficial).
+ * Entram sempre na lista tentada: a descoberta via /shipping/info pode vir vazia e,
+ * sem isso, a Jadlog nunca era consultada — o código de 9 dígitos que a loja usa
+ * (ex.: 632744339) só é reconhecido pelo serviço Jadlog.Package (F_3).
+ */
+export const SERVICOS_TRANSPORTADORAS = ['F_3', 'LOG_DRPOFF', 'TOT_EXPRSS', 'FR_IMI_STD', 'JTE_INT', '04227'] as const;
+
+/** Ordem de tentativa: código numérico (Jadlog 9/14 dígitos) tenta Jadlog primeiro; Correios mantém a ordem do .env. */
+export function ordemServicos(codigo: string, servicosEnv: string[]): string[] {
+  const numerico = /^\d+$/.test(codigo);
+  const lista = numerico
+    ? ['F_3', ...servicosEnv, ...SERVICOS_TRANSPORTADORAS]
+    : [...servicosEnv, ...SERVICOS_TRANSPORTADORAS];
+  return [...new Set(lista.map((s) => s.trim()).filter(Boolean))];
+}
+
 export async function rastrearFrenet(
   codigo: string,
   opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number },
 ): Promise<ResultadoRastreio> {
-  const primeira = await rastrearComServicos(codigo, opts.servicos, opts);
-  if (primeira.encontrado) return primeira;
-  // Não achou nos serviços do .env (ex.: Jadlog sem código configurado): tenta os demais serviços da loja.
-  const extras = (await servicosDaLoja(opts)).filter((s) => !opts.servicos.includes(s));
+  const principais = ordemServicos(codigo, opts.servicos);
+  let primeira: ResultadoRastreio | null = null;
+  try { primeira = await rastrearComServicos(codigo, principais, opts); } catch { /* tenta os extras antes de desistir */ }
+  if (primeira?.encontrado) return primeira;
+  // Complemento: demais serviços da loja descobertos na Frenet.
+  const extras = (await servicosDaLoja(opts)).filter((s) => !principais.includes(s));
   if (extras.length) {
     const segunda = await rastrearComServicos(codigo, extras, opts).catch(() => null);
     if (segunda?.encontrado) return segunda;
+    if (segunda && !primeira) return segunda;
   }
-  return primeira;
+  if (primeira) return primeira;
+  throw new Error('frenet_indisponivel');
 }
 
 async function rastrearComServicos(

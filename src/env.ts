@@ -21,7 +21,7 @@ const schema = z.object({
   /** Token da API da Frenet (painel Frenet > Dados da API). Vazio: o rastreio abre o site dos Correios. */
   FRENET_TOKEN: z.string().default(''),
   /** Códigos de serviço da Frenet tentados no rastreio, em ordem (separe por vírgula). */
-  FRENET_SERVICOS: z.string().default('03298,03220,04510,04014'),
+  FRENET_SERVICOS: z.string().default('03298,03220,04510,04014,04227,F_3,LOG_DRPOFF,TOT_EXPRSS,FR_IMI_STD,JTE_INT'),
   FRENET_URL: z.string().default('https://api.frenet.com.br'),
   /** Nuvemshop: token de acesso do aplicativo e número da loja (user_id que vem junto com o token). */
   NUVEMSHOP_TOKEN: z.string().default(''),
