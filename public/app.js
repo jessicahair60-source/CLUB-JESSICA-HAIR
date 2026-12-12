@@ -208,18 +208,10 @@ async function paginaInicio() {
       <div class="ap-avatar" role="img" aria-label="Bonequinha Jessica Hair"></div>
       <div>
         <h1>Olá, ${primeiroNome}!</h1>
-        <p>${meu.vip ? 'Você é <b>VIP</b> — aproveite seus benefícios.' : 'Bem-vinda ao seu clube de beleza.'}</p>
+        <p>${meu.vip ? 'Você é <b>VIP</b> — aproveite seus benefícios.' : 'Bem-vinda! Conheça as vantagens de ser VIP.'}</p>
       </div>
     </section>
 
-    <section class="lx-rastreio" style="margin-top:16px">
-      <h2>Onde está meu cabelo?</h2>
-      <p>Cole o código e acompanhe sua entrega em tempo real.</p>
-      <form id="lx-form-rastreio">
-        <input id="lx-codigo" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
-        <button type="submit">RASTREAR</button>
-      </form>
-    </section>
 
     <nav class="ap-atalhos" aria-label="Atalhos">
       ${[
@@ -244,7 +236,16 @@ async function paginaInicio() {
       <a class="ap-carteira-btn" href="${meu.vip ? '/beneficios' : '/vip'}">${meu.vip ? 'Ver meus benefícios' : 'Conhecer o Clube VIP'} ${I.seta}</a>
     </section>
 
-    <h2 class="ap-secao">Para você</h2>
+    <h2 class="ap-secao">Para todas as clientes</h2>
+    <section class="lx-rastreio" style="margin-top:16px">
+      <h2>Onde está meu cabelo?</h2>
+      <p>Cole o código e acompanhe sua entrega em tempo real.</p>
+      <form id="lx-form-rastreio">
+        <input id="lx-codigo" autocomplete="off" placeholder="Ex.: AP 887 003 645 BR" aria-label="Código de rastreio">
+        <button type="submit">RASTREAR</button>
+      </form>
+    </section>
+
     <nav class="ap-lista" aria-label="Para você">
       ${[
         ['/catalogo', 'Cabelos com desconto no app', 'Seu cupom já vai aplicado na loja', I.sacola],
