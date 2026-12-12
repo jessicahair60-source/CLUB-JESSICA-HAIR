@@ -159,6 +159,26 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     };
   });
 
+  // ───── Exemplo real de preço VIP (início e Clube VIP): um cabelo da loja, sem criar cupom ─────
+  app.get('/api/vitrine-vip', logada, async (req) => {
+    const ns = deps.nuvemshop;
+    if (!ns) return { produto: null };
+    if (!cacheProdutos || Date.now() - cacheProdutos.em > 10 * 60_000) {
+      try { cacheProdutos = { em: Date.now(), lista: await ns.produtos() }; }
+      catch (e) { req.log.warn({ err: String(e) }, 'produtos da Nuvemshop indisponíveis'); if (!cacheProdutos) return { produto: null }; }
+    }
+    const { vip_discount_cents } = await getSettings(db, ['vip_discount_cents']);
+    const desconto = Number(vip_discount_cents) || 1000;
+    const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
+    const comFoto = cacheProdutos.lista.filter((p) => p.foto && (p.precoPromoCentavos ?? p.precoCentavos) > desconto);
+    // Um cabelo (preço a partir de R$ 100); sem isso, o mais caro com foto.
+    const p = comFoto.find((x) => (x.precoPromoCentavos ?? x.precoCentavos) >= 10000)
+      ?? comFoto.sort((a, b) => (b.precoPromoCentavos ?? b.precoCentavos) - (a.precoPromoCentavos ?? a.precoCentavos))[0];
+    if (!p) return { produto: null };
+    const preco = p.precoPromoCentavos ?? p.precoCentavos;
+    return { produto: { nome: p.nome, foto: p.foto, precoCentavos: preco, precoVipCentavos: Math.max(preco - desconto, 0), link: loja + p.caminho } };
+  });
+
   // ───── Favoritos (coração nos produtos) ─────
   app.post<{ Params: { id: string } }>('/api/favoritos/:id', { ...logada, config: { rateLimit: { max: 120, timeWindow: '10 minutes' } } }, async (req, reply) => {
     const id = Number(req.params.id);

@@ -1984,3 +1984,13 @@ body[data-tela=inicio] .hv-hero{padding-top:0}
 .jv-form-aviso{font-size:15px}
 body[data-tela=inicio] .h-rodape p{font-size:13.5px}
 .menu a{font-size:12px!important}
+
+/* Acesso gratuito em destaque + exemplo real de preço */
+.jc-gratis-destaque{padding:20px 16px 16px;border-radius:22px;background:#FFC7E3;border:0}
+.jc-gratis-destaque .jc-h2{font-size:22px}
+.jc-gratis-destaque .jc-desc{color:#68003D;font-weight:500}
+.jc-gratis-selo{display:inline-block;margin-bottom:10px;padding:5px 12px;border-radius:999px;background:#B5005A;color:#fff;font-size:13px;font-weight:600}
+.jc-gratis-destaque .jv-gratis{border:0;box-shadow:0 8px 18px -14px rgba(104,0,61,.45)}
+a.jv-eco-linha{text-decoration:none;color:inherit}
+.jv-nome{margin:0 0 4px!important;font-size:15px!important;font-weight:700;color:#68003D!important;line-height:1.3}
+.hv-fid-txt b{color:#F3C97A}

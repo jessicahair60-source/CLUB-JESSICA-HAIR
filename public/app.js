@@ -207,11 +207,12 @@ async function paginaInicio() {
     config(),
     api('/api/clube/meu').catch(() => ({ vip: false })),
   ]);
+  const vitrineVip = await api('/api/vitrine-vip').catch(() => ({ produto: null }));
   const vip = !!meu.vip;
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   const pct = c.loyaltyDiscountPercent || 50;
-  const B = blocosVip(c, vip, meu, '/vip');
+  const B = blocosVip(c, vip, meu, '/vip', vitrineVip.produto);
   app.innerHTML = `
     <header class="jc-barra">
       <a class="jc-icone" href="/pedidos" aria-label="Notificações">${I.sino}</a>
@@ -246,9 +247,10 @@ ${B.sorteio}
       <a class="jc-btn jc-btn-vip" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Ver meus benefícios' : 'Quero fazer parte do clube'}</a>
     </section>
 
-    <section class="jc-bloco">
+    <section class="jc-bloco jc-gratis-destaque">
+      <span class="jc-gratis-selo">Grátis para todas as clientes</span>
       <h2 class="jc-h2">Acesso gratuito</h2>
-      <p class="jc-desc">Disponível para todas as clientes.</p>
+      <p class="jc-desc">Clique na opção desejada.</p>
       <nav class="jv-gratis" aria-label="Acesso gratuito">
         ${GRATUITOS.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
       </nav>
@@ -317,7 +319,7 @@ const CHAMADAS = {
 };
 
 // Blocos do Clube VIP usados no início e na página do clube (mesmos valores do painel).
-function blocosVip(c, vip, meu, assinar) {
+function blocosVip(c, vip, meu, assinar, produto) {
   const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes || 2;
   const normal = 17999, comVip = normal - desc;
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
@@ -333,24 +335,23 @@ function blocosVip(c, vip, meu, assinar) {
   return {
     economia: `
     <section class="jc-bloco jv-economia">
-      <h2 class="jc-h2">Veja quanto você pode economizar</h2>
-      <div class="jv-eco-linha">
-        <img src="/inicio/modelo-topo.webp" width="486" height="540" alt="Cabelo da Jessica Hair" loading="lazy">
+      <h2 class="jc-h2">Veja quanto o seu cabelo pode sair</h2>
+      <a class="jv-eco-linha" ${produto ? `href="${h(produto.link)}" target="_blank" rel="noopener"` : 'href="/catalogo"'}>
+        <img src="${produto ? h(produto.foto) : '/inicio/modelo-topo.webp'}" alt="" loading="lazy">
         <dl>
-          <dt>Preço normal</dt><dd class="jv-de">${h(brl(normal))}</dd>
-          <dt>Preço VIP</dt><dd class="jv-por">${h(brl(comVip))}</dd>
-          <dt>Economia</dt><dd class="jv-eco">${h(brl(desc))}</dd>
+          ${produto ? `<dt class="jv-nome">${h(produto.nome)}</dt>` : ''}
+          <dt>Preço normal</dt><dd class="jv-de">${h(brl(produto ? produto.precoCentavos : normal))}</dd>
+          <dt>Preço para assinantes VIP</dt><dd class="jv-por">${h(brl(produto ? produto.precoVipCentavos : comVip))}</dd>
         </dl>
-      </div>
-      ${destaque ? `<p class="jv-eco-nota">${destaque}</p>` : ''}
-      <p class="jv-obs">Valores de exemplo. O desconto segue as regras do plano.</p>
-      ${vip ? '' : botao('Quero economizar', 'jc-btn jc-btn-rosa')}
+      </a>
+      ${produto ? '' : '<p class="jv-obs">Valores de exemplo.</p>'}
+      ${vip ? '' : botao('Quero pagar menos', 'jc-btn jc-btn-rosa')}
     </section>
 `,
     fidelidade: `
     <section class="jc-bloco">
       <h2 class="jc-h2">Seu cartão fidelidade</h2>
-      <p class="jc-desc">Cada compra participante te deixa mais perto da sua recompensa!</p>
+      <p class="jc-desc">Cada compra participante te deixa mais perto da sua recompensa.</p>
       <div class="hv-fid">
         <div class="hv-fid-brilho" aria-hidden="true"></div>
         <div class="hv-fid-topo">
@@ -363,7 +364,7 @@ function blocosVip(c, vip, meu, assinar) {
           <span><small>Selos</small><b>${selos} de ${n}</b></span>
           <span class="hv-fid-premio"><small>Recompensa</small><b>${pct}% OFF</b></span>
         </div>
-        <p class="hv-fid-txt">Compre ${n} kits participantes e ganhe ${pct}% de desconto no próximo kit.</p>
+        <p class="hv-fid-txt">A cada ${n} pedidos na nossa loja, seu cartão fica completo e o próximo cabelo sai <b>pela metade do preço</b>.</p>
       </div>
       ${vip ? '' : '<p class="jv-obs">Exemplo ilustrativo. Seus selos reais aparecem aqui quando você for VIP.</p>'}
     </section>
@@ -383,7 +384,7 @@ function blocosVip(c, vip, meu, assinar) {
 }
 
 async function paginaVip() {
-  const [c, vip, meu] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 }))]);
+  const [c, vip, meu, vitrineVip] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 })), api('/api/vitrine-vip').catch(() => ({ produto: null }))]);
   const preco = h(brl(c.vipPriceCents || 1490));
   const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes || 2, com = c.referralCommissionCents || 1000;
   const normal = 17999, comVip = normal - desc;
@@ -397,7 +398,7 @@ async function paginaVip() {
       ? `Comprando ${kits} kits no mês com esse desconto, você já economiza mais do que o valor da mensalidade.`
       : '';
   const BEN = VANTAGENS_VIP(pct);
-  const B = blocosVip(c, vip, meu, '#vip-assinar');
+  const B = blocosVip(c, vip, meu, '#vip-assinar', vitrineVip.produto);
   const GRATIS = GRATUITOS;
   // Permissões reais: cupom do app vale para todas; comissão por indicação, carteira e selos só para VIP.
   const COMPARA = [

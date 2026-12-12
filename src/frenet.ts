@@ -227,14 +227,56 @@ function previsaoDaResposta(j: TrackingResponse): string | undefined {
   return undefined;
 }
 
+// Serviços que a loja tem na Frenet (Jadlog, Loggi etc.), descobertos pela própria API e guardados por 6 horas.
+let cacheServicosLoja: { token: string; em: number; codigos: string[] } | null = null;
+
+/** Lista os códigos de serviço da loja na Frenet (GET /shipping/info). Nunca lança: falhou, devolve []. */
+export async function servicosDaLoja(opts: { token: string; url?: string; fetch?: Fetch; timeoutMs?: number }): Promise<string[]> {
+  if (cacheServicosLoja && cacheServicosLoja.token === opts.token && Date.now() - cacheServicosLoja.em < 6 * 3600_000) return cacheServicosLoja.codigos;
+  const f = opts.fetch ?? fetch;
+  const base = (opts.url ?? 'https://api.frenet.com.br').replace(/\/$/, '');
+  try {
+    const r = await f(`${base}/shipping/info`, {
+      method: 'GET',
+      headers: { token: opts.token, accept: 'application/json' },
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 8000),
+    });
+    if (!r.ok) return [];
+    const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+    const lista = (j.ShippingSeviceAvailableArray ?? j.ShippingServiceAvailableArray ?? j.ShippingSevicesArray ?? j.ShippingServicesArray ?? []) as { ServiceCode?: unknown }[];
+    const codigos = Array.isArray(lista) ? [...new Set(lista.map((x) => String(x?.ServiceCode ?? '').trim()).filter(Boolean))] : [];
+    if (codigos.length) cacheServicosLoja = { token: opts.token, em: Date.now(), codigos };
+    return codigos;
+  } catch { return []; }
+}
+
+/** Só para os testes. */
+export function limparCacheServicosLoja() { cacheServicosLoja = null; }
+
 export async function rastrearFrenet(
   codigo: string,
   opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number },
 ): Promise<ResultadoRastreio> {
+  const primeira = await rastrearComServicos(codigo, opts.servicos, opts);
+  if (primeira.encontrado) return primeira;
+  // Não achou nos serviços do .env (ex.: Jadlog sem código configurado): tenta os demais serviços da loja.
+  const extras = (await servicosDaLoja(opts)).filter((s) => !opts.servicos.includes(s));
+  if (extras.length) {
+    const segunda = await rastrearComServicos(codigo, extras, opts).catch(() => null);
+    if (segunda?.encontrado) return segunda;
+  }
+  return primeira;
+}
+
+async function rastrearComServicos(
+  codigo: string,
+  servicos: string[],
+  opts: { token: string; url?: string; fetch?: Fetch; timeoutMs?: number },
+): Promise<ResultadoRastreio> {
   const f = opts.fetch ?? fetch;
   const base = (opts.url ?? 'https://api.frenet.com.br').replace(/\/$/, '');
   let falhas = 0;
-  for (const servico of opts.servicos) {
+  for (const servico of servicos) {
     let r: Response;
     try {
       r = await f(`${base}/tracking/trackinginfo`, {
@@ -273,7 +315,7 @@ export async function rastrearFrenet(
       };
     }
   }
-  if (falhas === opts.servicos.length) throw new Error('frenet_indisponivel');
+  if (falhas === servicos.length) throw new Error('frenet_indisponivel');
   return {
     encontrado: false,
     eventos: [],

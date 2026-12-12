@@ -225,3 +225,28 @@ describe('mensagens humanizadas por categoria', () => {
     });
   });
 });
+
+describe('rastreio Jadlog (serviço fora do .env)', () => {
+  it('descobre os serviços da loja na Frenet e rastreia pela Jadlog', async () => {
+    const { limparCacheServicosLoja } = await import('../src/frenet.js');
+    limparCacheServicosLoja();
+    const tentados: string[] = [];
+    const falso = (async (url: string, init: RequestInit) => {
+      if (String(url).endsWith('/shipping/info')) {
+        return new Response(JSON.stringify({ ShippingSeviceAvailableArray: [{ ServiceCode: '03298', Carrier: 'Correios' }, { ServiceCode: 'JAD1', Carrier: 'Jadlog' }] }), { status: 200 });
+      }
+      const corpo = JSON.parse(String(init.body));
+      tentados.push(corpo.ShippingServiceCode);
+      const eventos = corpo.ShippingServiceCode === 'JAD1'
+        ? [{ EventDateTime: '10/12/2026 14:30', EventLocation: 'Contagem - MG', EventDescription: 'Em transferência' }]
+        : [];
+      return new Response(JSON.stringify({ TrackingEvents: eventos, ServiceDescrition: 'Jadlog .Package' }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const app = await montar('tok', falso, '03298,03220');
+    const r = await app.inject({ url: '/api/rastreio/07565501226784', headers: await cliente(app) });
+    const j = r.json();
+    expect(j.encontrado).toBe(true);
+    expect(j.transportadora).toBe('transportadora');
+    expect(tentados).toEqual(['03298', '03220', 'JAD1']);
+  });
+});
