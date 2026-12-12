@@ -239,7 +239,7 @@ async function paginaInicio() {
       ${meu.vip
         ? `<div class="rd-preco"><span>Você já é VIP</span><a class="rd-btn-ouro" href="/beneficios">${coroaCheia} MEUS BENEFÍCIOS</a></div>`
         : `<div class="rd-preco"><span>Tudo isso por apenas <b>${preco}</b>/mês</span><a class="rd-btn-ouro" href="/vip">${coroaCheia} QUERO SER VIP</a></div>`}
-      <div class="rd-selos" aria-label="Cartão fidelidade: ${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div>
+      <div class="rd-selos" aria-label="Cartão fidelidade: ${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coracao}</span>`).join('')}</div><p class="rd-selos-rotulo">Cartão fidelidade: ${selos} de ${n} selos — complete ${n} kits e ganhe 50% OFF</p>
     </section>
 
     <section class="rd-influencer">
