@@ -1625,3 +1625,4 @@ input:focus,select:focus,textarea:focus{border-color:#B5005A!important;box-shado
 .rd-lateral nav{left:0}
 .pr-foto{background-position:center 18%}
 @media(min-width:640px){body{background:radial-gradient(80% 60% at 50% 0%,#7A0C3E,#3B0820)!important}}
+@media(min-width:640px){body{background:linear-gradient(180deg,#FFF0F7,#FDE7F1) fixed!important}.menu{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,calc(100% - 32px))}}
