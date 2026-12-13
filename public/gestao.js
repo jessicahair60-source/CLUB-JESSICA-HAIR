@@ -65,7 +65,9 @@ async function telaClientes() {
   const q = new URLSearchParams({ busca: ESTADO.busca, filtro: ESTADO.filtro === 'vip' ? 'vip' : '' });
   const r = await api('/api/gestao/clientes?' + q);
   main.innerHTML = `
-    <h1 class="pagina-titulo">Clientes e membros</h1>
+    <h1 class="pagina-titulo">Clientes e membros 💕</h1>
+    <p class="pagina-sub">Aqui você vê todas as clientes cadastradas no Clube, quem é VIP, quem instalou o aplicativo e quem ativou as notificações. Toque no WhatsApp da cliente pra falar com ela, ative ou desative o VIP, adicione uma cliente nova ou exclua quem não deve ficar.</p>
+    <h2 class="g-secao">Números do seu Clube</h2>
     <div class="numeros">
       <div class="numero"><b>${r.total}</b><span>Clientes cadastradas</span></div>
       <div class="numero"><b>${r.vip}</b><span>Membros VIP ativas</span></div>
@@ -73,7 +75,7 @@ async function telaClientes() {
       <div class="numero"><b>${r.comNotificacao ?? 0}</b><span>Com notificações</span></div>
     </div>
     <div class="cartao g-loja" style="display:block">
-      <strong>Enviar notificação pra todo mundo</strong>
+      <h2 class="g-secao" style="margin-top:0">Avisos pras clientes 🔔</h2><strong>Enviar notificação pra todo mundo</strong>
       <p style="margin:6px 0 12px">Promoção ou novidade direto no celular de quem ativou as notificações (${r.aparelhos ?? 0} aparelho(s)). Título curtinho e texto até 110 letras, pra ler tudo sem cortar.</p>
       <form id="form-notificacao" class="form" novalidate>
         <div class="campo"><label for="n-titulo">Título</label><input id="n-titulo" name="titulo" maxlength="45" placeholder="Ex.: Promoção relâmpago 💕"></div>
@@ -83,12 +85,15 @@ async function telaClientes() {
         <button class="botao botao-rosa" type="submit">Enviar notificação</button>
       </form>
     </div>
+    <h2 class="g-secao">Sua loja</h2>
     <div class="cartao g-loja">
       ${r.nuvemshop.conectada
         ? `<span><strong>Nuvemshop conectada.</strong> Pedidos conferidos ${r.nuvemshop.ultimaSincronizacao ? 'em ' + h(new Date(r.nuvemshop.ultimaSincronizacao).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : 'ainda não'}. O app confere sozinho a cada 15 minutos.</span>
            <button class="botao botao-claro pequeno" type="button" id="sincronizar">Conferir pedidos agora</button>`
         : '<span><strong>Nuvemshop ainda não conectada.</strong> Quando conectar, os preços VIP, os cupons e as comissões de indicação passam a funcionar.</span>'}
     </div>
+    <h2 class="g-secao">Lista de clientes</h2>
+    <p class="pagina-sub" style="margin-bottom:10px">Use as abas pra ver todas, só as membros VIP ou os saques. Na busca, digite o nome ou o WhatsApp da cliente.</p>
     <div class="g-abas" role="tablist">
       <button type="button" role="tab" data-filtro="todas" aria-selected="${ESTADO.filtro === 'todas'}">Todas</button>
       <button type="button" role="tab" data-filtro="vip" aria-selected="${ESTADO.filtro === 'vip'}">Membros VIP</button>
@@ -136,7 +141,8 @@ async function telaSaques(todos = false) {
   const r = await api('/api/gestao/saques' + (todos ? '?status=todos' : ''));
   const hoje = Date.now();
   main.innerHTML = `
-    <h1 class="pagina-titulo">Saques por Pix</h1>
+    <h1 class="pagina-titulo">Saques por Pix 💸</h1>
+    <p class="pagina-sub">Aqui ficam os pedidos de saque das comissões de indicação. Faça o Pix no seu banco, confira se o nome é o da cliente e depois marque como pago.</p>
     <div class="g-abas" role="tablist">
       <button type="button" role="tab" data-filtro="todas" aria-selected="false">Todas</button>
       <button type="button" role="tab" data-filtro="vip" aria-selected="false">Membros VIP</button>
