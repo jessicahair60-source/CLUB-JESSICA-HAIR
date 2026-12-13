@@ -992,22 +992,26 @@ async function paginaCatalogo() {
 
 // Cartões de produto com coração de favorito (usado no catálogo, lançamentos e favoritos).
 function vitrine(cat, lista, novos = false) {
+  // Mesmo jeito da vitrine da loja (jessicahair.com.br): foto, nome, preço antigo riscado, preço, % OFF e Comprar.
   const favs = new Set(cat.favoritos || []);
-  return `<div class="vitrine">${lista.map((p) => `
+  return `<div class="vitrine vitrine-loja">${lista.map((p) => {
+    const off = p.precoAntigoCentavos && p.precoAntigoCentavos > p.precoCentavos ? Math.round((1 - p.precoCentavos / p.precoAntigoCentavos) * 100) : 0;
+    const extra = cat.vip || !cat.cupomPercentual
+      ? (p.precoVipCentavos && p.precoVipCentavos < p.precoCentavos ? `<span class="vl-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>` : '')
+      : `<span class="vl-vip">${I.presente} No app ${h(brl(p.precoAppCentavos))}</span>`;
+    return `
       <div class="produto-loja">
         <a class="produto-link" href="${h(p.link)}" target="_blank" rel="noopener">
-          <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}${p.precoVipCentavos && p.precoVipCentavos < p.precoCentavos ? `<span class="selo-economia">${I.coroa} VIP -${h(brl(p.precoCentavos - p.precoVipCentavos))}</span>` : ''}</span>
-          <strong class="nome">${h(p.nome)}</strong>
-          <span class="preco ${cat.vip ? 'riscado' : ''}">${p.precoAntigoCentavos ? `<s>${h(brl(p.precoAntigoCentavos))}</s> ` : ''}${h(brl(p.precoCentavos))}</span>
-          ${cat.vip
-            ? `<span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>`
-            : cat.cupomPercentual
-              ? `<span class="preco-vip">${I.presente} no app ${h(brl(p.precoAppCentavos))} <small>(-${cat.cupomPercentual}%)</small></span>`
-              : `<span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>`}
+          <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}</span>
+          <span class="nome">${h(p.nome)}</span>
+          ${p.precoAntigoCentavos ? `<s class="vl-de">${h(brl(p.precoAntigoCentavos))}</s>` : ''}
+          <span class="vl-por"><b>${h(brl(p.precoCentavos))}</b>${off ? `<em>${off}% OFF</em>` : ''}</span>
+          ${extra}
           <span class="comprar">Comprar</span>
         </a>
         ${p.id ? `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}">${coracao}</button>` : ''}
-      </div>`).join('')}</div>`;
+      </div>`;
+  }).join('')}</div>`;
 }
 
 const catalogo = () => api('/api/catalogo').catch(() => ({ conectada: false, produtos: [], favoritos: [] }));
@@ -1399,24 +1403,17 @@ async function paginaConta() {
 // ───── Promoção: banner do VIP e todos os cabelos da loja ─────
 async function paginaPromocao() {
   const [c, cat] = await Promise.all([config(), catalogo()]);
-  const vip = !!cat.vip;
-  const banner = vip ? '' : `
-    <a class="pd-promo" href="/vip">
-      <div><h2>Vem ser VIP e ganhe <span>+ desconto</span> e benefícios</h2><span class="pd-promo-btn">Clique aqui ${I.seta}</span></div>
-      <img src="/inicio/cabelo-vip.webp" alt="" width="540" height="676" loading="lazy">
-    </a>`;
+  const loja = cat.lojaComDesconto || c.storeUrl;
   if (!cat.conectada || !cat.produtos.length) {
-    app.innerHTML = `<h1 class="pagina-titulo">Promoção</h1>${banner}
+    app.innerHTML = `<h1 class="pagina-titulo">Promoção</h1>
       <div class="vazio" style="margin-top:18px">${I.sacola}<p style="margin:0"><strong>Os cabelos aparecem aqui em breve</strong><br>Enquanto isso, veja tudo na loja.</p>${c.storeUrl ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(c.storeUrl)}" target="_blank" rel="noopener">Ver a loja</a></div>` : ''}</div>`;
     return;
   }
   app.innerHTML = `
     <h1 class="pagina-titulo">Promoção</h1>
-    ${banner}
-    <h2 class="pd-h2" style="margin-top:24px">Todos os cabelos do site</h2>
-    <p class="pd-sub">${vip ? 'Seu preço VIP já aparece em cada cabelo.' : 'Preço normal e preço para assinantes VIP.'}</p>
+    <h2 class="vl-titulo">Mais vendidos</h2>
     ${vitrine(cat, cat.produtos)}
-    ${cat.lojaComDesconto || c.storeUrl ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${h(cat.lojaComDesconto || c.storeUrl)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
+    ${loja ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${h(loja)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
 }
 
 async function paginaTrocarSenha() {
