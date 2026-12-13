@@ -280,7 +280,7 @@ export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch
     if (!r.ok) return null;
     const html = await r.text();
     const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '\n')
-      .split('\n').map((x) => x.replace(/&amp;/g, '&').trim()).filter(Boolean);
+      .split('\n').map((x) => x.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&').trim()).filter(Boolean);
     const eventos: EventoRastreio[] = [];
     for (let i = 0; i < texto.length - 2; i++) {
       if (/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}(:\d{2})?$/.test(texto[i + 1] || '') && /^- /.test(texto[i + 2] || '')) {
