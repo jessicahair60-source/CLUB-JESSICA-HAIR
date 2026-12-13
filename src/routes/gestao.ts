@@ -7,6 +7,8 @@ import { getSettings } from '../settings.js';
 import { apagarCupomVip, sincronizarPedidos } from '../clube.js';
 import { marcarSaquePago, recusarSaque } from '../saque.js';
 import { avisarTodos } from '../push.js';
+import { hashPassword } from '../security.js';
+import { normalizePhone } from '../util.js';
 
 /**
  * Área administrativa da Jessica (página /gestao, pedido em 10/12/2026):
@@ -72,6 +74,38 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
         indicadaPor: c.indicada_por ?? null,
       })),
     };
+  });
+
+
+  // Adicionar cliente na mão (pedido da Jessica, 13/12/2026): senha provisória,
+  // ela troca na primeira entrada.
+  app.post('/api/gestao/clientes', soAdmin, async (req, reply) => {
+    const p = z.object({ nome: z.string().trim().min(2).max(120), whatsapp: z.string().min(8).max(30), senha: z.string().min(6).max(200) }).safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: 'Preencha nome, WhatsApp e uma senha de pelo menos 6 letras/números.' });
+    const zap = normalizePhone(p.data.whatsapp);
+    if (!zap) return reply.code(400).send({ erro: 'WhatsApp inválido. Confira o DDD e o número.' });
+    const id = await db.query<{ id: string }>(
+      `insert into users (name, phone, password_hash, role, must_change_password, terms_accepted_at, privacy_accepted_at)
+       values ($1, $2, $3, 'cliente', true, now(), now()) on conflict do nothing returning id`,
+      [p.data.nome, zap, await hashPassword(p.data.senha)],
+    ).then((r) => r.rows[0]?.id);
+    if (!id) return reply.code(409).send({ erro: 'Este WhatsApp já tem cadastro no Clube.' });
+    await audit(db, { ...actor(req), action: 'cliente.adicionar', entity: 'users', entityId: id, after: { nome: p.data.nome } });
+    return { ok: true, id };
+  });
+
+  // Excluir cliente (pedido da Jessica, 13/12/2026): some da lista e não entra mais.
+  app.delete<{ Params: { id: string } }>('/api/gestao/clientes/:id', soAdmin, async (req, reply) => {
+    if (!isUuid(req.params.id) || req.params.id === req.user!.id) return reply.code(400).send({ erro: 'Cliente inválida.' });
+    const r = await db.tx(async (t) => {
+      const u = await t.query(`update users set deleted_at = now(), updated_at = now() where id = $1 and role = 'cliente' and deleted_at is null returning name`, [req.params.id]);
+      if (!u.rows.length) return null;
+      await t.query('delete from sessions where user_id = $1', [req.params.id]).catch(() => {});
+      await audit(t, { ...actor(req), action: 'cliente.excluir', entity: 'users', entityId: req.params.id, after: { nome: u.rows[0].name } });
+      return u.rows[0].name as string;
+    });
+    if (!r) return reply.code(404).send({ erro: 'Cliente não encontrada.' });
+    return { ok: true, nome: r };
   });
 
   const ativarBody = z.object({ meses: z.coerce.number().int().min(1).max(12) });

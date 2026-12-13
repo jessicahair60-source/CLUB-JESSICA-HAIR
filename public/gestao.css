@@ -27,3 +27,12 @@
  .g-cliente{grid-template-columns:1fr}
  .g-cliente .acoes{flex-direction:row;flex-wrap:wrap}
 }
+
+/* Telas da gestão mais bonitas e legíveis no celular (13/12/2026) */
+.g-cliente{border:1px solid #F3E4EB;border-radius:18px;box-shadow:0 6px 18px -12px rgba(150,20,80,.35)}
+.g-cliente .nome{font-size:17px}
+.g-cliente .info{font-size:14.5px;line-height:1.5}
+.g-cliente .acoes .botao{min-height:44px;font-size:14px;border-radius:12px}
+.numeros .numero{border:1px solid #F3E4EB;border-radius:18px}
+.janela{border-radius:22px}
+.janela .campo input{min-height:48px;font-size:16px}

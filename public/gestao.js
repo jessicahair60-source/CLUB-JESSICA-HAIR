@@ -94,6 +94,7 @@ async function telaClientes() {
       <button type="button" role="tab" data-filtro="vip" aria-selected="${ESTADO.filtro === 'vip'}">Membros VIP</button>
       <button type="button" role="tab" data-filtro="saques" aria-selected="false">Saques</button>
     </div>
+    <button class="botao botao-rosa" type="button" id="adicionar-cliente" style="width:100%;margin:14px 0 4px">+ Adicionar cliente</button>
     <form class="filtros" id="busca"><input name="busca" type="search" placeholder="Buscar por nome ou WhatsApp" value="${h(ESTADO.busca)}" aria-label="Buscar"><button class="botao botao-claro pequeno" type="submit">Buscar</button></form>
     ${r.clientes.length ? `<div class="g-lista">${r.clientes.map(cartao).join('')}</div>`
       : `<div class="vazio">${ESTADO.filtro === 'vip' ? 'Nenhuma membro VIP ainda.' : 'Nenhuma cliente encontrada.'}</div>`}`;
@@ -124,6 +125,8 @@ async function telaClientes() {
   main.querySelectorAll('[data-ativar]').forEach((b) => b.addEventListener('click', () => janelaAtivar(porId[b.dataset.ativar])));
   main.querySelectorAll('[data-desativar]').forEach((b) => b.addEventListener('click', () => janelaDesativar(porId[b.dataset.desativar])));
   main.querySelectorAll('[data-indic]').forEach((b) => b.addEventListener('click', () => janelaIndicacoes(porId[b.dataset.indic])));
+  main.querySelectorAll('[data-excluir]').forEach((b) => b.addEventListener('click', () => janelaExcluir(porId[b.dataset.excluir])));
+  $('#adicionar-cliente')?.addEventListener('click', janelaAdicionar);
 }
 
 const TIPO_PIX = { cpf: 'CPF', telefone: 'Celular', email: 'E-mail', aleatoria: 'Chave aleatória' };
@@ -217,6 +220,7 @@ function cartao(c) {
       <div class="acoes">
         ${c.vip ? `<button class="botao botao-claro" type="button" data-desativar="${h(c.id)}">Desativar VIP</button>`
           : `<button class="botao botao-rosa" type="button" data-ativar="${h(c.id)}">Ativar VIP</button>`}
+        <button class="botao botao-claro" type="button" data-excluir="${h(c.id)}" style="color:#B00020">Excluir cliente</button>
       </div>
     </div>`;
 }
@@ -225,6 +229,42 @@ function abrir(html) {
   janela.innerHTML = html;
   janela.showModal();
   janela.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => janela.close()));
+}
+
+
+function janelaAdicionar() {
+  abrir(`
+    <h2>Adicionar cliente</h2>
+    <p style="margin:0 0 12px">Ela entra no Clube com esse WhatsApp e essa senha provisória, e troca a senha na primeira entrada.</p>
+    <form id="form-adicionar" class="form" novalidate>
+      <div class="campo"><label for="a-nome">Nome</label><input id="a-nome" name="nome" required maxlength="120"></div>
+      <div class="campo"><label for="a-zap">WhatsApp com DDD</label><input id="a-zap" name="whatsapp" type="tel" inputmode="tel" placeholder="(37) 99999-9999" required></div>
+      <div class="campo"><label for="a-senha">Senha provisória</label><input id="a-senha" name="senha" required minlength="6" placeholder="Ex.: jessica123"></div>
+      <p class="erro-form" role="alert"></p>
+      <div class="linha-acoes"><button class="botao botao-rosa pequeno" type="submit">Adicionar</button><button class="botao botao-claro pequeno" type="button" data-fechar>Cancelar</button></div>
+    </form>`);
+  $('#form-adicionar', janela).addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target; const btn = $('button[type=submit]', f); btn.disabled = true;
+    try {
+      await api('/api/gestao/clientes', { method: 'POST', body: { nome: f.nome.value, whatsapp: f.whatsapp.value, senha: f.senha.value } });
+      janela.close(); toast('Cliente adicionada!'); await telaClientes();
+    } catch (err) { $('.erro-form', f).textContent = err.message; btn.disabled = false; }
+  });
+}
+
+function janelaExcluir(c) {
+  abrir(`
+    <h2>Excluir cliente</h2>
+    <p style="margin:0">Excluir <strong>${h(c.nome)}</strong> do Clube? Ela some da lista e não consegue mais entrar com esse WhatsApp.</p>
+    <div class="linha-acoes"><button class="botao botao-rosa pequeno" type="button" id="confirmar" style="background:#B00020">Sim, excluir</button><button class="botao botao-claro pequeno" type="button" data-fechar>Cancelar</button></div>`);
+  $('#confirmar', janela).addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try {
+      await api(`/api/gestao/clientes/${c.id}`, { method: 'DELETE' });
+      janela.close(); toast('Cliente excluída.'); await telaClientes();
+    } catch (err) { e.target.disabled = false; toast(err.message); }
+  });
 }
 
 function janelaAtivar(c) {
