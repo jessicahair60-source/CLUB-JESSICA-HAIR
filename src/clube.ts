@@ -160,11 +160,28 @@ async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: num
   const orderId = o.rows[0]!.id;
 
   if (status === 'cancelado') {
+    await t.query(`update loyalty_stamps set status='removido', removed_reason='pedido cancelado ou devolvido' where order_id=$1 and status='valido'`, [orderId]);
     const c = await t.query<{ id: string }>(
       `update referrals set status = 'cancelada', cancel_reason = 'pedido cancelado ou devolvido', updated_at = now()
         where order_id = $1 and status = 'pendente' returning id`, [orderId]);
     if (c.rows.length) await t.query(`update wallet_entries set status = 'cancelado' where referral_id = $1 and status = 'pendente'`, [c.rows[0]!.id]);
     return { nova: false, cancelou: c.rows.length > 0 };
+  }
+  // Cartão fidelidade: 1 coração por pedido pago da VIP (regra da Jessica: por pedido, não por quantidade).
+  if (status === 'pago' && dona) {
+    const vipDona = await t.query(`select 1 from subscriptions where user_id=$1 and status in ('ativa','cancelada') and current_period_end > now()`, [dona.id]);
+    if (vipDona.rows.length) {
+      let ciclo = (await t.query<{ id: string }>(`select id from loyalty_cycles where user_id=$1 and completed_at is null`, [dona.id])).rows[0];
+      if (!ciclo) {
+        const num = (await t.query<{ n: number }>(`select coalesce(max(number),0)+1 as n from loyalty_cycles where user_id=$1`, [dona.id])).rows[0]!.n;
+        ciclo = (await t.query<{ id: string }>(`insert into loyalty_cycles (user_id, number) values ($1,$2) returning id`, [dona.id, num])).rows[0];
+      }
+      await t.query(`insert into loyalty_stamps (cycle_id, user_id, order_id) values ($1,$2,$3) on conflict (order_id) do nothing`, [ciclo!.id, dona.id, orderId]);
+      const cfg = await getSettings(t, ['loyalty_stamps_required']);
+      const meta = Number(cfg.loyalty_stamps_required) || 10;
+      const total = (await t.query<{ n: number }>(`select count(*)::int as n from loyalty_stamps where cycle_id=$1 and status='valido'`, [ciclo!.id])).rows[0]!.n;
+      if (total >= meta) await t.query(`update loyalty_cycles set reward_status='disponivel', completed_at=now() where id=$1 and completed_at is null`, [ciclo!.id]);
+    }
   }
   if (status !== 'pago' || !dona?.referred_by) return { nova: false, cancelou: false };
 
