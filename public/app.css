@@ -2179,3 +2179,13 @@ a,button,[role=button],summary{-webkit-tap-highlight-color:transparent}
 .vazio>svg{width:44px;height:44px;padding:12px;box-sizing:content-box;border-radius:18px;background:var(--z-rosa2);color:var(--z-pink)}
 .vazio strong{display:block;margin-bottom:4px;color:var(--z-fg);font-family:'Montserrat',sans-serif;font-weight:800;font-size:16.5px}
 .vazio .grupo-botoes{width:100%;margin-top:8px}
+
+/* Clube VIP em destaque no menu de baixo: botão redondo dourado elevado */
+.menu{overflow:visible!important}
+.menu .itens{overflow:visible!important}
+.menu a.menu-vip{position:relative;overflow:visible}
+.menu a.menu-vip svg{width:28px!important;height:28px!important;box-sizing:content-box;padding:13px;margin-top:-30px;border-radius:50%;background:linear-gradient(145deg,#FFF1C9 0%,#F2CE7E 45%,#D9A64B 100%)!important;color:#6B0A3A!important;fill:none;border:3px solid #fff;box-shadow:0 10px 22px -8px rgba(160,110,30,.75),0 0 0 1px rgba(217,166,75,.45)}
+.menu a.menu-vip span{color:#B07A1E!important;font-weight:800!important}
+.menu a.menu-vip[aria-current=page] svg{color:#6B0A3A!important;background:linear-gradient(145deg,#FFE9A8,#E3B65C)!important;box-shadow:0 10px 24px -6px rgba(233,30,133,.55),0 0 0 3px rgba(233,30,133,.25)}
+.menu a.menu-vip[aria-current=page] span{color:var(--z-pink)!important}
+.menu a.menu-vip:active{transform:scale(.94)}
