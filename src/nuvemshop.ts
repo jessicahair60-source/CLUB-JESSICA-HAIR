@@ -56,7 +56,7 @@ export class Nuvemshop {
           nome: pt(p.name).trim(),
           foto: p.images?.[0]?.src ?? null,
           fotos: (p.images ?? []).map((i: any) => i.src).filter(Boolean).slice(0, 8),
-          descricao: pt(p.description).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2000),
+          descricao: pt(p.description).replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&(a|e|i|o|u)acute;/g,(m,v)=>({a:'á',e:'é',i:'í',o:'ó',u:'ú'}[v])).replace(/&(a|e|i|o|u)circ;/g,(m,v)=>({a:'â',e:'ê',i:'î',o:'ô',u:'û'}[v])).replace(/&(a|o)tilde;/g,(m,v)=>v==='a'?'ã':'õ').replace(/&ccedil;/g,'ç').replace(/&deg;/g,'°').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 2000),
           video: typeof p.video_url === 'string' && p.video_url ? p.video_url : null,
           precoCentavos: preco,
           precoPromoCentavos: promo !== null && promo > 0 && promo < preco ? promo : null,
