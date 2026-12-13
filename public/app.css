@@ -2632,3 +2632,14 @@ a.jv-ben-card{text-decoration:none}
 
 /* Comprar dos cards vai direto ao checkout da loja (botão próprio, fora do link do produto) */
 .produto-loja:not(#_)>a.comprar{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin:10px 0 0;padding:7px 16px;border-radius:10px;background:#A83968;color:#fff!important;font-size:13.5px;font-weight:500;text-decoration:none}
+
+/* Folhinha de instalação direta no iPhone (sem página de instrução) */
+.inst-fundo{position:fixed;inset:0;z-index:90;background:rgba(60,10,35,.45);display:flex;align-items:flex-end;justify-content:center}
+.inst-folha{position:relative;background:#fff;border-radius:24px 24px 0 0;padding:22px 22px 34px;max-width:480px;width:100%;text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.inst-folha strong{display:block;font-size:19px;color:#68003D;margin:8px 0 10px}
+.inst-folha p{margin:6px 0;font-size:15.5px;color:#5b3a4a}
+.inst-folha p svg{width:18px;height:18px;vertical-align:-3px;color:#B5005A}
+.inst-icone{width:76px;height:76px;border-radius:18px}
+.inst-fechar{position:absolute;top:10px;right:14px;border:0;background:none;font-size:28px;line-height:1;color:#999;cursor:pointer}
+.inst-seta{font-size:34px;color:#B5005A;margin-top:8px;animation:inst-pula 1s ease-in-out infinite}
+@keyframes inst-pula{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}

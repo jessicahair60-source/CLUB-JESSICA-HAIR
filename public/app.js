@@ -1355,14 +1355,38 @@ async function paginaPerguntas() {
 // ───── Instalação (PWA) ─────
 let pedidoInstalacao = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalacao = e; });
+// Instalar direto (pedido da Jessica): tocar em Instalar não abre página de instrução.
+// Android: abre a janelinha oficial de instalação na hora. iPhone: a Apple não deixa
+// instalar por botão, então abre uma folhinha curta apontando pro Compartilhar do Safari.
+function mostrarInstalarIphone() {
+  document.querySelector('.inst-fundo')?.remove();
+  const fundo = document.createElement('div');
+  fundo.className = 'inst-fundo';
+  fundo.innerHTML = `
+    <div class="inst-folha" role="dialog" aria-label="Instalar aplicativo">
+      <button type="button" class="inst-fechar" aria-label="Fechar">×</button>
+      <img src="/icones/icone-512.png" alt="" class="inst-icone">
+      <strong>Coloque a Jessica Hair na sua tela</strong>
+      <p>1. Toque em <b>Compartilhar</b> ${I.compartilhar} na barra de baixo do Safari</p>
+      <p>2. Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b></p>
+      <div class="inst-seta" aria-hidden="true">↓</div>
+    </div>`;
+  fundo.addEventListener('click', (e) => { if (e.target === fundo || e.target.closest('.inst-fechar')) fundo.remove(); });
+  document.body.appendChild(fundo);
+}
 document.addEventListener('click', async (e) => {
-  const a = e.target.closest('#pm-instalar');
-  if (!a || !pedidoInstalacao) return;
-  e.preventDefault();
-  pedidoInstalacao.prompt();
-  const r = await pedidoInstalacao.userChoice.catch(() => null);
-  pedidoInstalacao = null;
-  if (r?.outcome === 'accepted') toast('Instalando! O ícone aparece na sua tela inicial.');
+  const a = e.target.closest('#pm-instalar, a[href="/instalar"]');
+  if (!a || instalado()) return;
+  if (pedidoInstalacao) {
+    e.preventDefault();
+    pedidoInstalacao.prompt();
+    const r = await pedidoInstalacao.userChoice.catch(() => null);
+    pedidoInstalacao = null;
+    if (r?.outcome === 'accepted') toast('Instalando! O ícone aparece na sua tela inicial.');
+  } else if (ehIphone()) {
+    e.preventDefault();
+    mostrarInstalarIphone();
+  }
 });
 window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); });
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
