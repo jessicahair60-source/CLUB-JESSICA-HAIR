@@ -2655,3 +2655,11 @@ a.jv-ben-card{text-decoration:none}
 /* Menu do rodapé sempre fixo na tela (pedido da Jessica, 13/12/2026) */
 .menu:not(#_){position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:80!important}
 main{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!important}
+
+/* Menu sem dançar: a tela vira uma casca fixa e só o conteúdo rola por dentro.
+   No iPhone, menu position:fixed pula/dança durante a rolagem da página. */
+html,body{height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column}
+.topo{flex:none;position:relative!important}
+main#app{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:28px!important}
+.menu:not(#_){position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;flex:none;z-index:80!important}

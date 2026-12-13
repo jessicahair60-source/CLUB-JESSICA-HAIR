@@ -1020,7 +1020,7 @@ async function paginaRastreio() {
     alvo.querySelectorAll('[data-codigo]').forEach((b) => b.addEventListener('click', () => {
       f.codigo.value = b.dataset.codigo;
       f.requestSubmit();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      app.scrollTo({ top: 0, behavior: 'smooth' });
     }));
     alvo.querySelectorAll('[data-apagar]').forEach((b) => b.addEventListener('click', async () => {
       await api('/api/rastreios-salvos/' + encodeURIComponent(b.dataset.apagar), { method: 'DELETE' }).catch(() => {});
@@ -1893,7 +1893,7 @@ function prepararRevelar() {
 
 function ir(url) {
   history.pushState(null, '', url);
-  window.scrollTo(0, 0);
+  app.scrollTo(0, 0);
   rotear().then(() => { prepararRevelar(); app.focus({ preventScroll: true }); });
 }
 
