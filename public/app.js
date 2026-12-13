@@ -70,6 +70,7 @@ function toast(msg) {
   document.querySelectorAll('.toast').forEach((t) => t.remove());
   const t = document.createElement('div');
   t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  try { navigator.vibrate?.(12); } catch {}
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 3200);
 }
@@ -284,7 +285,7 @@ async function paginaPedidos() {
     ${r.pedidos.length ? `<ul class="lista-amigas">${r.pedidos.map((o) => `
       <li><strong>Pedido #${h(o.numero)} · ${h(brl(o.totalCentavos))}</strong><span>${h(ST[o.status] || o.status)} · ${h(new Date(o.data).toLocaleDateString('pt-BR'))}</span></li>`).join('')}</ul>
       <div class="grupo-botoes"><a class="botao botao-claro" href="/rastreio">Rastrear um pedido</a></div>`
-    : `<div class="vazio">${I.caixa}<p style="margin:0"><strong>Nenhum pedido encontrado ainda.</strong><br>${r.lojaConectada ? 'Os pedidos aparecem aqui quando você compra na loja usando este mesmo WhatsApp.' : 'Em breve seus pedidos da loja aparecem aqui.'}</p></div>`}`;
+    : `<div class="vazio">${I.caixa}<p style="margin:0"><strong>Nenhum pedido encontrado ainda.</strong><br>${r.lojaConectada ? 'Os pedidos aparecem aqui quando você compra na loja usando este mesmo WhatsApp.' : 'Em breve seus pedidos da loja aparecem aqui.'}</p><div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">Escolher meu cabelo</a></div></div>`}`;
 }
 
 function gradeBeneficios(c) {
@@ -1028,7 +1029,7 @@ async function paginaFavoritos() {
   app.innerHTML = `
     <h1 class="pagina-titulo">Favoritos</h1>
     <p class="pagina-sub">Os produtos que você salvou com o coração.</p>
-    ${lista.length ? vitrine(cat, lista) : `<div class="vazio">${coracao}<p style="margin:0"><strong>Nenhum favorito ainda</strong><br>Toque no coração de um produto para salvar aqui.</p></div>
+    ${lista.length ? vitrine(cat, lista) : `<div class="vazio">${coracao}<p style="margin:0"><strong>Nenhum favorito ainda</strong><br>Toque no coração de um produto para salvar aqui.</p><div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">Ver os cabelos</a></div></div>
       <div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">VER PRODUTOS</a></div>`}`;
 }
 
@@ -1144,7 +1145,7 @@ async function paginaIndicar() {
       : `Pedido em ${h(new Date(x.em).toLocaleDateString('pt-BR'))} · aguardando pagamento`}</span></li>`).join('')}</ul>` : ''}
     <h2 class="secao">Suas indicações (${r.amigas.length})</h2>
     ${r.amigas.length ? `<ul class="lista-amigas">${r.amigas.map((a) => `<li><strong>${h(a.nome)}</strong><span>${a.compras ? `${a.compras} compra(s) · ${h(STATUS[a.comissao] || a.comissao)}` : a.comissao === 'cancelada' ? 'pedido cancelado' : 'cadastrou · ainda não comprou'}</span></li>`).join('')}</ul>`
-      : '<div class="vazio">Nenhuma amiga se cadastrou pelo seu link ainda.</div>'}`;
+      : `<div class="vazio">${I.pessoas}<p style="margin:0"><strong>Nenhuma indicação ainda</strong><br>Compartilhe seu link com as amigas. Quando elas se cadastrarem, aparecem aqui.</p></div>`}`;
   $('#copiar-link').addEventListener('click', () => copiar(r.link));
   const fs = $('#form-saque');
   $('#abrir-saque')?.addEventListener('click', (e) => { e.currentTarget.remove(); fs.hidden = false; fs.chave.focus(); });
@@ -1462,7 +1463,7 @@ async function rotear() {
     const [re, fn, titulo] = rota;
     const m = re.exec(path);
     document.title = titulo ? (titulo === 'Jessica Hair Club' ? titulo : `${titulo} · Jessica Hair Club`) : 'Jessica Hair Club';
-    app.innerHTML = '<div class="carregando" aria-label="Carregando"></div>';
+    app.innerHTML = '<div class="esqueleto" role="status" aria-label="Carregando"><i class="sk sk-titulo"></i><i class="sk sk-linha"></i><i class="sk sk-linha curta"></i><i class="sk sk-cartao"></i><div class="sk-dupla"><i class="sk sk-quadro"></i><i class="sk sk-quadro"></i></div><i class="sk sk-cartao"></i></div>';
     try {
       await fn(...m.slice(1).map(decodeURIComponent));
       const chamada = CHAMADAS[path];

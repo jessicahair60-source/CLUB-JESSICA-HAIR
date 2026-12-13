@@ -2148,3 +2148,34 @@ body{background:linear-gradient(180deg,#FFF7FA,#FFF0F7) fixed!important}
 .topo .logo .club,.rx-topo .logo .club{margin-top:0!important;padding-left:0!important;font-size:11px!important;letter-spacing:.32em!important}
 .abertura{flex-direction:row!important;align-items:baseline!important;justify-content:center!important;gap:10px}
 .ab-club{padding-left:0!important}
+
+/* ═════ Acabamento de aplicativo profissional (13/12/2026) ═════ */
+/* 4. Ícones: mesmo traço e pontas arredondadas em todo o app */
+svg[fill="none"][stroke]{stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.menu svg{width:24px;height:24px}
+/* 5. Resposta ao toque: tudo que é tocável afunda levemente */
+a,button,[role=button],summary{-webkit-tap-highlight-color:transparent}
+.botao,.jc-btn,.ji-vip-btn,.rx-btn-ouro,.ji-rastreio button,.ji-instalar-btn,.ji-gratis a,.ji-instalar,.jv-ben-card,.jv-gratis a,.menu a,.rx-ic,.cartao a,a.jv-eco-linha,.topo .voltar{transition:transform .12s ease,box-shadow .2s ease,opacity .2s ease}
+.botao:active,.jc-btn:active,.ji-vip-btn:active,.rx-btn-ouro:active,.ji-rastreio button:active,.ji-instalar-btn:active,.rx-ic:active,.topo .voltar:active{transform:scale(.97)}
+.ji-gratis a:active,.ji-instalar:active,.jv-ben-card:active,.jv-gratis a:active,a.jv-eco-linha:active{transform:scale(.985);box-shadow:0 4px 12px -10px rgba(233,30,133,.5)!important}
+.menu a:active{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Esqueleto de carregamento (no lugar da rodinha) */
+.esqueleto{display:flex;flex-direction:column;gap:12px;padding:24px 0}
+.sk{display:block;border-radius:14px;background:linear-gradient(90deg,#FBE4EF 0%,#FFF3F8 45%,#FBE4EF 90%);background-size:220% 100%;animation:brilho 1.2s ease-in-out infinite}
+.sk-titulo{width:60%;height:28px}
+.sk-linha{width:100%;height:14px;border-radius:8px}
+.sk-linha.curta{width:70%}
+.sk-cartao{width:100%;height:130px;border-radius:22px}
+.sk-dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sk-quadro{height:120px;border-radius:20px}
+@keyframes brilho{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+/* Avisos (toast) no estilo do app */
+.toast{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:calc(var(--nav-h,68px) + 18px + env(safe-area-inset-bottom))!important;max-width:min(92vw,420px);padding:13px 18px!important;border-radius:16px!important;background:#2B1220!important;color:#fff!important;font:600 14.5px/1.35 'Inter',sans-serif!important;box-shadow:0 14px 30px -12px rgba(43,18,32,.55)!important;text-align:center;animation:toastSobe .25s ease both}
+@keyframes toastSobe{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* 6. Telas vazias com ícone, frase e botão */
+.vazio{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 20px!important;color:var(--z-muted)}
+.vazio>svg{width:44px;height:44px;padding:12px;box-sizing:content-box;border-radius:18px;background:var(--z-rosa2);color:var(--z-pink)}
+.vazio strong{display:block;margin-bottom:4px;color:var(--z-fg);font-family:'Montserrat',sans-serif;font-weight:800;font-size:16.5px}
+.vazio .grupo-botoes{width:100%;margin-top:8px}
