@@ -2668,3 +2668,7 @@ main#app{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolli
 .menu:not(#_){width:100%!important;align-self:stretch!important}
 .menu:not(#_) .itens{width:100%!important;max-width:var(--max);margin:0 auto}
 .menu:not(#_) a{flex:1 1 0!important;min-width:0!important}
+
+/* Ícone da conta volta a aparecer no topo (pedido da Jessica, 13/12/2026) */
+.topo .conta:not([hidden]){display:flex!important;align-items:center;justify-content:center}
+.topo{width:100%!important;align-self:stretch!important;flex:none}
