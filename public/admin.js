@@ -447,10 +447,10 @@ async function telaConfig() {
       </div>
       <h2 class="secao-titulo" style="margin-top:22px">Notificações programadas</h2>
       <p class="dica">Boas-vindas quando a cliente instala o app ou salva o primeiro rastreio. Depois, convite pra ser VIP (abre a página de benefícios).</p>
-      <div class="campo"><label for="pm-bv-titulo">Boas-vindas — título</label><input id="pm-bv-titulo" name="bv_titulo" maxlength="80" value="${h(c.push_mensagens?.boasVindasTitulo || 'Seja bem-vinda ao Clube Jessica Hair! 💕')}"></div>
-      <div class="campo"><label for="pm-bv-texto">Boas-vindas — texto</label><input id="pm-bv-texto" name="bv_texto" maxlength="220" value="${h(c.push_mensagens?.boasVindasTexto || 'Que bom ter você aqui! Já pensou em ser VIP e ter desconto em todo pedido? Toque pra conhecer os benefícios.')}"></div>
+      <div class="campo"><label for="pm-bv-titulo">Boas-vindas — título</label><input id="pm-bv-titulo" name="bv_titulo" maxlength="80" value="${h(c.push_mensagens?.boasVindasTitulo || 'Seja bem-vinda ao Clube! 💕')}"></div>
+      <div class="campo"><label for="pm-bv-texto">Boas-vindas — texto</label><input id="pm-bv-texto" name="bv_texto" maxlength="110" value="${h(c.push_mensagens?.boasVindasTexto || 'Que bom ter você aqui! Toque e veja os benefícios de ser VIP.')}"></div>
       <div class="campo"><label for="pm-cv-titulo">Convite VIP — título</label><input id="pm-cv-titulo" name="cv_titulo" maxlength="80" value="${h(c.push_mensagens?.conviteTitulo || 'Você já conhece o Clube VIP? 👑')}"></div>
-      <div class="campo"><label for="pm-cv-texto">Convite VIP — texto</label><input id="pm-cv-texto" name="cv_texto" maxlength="220" value="${h(c.push_mensagens?.conviteTexto || 'Desconto em todo pedido, cartão fidelidade, sorteios e muito mais por R$ 14,90/mês. Toque pra ver os benefícios.')}"></div>
+      <div class="campo"><label for="pm-cv-texto">Convite VIP — texto</label><input id="pm-cv-texto" name="cv_texto" maxlength="110" value="${h(c.push_mensagens?.conviteTexto || 'Desconto em todo pedido por R$ 14,90/mês. Toque pra ver!')}"></div>
       <div class="grade-2">
         <div class="campo"><label for="pm-cv-horas">Convite VIP quantas horas depois das boas-vindas</label><input id="pm-cv-horas" name="cv_horas" type="text" inputmode="numeric" value="${h(c.push_mensagens?.conviteHorasDepois ?? 4)}"></div>
         <div class="campo"><label class="aceite"><input type="checkbox" name="cv_diario" ${c.push_mensagens?.conviteDiario === false ? '' : 'checked'}> <span>Repetir o convite 1x por dia (quem não é VIP)</span></label></div>

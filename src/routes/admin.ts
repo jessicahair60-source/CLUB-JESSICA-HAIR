@@ -618,10 +618,10 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     loyalty_grace_days: z.coerce.number().int().min(0).max(365).optional(),
     // Notificações programadas (boas-vindas + convite VIP), editáveis pela Jessica:
     push_mensagens: z.object({
-      boasVindasTitulo: z.string().trim().min(3).max(80),
-      boasVindasTexto: z.string().trim().min(3).max(220),
-      conviteTitulo: z.string().trim().min(3).max(80),
-      conviteTexto: z.string().trim().min(3).max(220),
+      boasVindasTitulo: z.string().trim().min(3).max(45),
+      boasVindasTexto: z.string().trim().min(3).max(110),
+      conviteTitulo: z.string().trim().min(3).max(45),
+      conviteTexto: z.string().trim().min(3).max(110),
       conviteHorasDepois: z.coerce.number().int().min(0).max(72),
       conviteDiario: z.boolean(),
     }).optional(),

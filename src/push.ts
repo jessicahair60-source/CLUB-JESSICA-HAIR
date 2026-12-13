@@ -105,10 +105,10 @@ export interface MensagensPush {
   conviteHorasDepois: number; conviteDiario: boolean;
 }
 export const MENSAGENS_PADRAO: MensagensPush = {
-  boasVindasTitulo: 'Seja bem-vinda ao Clube Jessica Hair! 💕',
-  boasVindasTexto: 'Que bom ter você aqui! Já pensou em ser VIP e ter desconto em todo pedido? Toque pra conhecer os benefícios.',
+  boasVindasTitulo: 'Seja bem-vinda ao Clube! 💕',
+  boasVindasTexto: 'Que bom ter você aqui! Toque e veja os benefícios de ser VIP.',
   conviteTitulo: 'Você já conhece o Clube VIP? 👑',
-  conviteTexto: 'Desconto em todo pedido, cartão fidelidade, sorteios e muito mais por R$ 14,90/mês. Toque pra ver os benefícios.',
+  conviteTexto: 'Desconto em todo pedido por R$ 14,90/mês. Toque pra ver!',
   conviteHorasDepois: 4,
   conviteDiario: true,
 };

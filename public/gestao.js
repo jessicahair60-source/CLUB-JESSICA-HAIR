@@ -74,10 +74,10 @@ async function telaClientes() {
     </div>
     <div class="cartao g-loja" style="display:block">
       <strong>Enviar notificação pra todo mundo</strong>
-      <p style="margin:6px 0 12px">Promoção ou novidade direto no celular de quem ativou as notificações (${r.aparelhos ?? 0} aparelho(s)).</p>
+      <p style="margin:6px 0 12px">Promoção ou novidade direto no celular de quem ativou as notificações (${r.aparelhos ?? 0} aparelho(s)). Título curtinho e texto até 110 letras, pra ler tudo sem cortar.</p>
       <form id="form-notificacao" class="form" novalidate>
-        <div class="campo"><label for="n-titulo">Título</label><input id="n-titulo" name="titulo" maxlength="80" placeholder="Ex.: Promoção relâmpago 💕"></div>
-        <div class="campo"><label for="n-texto">Texto</label><input id="n-texto" name="texto" maxlength="200" placeholder="Ex.: Kit Cabeça Toda com preço especial só hoje. Toque pra ver!"></div>
+        <div class="campo"><label for="n-titulo">Título</label><input id="n-titulo" name="titulo" maxlength="45" placeholder="Ex.: Promoção relâmpago 💕"></div>
+        <div class="campo"><label for="n-texto">Texto</label><input id="n-texto" name="texto" maxlength="110" placeholder="Ex.: Kit Cabeça Toda com preço especial só hoje. Toque pra ver!"></div>
         <div class="campo"><label for="n-url">Abrir ao tocar (opcional)</label><input id="n-url" name="url" maxlength="300" placeholder="/catalogo"></div>
         <p class="erro-form" role="alert"></p>
         <button class="botao botao-rosa" type="submit">Enviar notificação</button>
