@@ -2672,3 +2672,6 @@ main#app{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolli
 /* Ícone da conta volta a aparecer no topo (pedido da Jessica, 13/12/2026) */
 .topo .conta:not([hidden]){display:flex!important;align-items:center;justify-content:center}
 .topo{width:100%!important;align-self:stretch!important;flex:none}
+
+/* ADM e gestão também rolam por dentro (13/12/2026) */
+main#painel,main#gestao{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
