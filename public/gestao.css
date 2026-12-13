@@ -37,3 +37,10 @@
 .janela{border-radius:22px}
 .janela .campo input{min-height:48px;font-size:16px}
 .g-secao{font-size:19px;font-weight:800;color:#8A0E45;margin:26px 0 10px}
+
+/* Correção do print da Jessica (13/12/2026): campos grandes, nada cortado */
+.campo input,.filtros input{width:100%!important;min-height:52px!important;font-size:16px!important;padding:12px 14px!important;box-sizing:border-box}
+main#gestao{padding-top:18px}
+.numeros{margin-top:14px}
+.numero{min-height:104px}
+.sair{color:#8A0E45!important;background:#FBE7F0!important}
