@@ -1523,6 +1523,9 @@ function mostrarInstalarAndroid() {
   document.body.appendChild(fundo);
 }
 setTimeout(() => {
+  // Na página de entrar/cadastrar não pede pra baixar (pedido da Jessica, 13/12/2026):
+  // primeiro a cliente faz o cadastro/entrar; a folhinha aparece depois, já dentro.
+  if (/^\/(entrar|cadastro)\/?$/.test(location.pathname)) return;
   // Folhinha de baixar só até a cliente baixar (pedido da Jessica, 13/12/2026).
   let jaBaixou = false;
   try { jaBaixou = !!localStorage.getItem('jh-baixou'); if (instalado()) localStorage.setItem('jh-baixou', '1'); } catch {}
