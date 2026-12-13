@@ -986,7 +986,7 @@ async function paginaRastreio() {
     </form>
     <div id="rastreio-resultado"></div>
     <div id="rastreios-salvos"></div>
-    ${cartaoNotificacoes()}
+    ${cartaoInstalarRastreio()}
     <h2 class="secao">Não tem o código?</h2>
     <div class="cartao">
       <p style="margin:0 0 14px">Peça pelo WhatsApp informando o número do seu pedido. Respondemos em até ${h(c.supportResponseHours)} horas.</p>
@@ -1454,6 +1454,15 @@ const cartaoNotificacoes = () => {
       <span class="pm-instalar-txt"><strong>Ativar notificações</strong><small>Avisamos quando seu pedido andar e quando tiver promoção.</small></span>
       <span class="pm-instalar-btn">Ativar</span>
     </button>`;
+};
+
+const cartaoInstalarRastreio = () => {
+  if (instalado()) return cartaoNotificacoes();
+  return `<a class="pm-instalar" href="/instalar" id="pm-instalar" style="text-decoration:none">
+      <span class="pm-ic">${I.sino}</span>
+      <span class="pm-instalar-txt"><strong>Instale o aplicativo</strong><small>Para receber notificações sobre o seu pedido.</small></span>
+      <span class="pm-instalar-btn">Instalar</span>
+    </a>`;
 };
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('#btn-notificacoes');
