@@ -231,7 +231,7 @@ async function paginaInicio() {
       </nav>
     </section>`;
   const instalar = instalado() ? '' : `
-    <a class="pm-instalar" href="/instalar">
+    <a class="pm-instalar" href="/instalar" id="pm-instalar">
       <span class="pm-ic">${icoCelular}</span>
       <span class="pm-instalar-txt"><strong>Tenha a Jessica Hair sempre com você</strong><small>Instale nosso aplicativo e acesse suas vantagens com facilidade.</small></span>
       <span class="pm-instalar-btn">Instalar aplicativo</span>
@@ -1355,6 +1355,15 @@ async function paginaPerguntas() {
 // ───── Instalação (PWA) ─────
 let pedidoInstalacao = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalacao = e; });
+document.addEventListener('click', async (e) => {
+  const a = e.target.closest('#pm-instalar');
+  if (!a || !pedidoInstalacao) return;
+  e.preventDefault();
+  pedidoInstalacao.prompt();
+  const r = await pedidoInstalacao.userChoice.catch(() => null);
+  pedidoInstalacao = null;
+  if (r?.outcome === 'accepted') toast('Instalando! O ícone aparece na sua tela inicial.');
+});
 window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); });
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
