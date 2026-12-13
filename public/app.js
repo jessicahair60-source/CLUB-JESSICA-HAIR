@@ -1400,7 +1400,6 @@ function mostrarInstalarIphone() {
       <p>1. Toque em <b>Compartilhar</b> ${I.compartilhar} na barra de baixo do Safari</p>
       <p>2. Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b></p>
       <div class="inst-seta" aria-hidden="true">↓</div>
-      <div class="inst-compartilhar" aria-hidden="true">${I.compartilhar}</div>
     </div>`;
   fundo.addEventListener('click', (e) => { if (e.target === fundo || e.target.closest('.inst-fechar')) fundo.remove(); });
   document.body.appendChild(fundo);
