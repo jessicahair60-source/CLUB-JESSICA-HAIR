@@ -2340,3 +2340,70 @@ input:focus,select:focus,textarea:focus{border-color:#D81B6A!important;box-shado
 .vitrine-loja .fav{top:8px!important;right:8px!important}
 .vl-titulo{margin:18px 0 14px;text-align:center;font:700 17px 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#1F1F24}
 .vitrine-loja .nome{min-height:0!important}
+
+/* ═════ Início premium (13/12/2026): topo baixo, banner nativo, acesso rápido, vantagens compactas, painel VIP ═════ */
+.pm-topo{padding-top:calc(8px + env(safe-area-inset-top))!important;padding-bottom:8px!important}
+.pm-topo .rx-ic{width:38px;height:38px}.pm-topo .rx-ic svg{width:19px;height:19px}
+.pm-topo .logo .nome{font-size:26px!important}
+.pm-ola{padding:18px 2px 4px}
+.pm-ola h1{margin:0;font:700 22px/1.25 'Montserrat',sans-serif;letter-spacing:-.02em;color:#2B1220}
+.pm-ola p{margin:3px 0 0;font-size:15px;color:#6B5462}
+.pm-bloco{margin-top:24px}
+.pm-h2{margin:0;font:700 18px/1.3 'Montserrat',sans-serif!important;color:#2B1220!important;letter-spacing:-.01em}
+.pm-sub{margin:2px 0 12px;font-size:13.5px;color:#6B5462}
+.pm-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFE7F2;color:#C2106A}
+.pm-ic svg{width:21px;height:21px}
+.pm-ic-ouro{background:#FBF1DA;color:#9A6A16}
+/* banner nativo */
+.pm-banner{position:relative;overflow:hidden;margin-top:16px;display:flex;align-items:center;gap:8px;padding:18px 14px 18px 18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#8E1150 0%,#6B0A3A 60%,#4A0628 100%);box-shadow:0 14px 28px -20px rgba(74,6,40,.8),inset 0 0 0 1px rgba(231,194,122,.55)}
+.pm-banner-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pm-banner-kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#F3C97A}
+.pm-banner-kicker svg{width:16px;height:10px}
+.pm-banner h2{margin:0;font:700 18px/1.25 'Montserrat',sans-serif;color:#fff}
+.pm-banner p{margin:0;font-size:13px;line-height:1.45;color:#FFDDEB}
+.pm-banner-acao{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+.pm-banner-acao b{font:700 20px 'Montserrat',sans-serif;color:#F3C97A;font-variant-numeric:tabular-nums}
+.pm-banner-acao b small{font-size:12px;font-weight:500;color:#FFDDEB;margin-left:2px}
+.pm-btn-ouro{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:12px;text-decoration:none;font:700 14px 'Montserrat',sans-serif;color:#4A0628;background:linear-gradient(180deg,#FFF1C9,#E3B65C)}
+.pm-mascote{flex:none;width:88px!important;height:88px!important;border-width:2px!important;border-color:#E7C27A!important;align-self:center}
+/* acesso rápido */
+.pm-rapido{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pm-rapido a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:16px;background:#fff;border:1px solid #F3DCE8;text-decoration:none;text-align:center;box-shadow:0 8px 18px -16px rgba(122,12,62,.5)}
+.pm-rapido strong{font:600 12.5px/1.25 'Inter',sans-serif;color:#2B1220}
+/* lista compacta */
+.pm-lista{display:flex;flex-direction:column;gap:8px}
+.pm-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:#fff;border:1px solid #F3DCE8;text-decoration:none;box-shadow:0 8px 18px -16px rgba(122,12,62,.45)}
+.pm-txt{flex:1;min-width:0}
+.pm-txt strong{display:block;font:600 14.5px/1.3 'Montserrat',sans-serif;color:#2B1220}
+.pm-txt small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:#6B5462}
+.pm-seta{flex:none;color:#C9A3B6}.pm-seta svg{width:16px;height:16px}
+.pm-breve{flex:none;font-style:normal;font-size:11px;font-weight:600;color:#9A6A16;background:#FBF1DA;padding:3px 8px;border-radius:999px}
+.pm-btn{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:50px;border-radius:14px;text-decoration:none;font:700 15px 'Montserrat',sans-serif;color:#4A0628;background:linear-gradient(180deg,#FFF1C9,#E3B65C)}
+/* painel VIP */
+.pm-painel{margin-top:16px;padding:16px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#6B0A3A 0%,#3A0520 100%);box-shadow:0 14px 28px -20px rgba(46,4,24,.85),inset 0 0 0 1px rgba(231,194,122,.55)}
+.pm-painel-topo{display:flex;justify-content:space-between;align-items:center}
+.pm-selo{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:linear-gradient(180deg,#FFF1C9,#E3B65C);color:#4A0628;font:700 12px 'Montserrat',sans-serif}
+.pm-selo svg{width:15px;height:10px}
+.pm-painel-topo a{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:#F3C97A;text-decoration:none}
+.pm-painel-topo a svg{width:14px;height:14px}
+.pm-painel-dados{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pm-painel-dados a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);text-decoration:none;color:#fff}
+.pm-painel-dados small{font-size:12px;color:#FFDDEB}
+.pm-painel-dados b{font:700 19px 'Montserrat',sans-serif;font-variant-numeric:tabular-nums}
+.pm-fid{margin-top:12px;padding-top:12px;border-top:1px solid rgba(231,194,122,.25)}
+.pm-fid-topo{display:flex;justify-content:space-between;font-size:13px;color:#FFE9B0}
+.pm-fid-topo b{font-weight:700;color:#fff}
+.pm-coroas{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.pm-coroas span{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:rgba(231,194,122,.35);border:1px dashed rgba(231,194,122,.45)}
+.pm-coroas span.cheio{border:0;color:#5E0B34;background:linear-gradient(145deg,#FFF1C9,#E7C27A 55%,#B8862E)}
+.pm-coroas svg{width:56%;height:auto}
+.pm-fid p{margin:8px 0 0;font-size:12.5px;color:rgba(255,227,240,.9)}
+/* instalar */
+.pm-instalar{display:flex;align-items:center;gap:10px;margin-top:22px;padding:12px;border-radius:16px;background:#fff;border:1px solid #F3DCE8;text-decoration:none}
+.pm-instalar-txt{flex:1;min-width:0}
+.pm-instalar-txt strong{display:block;font:600 14px/1.3 'Montserrat',sans-serif;color:#2B1220}
+.pm-instalar-txt small{display:block;margin-top:1px;font-size:12.5px;line-height:1.35;color:#6B5462}
+.pm-instalar-btn{flex:none;max-width:96px;text-align:center;padding:8px 10px;border-radius:10px;font:600 12.5px/1.2 'Inter',sans-serif;color:#fff;background:#C2106A}
+/* o menu fixo nunca cobre o fim da página */
+#app{padding-bottom:calc(var(--nav-h,68px) + 36px + env(safe-area-inset-bottom))!important}
+.pm-painel a,.pm-painel-dados a,.pm-painel-dados b{color:#fff!important}.pm-painel-topo a{color:#F3C97A!important}.pm-painel-dados small{color:#FFDDEB!important}

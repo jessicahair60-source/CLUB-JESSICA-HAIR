@@ -209,53 +209,90 @@ async function paginaInicio() {
     api('/api/clube/meu').catch(() => ({ vip: false })),
   ]);
   const vip = !!meu.vip;
+  const ind = vip ? await api('/api/indicacao').catch(() => null) : null;
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
-  const ganha = [
-    [I.presente, 'Sorteios mensais', 'Concorra a cabelos exclusivos (em breve).', '/beneficios'],
-    [I.pessoas, 'Seja influencer Jessica Hair', 'Indique e ganhe comissões pelas vendas.', '/indicar'],
-    [icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/promocao'],
-    [I.selo, 'Cartão fidelidade', `${pct}% de desconto após ${n} kits participantes.`, '/conta'],
-    [I.carteira, 'Carteira digital', 'Acompanhe comissões e resgate via Pix.', '/indicar'],
-    [I.etiqueta, 'Cupons exclusivos', 'Condições especiais para assinantes.', '/cupons'],
-    [I.coroa, 'Ofertas VIP', 'Preços e promoções só do clube.', '/promocao'],
-  ];
-  const gratis = [['/rastreio', 'Rastreio', I.caminhao], ['/manual', 'Manual', I.livro], ['/suporte', 'Suporte', I.suporte]];
+  const selos = vip ? Math.min(meu.selos || 0, n) : 0;
+  const rapido = `
+    <section class="pm-bloco">
+      <h2 class="pm-h2">Acesso rápido</h2>
+      <p class="pm-sub">Disponível para todas as clientes.</p>
+      <nav class="pm-rapido" aria-label="Acesso rápido">
+        <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
+        <a href="/manual"><span class="pm-ic">${I.livro}</span><strong>Manual de cuidados</strong></a>
+        <a href="/suporte"><span class="pm-ic">${I.suporte}</span><strong>Suporte</strong></a>
+      </nav>
+    </section>`;
+  const instalar = instalado() ? '' : `
+    <a class="pm-instalar" href="/instalar">
+      <span class="pm-ic">${icoCelular}</span>
+      <span class="pm-instalar-txt"><strong>Tenha a Jessica Hair sempre com você</strong><small>Instale nosso aplicativo e acesse suas vantagens com facilidade.</small></span>
+      <span class="pm-instalar-btn">Instalar aplicativo</span>
+    </a>`;
+  const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
+
+  const corpo = vip ? `
+    <section class="pm-painel">
+      <div class="pm-painel-topo"><span class="pm-selo">${coroaCheia} Membro VIP</span><a href="/beneficios">Meus benefícios ${I.seta}</a></div>
+      <div class="pm-painel-dados">
+        <a href="/indicar"><small>Saldo na carteira</small><b>${h(brl(ind?.saldoCentavos || 0))}</b></a>
+        <a href="/indicar"><small>Minhas indicações</small><b>${(ind?.amigas || []).length}</b></a>
+      </div>
+      <div class="pm-fid">
+        <div class="pm-fid-topo"><span>Cartão fidelidade</span><b>${selos} de ${n} kits</b></div>
+        <div class="pm-coroas" aria-label="${selos} de ${n} kits">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
+        <p>${selos >= n ? `Cartão completo! Seu próximo kit sai com ${pct}% de desconto.` : `Faltam ${n - selos} kits para ganhar ${pct}% de desconto.`}</p>
+      </div>
+    </section>
+    <section class="pm-bloco">
+      <h2 class="pm-h2">Minhas vantagens</h2>
+      <div class="pm-lista">
+        ${item(I.etiqueta, 'Cupons disponíveis', 'Seus cupons exclusivos de assinante.', '/cupons')}
+        ${item(I.pessoas, 'Minhas indicações', 'Seu link e as comissões das amigas.', '/indicar')}
+        ${item(I.coroa, 'Ofertas exclusivas', 'Preços e promoções do clube.', '/promocao')}
+        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/beneficios', '<em class="pm-breve">Em breve</em>')}
+      </div>
+    </section>
+    ${rapido}` : `
+    <section class="pm-banner">
+      <div class="pm-banner-txt">
+        <span class="pm-banner-kicker">${coroaCheia} Clube VIP Jessica Hair</span>
+        <h2>Seu cabelo novo com muito mais vantagens!</h2>
+        <p>Economize nas compras, acumule benefícios e ganhe dinheiro com suas indicações.</p>
+        <div class="pm-banner-acao"><b>${preco}<small>/mês</small></b><a class="pm-btn-ouro" href="/vip">Quero ser VIP</a></div>
+      </div>
+      <span class="ap-avatar pm-mascote" role="img" aria-label="Mascote Jessica Hair"></span>
+    </section>
+    ${rapido}
+    <section class="pm-bloco">
+      <h2 class="pm-h2">Conheça as vantagens de ser VIP</h2>
+      <p class="pm-sub">Benefícios exclusivos para nossas assinantes.</p>
+      <div class="pm-lista">
+        ${item(icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/vip')}
+        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} kits participantes e ganhe ${pct}% de desconto, conforme as regras do programa.`, '/vip')}
+        ${item(I.pessoas, 'Indique e ganhe', 'Seja uma influencer Jessica Hair e receba comissões pelas suas indicações.', '/indicar')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/vip')}
+        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/vip')}
+        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/promocao')}
+        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/vip', '<em class="pm-breve">Em breve</em>')}
+      </div>
+      <a class="pm-btn" href="/vip">Quero ser VIP por ${preco}/mês</a>
+    </section>`;
+
   app.innerHTML = `
-    <header class="rx-topo">
+    <header class="rx-topo pm-topo">
       <a class="rx-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       <a class="logo" href="/" aria-label="Jessica Hair Club, início"><span class="nome">Jessica Hair</span><span class="club">CLUB</span></a>
       <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
     </header>
-
-    <section class="pd-ola">
+    <section class="pm-ola">
       <h1>Olá, ${primeiroNome}!</h1>
-      <p>Seja bem-vinda ao nosso clube.</p>
+      <p>Que bom ter você por aqui!</p>
     </section>
-
-    <a class="pd-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por ${preco} por mês">
-      <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
-    </a>
-
-    <section class="pd-bloco">
-      <h2 class="pd-h2">Quem é VIP ganha:</h2>
-      <p class="pd-sub">${vip ? 'Você é VIP. Toque para usar cada vantagem.' : 'Toque para conhecer cada vantagem.'}</p>
-      <div class="pd-lista">
-        ${ganha.map(([ic, t, d, href]) => `<a class="pd-item" href="${vip ? href : '/vip'}"><span class="pd-ic">${ic}</span><span class="pd-txt"><strong>${t}</strong><small>${d}</small></span><span class="pd-seta">${I.seta}</span></a>`).join('')}
-      </div>
-      <a class="pd-btn" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Acessar área VIP' : `Quero ser VIP por ${preco}/mês`}</a>
-    </section>
-
-    <section class="pd-bloco">
-      <h2 class="pd-h2">Acesso grátis</h2>
-      <p class="pd-sub">Para todas as clientes. Clique na opção desejada.</p>
-      <nav class="pd-gratis" aria-label="Acesso grátis">
-        ${gratis.map(([href, t, ic]) => `<a href="${href}"><span class="pd-ic">${ic}</span><strong>${t}</strong><small>Grátis</small></a>`).join('')}
-      </nav>
-    </section>
-
+    ${corpo}
+    ${instalar}
     <footer class="h-rodape"><p>Jessica Hair Club © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
 }
 
@@ -1446,7 +1483,7 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/promocao', 'Promoção', I.etiqueta], ['/vip', 'Clube VIP', I.coroa],
+  ['/', 'Início', I.inicio], ['/promocao', 'Ofertas', I.etiqueta], ['/vip', 'Clube VIP', I.coroa],
   ['/suporte', 'Suporte', I.suporte], ['/conta', 'Perfil', I.pessoa],
 ];
 
