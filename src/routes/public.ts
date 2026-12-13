@@ -7,7 +7,7 @@ import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
 import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
-import { chavesVapid } from '../push.js';
+import { chavesVapid, boasVindas } from '../push.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
 import { vipAte, cupomVip, cupomApp, codigoIndicacao, cupomIndicacao, usosCupomMes, expirarPontosFidelidade } from '../clube.js';
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
@@ -401,6 +401,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       // O rastreio consultado fica salvo pra cliente acompanhar (quantos ela quiser)
       // e ser avisada por notificação quando andar. Sem movimentação, não salva.
       if (r.encontrado && req.user) {
+        const primeiro = !(await db.query('select 1 from rastreios_salvos where user_id = $1 limit 1', [req.user.id])).rows.length;
         const ev = r.eventos[0];
         await db.query(
           `insert into rastreios_salvos (user_id, codigo, ultimo_evento, ultimo_status, entregue, verificado_em)
@@ -409,6 +410,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
              ultimo_status = excluded.ultimo_status, entregue = excluded.entregue, verificado_em = now()`,
           [req.user.id, codigo, ev ? `${ev.data}|${ev.descricao}|${ev.local}` : null, r.status ?? null, r.status === 'entregue'],
         ).catch(() => {});
+        if (primeiro) await boasVindas(db, env, req.user.id).catch(() => {});
       }
       return { ativo: true, codigo, ...r };
     } catch {
@@ -435,6 +437,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
          p256dh = excluded.p256dh, auth = excluded.auth, aparelho = excluded.aparelho, updated_at = now()`,
       [req.user?.id ?? null, p.data.endpoint, p.data.keys.p256dh, p.data.keys.auth, p.data.aparelho ?? null],
     );
+    if (req.user) {
+      const pendente = (await db.query<{ boas_vindas_pendente: boolean }>('select boas_vindas_pendente from users where id = $1', [req.user.id])).rows[0]?.boas_vindas_pendente;
+      if (pendente) await boasVindas(db, env, req.user.id, true).catch(() => {});
+    }
     return { ok: true };
   });
   app.post('/api/push/cancelar', async (req) => {
@@ -446,6 +452,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   // A cliente colocou o app na tela inicial / abriu pelo ícone: fica registrado pra gestão.
   app.post('/api/app/instalado', logada, async (req) => {
     await db.query('update users set app_instalado_em = coalesce(app_instalado_em, now()) where id = $1', [req.user!.id]);
+    // Instalação nova (inclusive apagar e instalar de novo): deseja boas-vindas.
+    if ((req.body as any)?.novo) await boasVindas(db, env, req.user!.id, true).catch(() => {});
     return { ok: true };
   });
 

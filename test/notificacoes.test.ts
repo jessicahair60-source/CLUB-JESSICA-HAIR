@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { setup, createStaff, login, cliente } from './helpers.js';
-import { verificarRastreiosSalvos } from '../src/push.js';
+import { verificarRastreiosSalvos, boasVindas, verificarConvitesVip, mensagensPush } from '../src/push.js';
 
 describe('notificações push, rastreios salvos e app instalado', () => {
   let ctx: Awaited<ReturnType<typeof setup>>;
@@ -67,5 +67,42 @@ describe('notificações push, rastreios salvos e app instalado', () => {
     const ok = await ctx.app.inject({ method: 'POST', url: '/api/gestao/notificacoes/enviar', headers: admin, payload: { titulo: 'Promo', texto: 'Só hoje', url: '/catalogo' } });
     expect(ok.statusCode).toBe(200);
     expect(ok.json()).toMatchObject({ ok: true }); // endpoint falso: enviados pode ser 0
+  });
+
+  it('boas-vindas: pendente sem notificação, sai ao ativar; reinstalar deseja de novo', async () => {
+    await ctx.db.query('delete from push_assinaturas where user_id = $1', [cliId]);
+    await ctx.db.query('update users set boas_vindas_em = null, boas_vindas_pendente = false where id = $1', [cliId]);
+    await boasVindas(ctx.db, ctx.env, cliId);
+    let u = (await ctx.db.query<any>('select boas_vindas_em, boas_vindas_pendente from users where id = $1', [cliId])).rows[0];
+    expect(u.boas_vindas_em).toBeNull();
+    expect(u.boas_vindas_pendente).toBe(true);
+    const sub = { endpoint: 'https://push.exemplo.com/xyz', keys: { p256dh: 'chave-p256dh-exemplo', auth: 'auth-exemplo' }, aparelho: 'iPhone' };
+    await ctx.app.inject({ method: 'POST', url: '/api/push/assinar', headers: cli, payload: sub });
+    u = (await ctx.db.query<any>('select boas_vindas_em, boas_vindas_pendente from users where id = $1', [cliId])).rows[0];
+    expect(u.boas_vindas_em).toBeTruthy();
+    expect(u.boas_vindas_pendente).toBe(false);
+  });
+
+  it('convite VIP: depois das horas, 1x por dia, nunca pra quem já é VIP', async () => {
+    await ctx.db.query(`update users set boas_vindas_em = now() - interval '5 hours', convite_vip_em = null where id = $1`, [cliId]);
+    expect(await verificarConvitesVip(ctx.db, ctx.env)).toBe(1);
+    expect(await verificarConvitesVip(ctx.db, ctx.env)).toBe(0); // não repete no mesmo dia
+    await ctx.db.query(`update users set convite_vip_em = now() - interval '25 hours' where id = $1`, [cliId]);
+    expect(await verificarConvitesVip(ctx.db, ctx.env)).toBe(1); // dia seguinte chama de novo
+    await ctx.db.query(`insert into subscriptions (user_id, provider, status, amount_cents, current_period_end) values ($1, 'manual', 'ativa', 1490, now() + interval '30 days')`, [cliId]);
+    await ctx.db.query(`update users set convite_vip_em = now() - interval '25 hours' where id = $1`, [cliId]);
+    expect(await verificarConvitesVip(ctx.db, ctx.env)).toBe(0);
+  });
+
+  it('mensagens editáveis no ADM', async () => {
+    const put = await ctx.app.inject({ method: 'PUT', url: '/api/admin/config', headers: admin, payload: {
+      store_url: '', whatsapp_number: '', support_response_hours: 24, home_hero_media_id: null,
+      push_mensagens: { boasVindasTitulo: 'Oi, bem-vinda!', boasVindasTexto: 'Texto dela', conviteTitulo: 'Vem ser VIP', conviteTexto: 'Texto convite', conviteHorasDepois: 2, conviteDiario: false },
+    } });
+    expect(put.statusCode).toBe(200);
+    const m = await mensagensPush(ctx.db);
+    expect(m.boasVindasTitulo).toBe('Oi, bem-vinda!');
+    expect(m.conviteHorasDepois).toBe(2);
+    expect(m.conviteDiario).toBe(false);
   });
 });

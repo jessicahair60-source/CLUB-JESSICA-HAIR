@@ -1419,7 +1419,7 @@ document.addEventListener('click', async (e) => {
     mostrarInstalarIphone();
   }
 });
-window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); api('/api/app/instalado', { method: 'POST', body: {} }).catch(() => {}); });
+window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); api('/api/app/instalado', { method: 'POST', body: { novo: true } }).catch(() => {}); });
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 // ───── Notificações push ─────
 const pushSuportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -1471,7 +1471,13 @@ document.addEventListener('click', async (e) => {
   if (await ativarNotificacoes()) b.remove(); else b.disabled = false;
 });
 // Quem abre pelo ícone da tela inicial fica registrado pra Jessica ver na gestão.
-const registrarInstalado = () => { if (instalado()) api('/api/app/instalado', { method: 'POST', body: {} }).catch(() => {}); };
+const registrarInstalado = () => {
+  if (!instalado()) return;
+  // Primeira abertura pelo ícone (inclusive depois de apagar e instalar de novo): boas-vindas.
+  let novo = false;
+  try { novo = !localStorage.getItem('jh-instalado'); if (novo) localStorage.setItem('jh-instalado', '1'); } catch { /* sem armazenamento */ }
+  api('/api/app/instalado', { method: 'POST', body: { novo } }).catch(() => {});
+};
 
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 

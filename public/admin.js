@@ -445,6 +445,16 @@ async function telaConfig() {
       <div class="grade-2">
         ${VALORES.map(([k, rotulo, tipo]) => `<div class="campo"><label for="v-${k}">${rotulo}</label><input id="v-${k}" name="${k}" type="text" inputmode="${tipo === 'reais' ? 'decimal' : 'numeric'}" value="${h(tipo === 'reais' ? reais(c[k]) : (c[k] ?? ''))}"></div>`).join('')}
       </div>
+      <h2 class="secao-titulo" style="margin-top:22px">Notificações programadas</h2>
+      <p class="dica">Boas-vindas quando a cliente instala o app ou salva o primeiro rastreio. Depois, convite pra ser VIP (abre a página de benefícios).</p>
+      <div class="campo"><label for="pm-bv-titulo">Boas-vindas — título</label><input id="pm-bv-titulo" name="bv_titulo" maxlength="80" value="${h(c.push_mensagens?.boasVindasTitulo || 'Seja bem-vinda ao Clube Jessica Hair! 💕')}"></div>
+      <div class="campo"><label for="pm-bv-texto">Boas-vindas — texto</label><input id="pm-bv-texto" name="bv_texto" maxlength="220" value="${h(c.push_mensagens?.boasVindasTexto || 'Que bom ter você aqui! Já pensou em ser VIP e ter desconto em todo pedido? Toque pra conhecer os benefícios.')}"></div>
+      <div class="campo"><label for="pm-cv-titulo">Convite VIP — título</label><input id="pm-cv-titulo" name="cv_titulo" maxlength="80" value="${h(c.push_mensagens?.conviteTitulo || 'Você já conhece o Clube VIP? 👑')}"></div>
+      <div class="campo"><label for="pm-cv-texto">Convite VIP — texto</label><input id="pm-cv-texto" name="cv_texto" maxlength="220" value="${h(c.push_mensagens?.conviteTexto || 'Desconto em todo pedido, cartão fidelidade, sorteios e muito mais por R$ 14,90/mês. Toque pra ver os benefícios.')}"></div>
+      <div class="grade-2">
+        <div class="campo"><label for="pm-cv-horas">Convite VIP quantas horas depois das boas-vindas</label><input id="pm-cv-horas" name="cv_horas" type="text" inputmode="numeric" value="${h(c.push_mensagens?.conviteHorasDepois ?? 4)}"></div>
+        <div class="campo"><label class="aceite"><input type="checkbox" name="cv_diario" ${c.push_mensagens?.conviteDiario === false ? '' : 'checked'}> <span>Repetir o convite 1x por dia (quem não é VIP)</span></label></div>
+      </div>
       <p class="erro-form" role="alert"></p>
       <button class="botao botao-rosa pequeno" type="submit">Salvar configurações</button>
     </form>`;
@@ -460,7 +470,8 @@ async function telaConfig() {
         valores[k] = tipo === 'reais' ? Math.round(Number(v.replace(/\./g, '').replace(',', '.')) * 100) : Number(v);
         if (!Number.isFinite(valores[k])) throw new Error('Confira os valores dos benefícios: use só números.');
       }
-      await api('/api/admin/config', { method: 'PUT', body: { store_url: f.store_url.value, whatsapp_number: f.whatsapp_number.value, support_response_hours: f.support_response_hours.value, home_hero_media_id: f.home_hero_media_id.value || null, ...valores } });
+      await api('/api/admin/config', { method: 'PUT', body: { store_url: f.store_url.value, whatsapp_number: f.whatsapp_number.value, support_response_hours: f.support_response_hours.value, home_hero_media_id: f.home_hero_media_id.value || null, ...valores,
+        push_mensagens: { boasVindasTitulo: f.bv_titulo.value, boasVindasTexto: f.bv_texto.value, conviteTitulo: f.cv_titulo.value, conviteTexto: f.cv_texto.value, conviteHorasDepois: Number(f.cv_horas.value) || 0, conviteDiario: f.cv_diario.checked } } });
       toast('Configurações salvas.');
     } catch (err) { $('.erro-form', f).textContent = err.message; }
   });

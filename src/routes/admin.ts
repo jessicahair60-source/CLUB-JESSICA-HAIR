@@ -616,6 +616,15 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     loyalty_stamps_required: z.coerce.number().int().min(1).max(50).optional(),
     loyalty_discount_percent: z.coerce.number().int().min(1).max(100).optional(),
     loyalty_grace_days: z.coerce.number().int().min(0).max(365).optional(),
+    // Notificações programadas (boas-vindas + convite VIP), editáveis pela Jessica:
+    push_mensagens: z.object({
+      boasVindasTitulo: z.string().trim().min(3).max(80),
+      boasVindasTexto: z.string().trim().min(3).max(220),
+      conviteTitulo: z.string().trim().min(3).max(80),
+      conviteTexto: z.string().trim().min(3).max(220),
+      conviteHorasDepois: z.coerce.number().int().min(0).max(72),
+      conviteDiario: z.boolean(),
+    }).optional(),
   });
 
   app.get('/api/admin/config', soAdmin, async () => {

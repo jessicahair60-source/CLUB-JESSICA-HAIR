@@ -97,3 +97,60 @@ export async function verificarRastreiosSalvos(db: Db, env: Env, fetchFrenet?: t
   }
   return { conferidos: r.rows.length, avisos };
 }
+
+/** Mensagens programadas, editáveis no painel ADM (Configurações). */
+export interface MensagensPush {
+  boasVindasTitulo: string; boasVindasTexto: string;
+  conviteTitulo: string; conviteTexto: string;
+  conviteHorasDepois: number; conviteDiario: boolean;
+}
+export const MENSAGENS_PADRAO: MensagensPush = {
+  boasVindasTitulo: 'Seja bem-vinda ao Clube Jessica Hair! 💕',
+  boasVindasTexto: 'Que bom ter você aqui! Já pensou em ser VIP e ter desconto em todo pedido? Toque pra conhecer os benefícios.',
+  conviteTitulo: 'Você já conhece o Clube VIP? 👑',
+  conviteTexto: 'Desconto em todo pedido, cartão fidelidade, sorteios e muito mais por R$ 14,90/mês. Toque pra ver os benefícios.',
+  conviteHorasDepois: 4,
+  conviteDiario: true,
+};
+export async function mensagensPush(db: Db): Promise<MensagensPush> {
+  const r = await db.query<{ value: Partial<MensagensPush> }>(`select value from settings where key = 'push_mensagens'`);
+  return { ...MENSAGENS_PADRAO, ...(r.rows[0]?.value ?? {}) };
+}
+
+/**
+ * Boas-vindas quando instala o app ou salva o primeiro rastreio.
+ * Se ela ainda não ativou as notificações, fica pendente e sai assim que ativar.
+ * Reinstalar (apagar e instalar de novo) deseja boas-vindas de novo, como a Jessica pediu pra testar.
+ */
+export async function boasVindas(db: Db, env: Env, userId: string, deNovo = false): Promise<void> {
+  const u = (await db.query<{ boas_vindas_em: string | null }>('select boas_vindas_em from users where id = $1', [userId])).rows[0];
+  if (!u || (u.boas_vindas_em && !deNovo)) return;
+  const temAssinatura = (await db.query('select 1 from push_assinaturas where user_id = $1 limit 1', [userId])).rows.length > 0;
+  if (!temAssinatura) {
+    await db.query('update users set boas_vindas_pendente = true where id = $1', [userId]);
+    return;
+  }
+  const m = await mensagensPush(db);
+  await avisarUsuario(db, env, userId, { titulo: m.boasVindasTitulo, texto: m.boasVindasTexto, url: '/beneficios' });
+  await db.query('update users set boas_vindas_em = now(), boas_vindas_pendente = false, convite_vip_em = null where id = $1', [userId]);
+}
+
+/** Convite pra ser VIP: algumas horas depois das boas-vindas e depois 1x por dia (só quem não é VIP). */
+export async function verificarConvitesVip(db: Db, env: Env): Promise<number> {
+  const m = await mensagensPush(db);
+  const r = await db.query<{ id: string }>(
+    `select u.id from users u
+      where u.role = 'cliente' and u.deleted_at is null and u.boas_vindas_em is not null
+        and exists (select 1 from push_assinaturas pa where pa.user_id = u.id)
+        and not exists (select 1 from subscriptions s where s.user_id = u.id and s.status = 'ativa' and s.current_period_end > now())
+        and ((u.convite_vip_em is null and u.boas_vindas_em < now() - make_interval(hours => $1))
+             or ($2 and u.convite_vip_em < now() - interval '24 hours'))
+      limit 200`,
+    [Math.max(0, Math.min(72, Number(m.conviteHorasDepois) || 0)), !!m.conviteDiario],
+  );
+  for (const u of r.rows) {
+    await avisarUsuario(db, env, u.id, { titulo: m.conviteTitulo, texto: m.conviteTexto, url: '/beneficios' }).catch(() => 0);
+    await db.query('update users set convite_vip_em = now() where id = $1', [u.id]);
+  }
+  return r.rows.length;
+}

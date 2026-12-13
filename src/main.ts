@@ -2,7 +2,7 @@ import { loadEnv } from './env.js';
 import { openDb, migrate } from './db.js';
 import { buildApp } from './server.js';
 import { sincronizarPedidos } from './clube.js';
-import { verificarRastreiosSalvos } from './push.js';
+import { verificarRastreiosSalvos, verificarConvitesVip } from './push.js';
 
 const env = loadEnv();
 const db = await openDb(env.DATABASE_URL);
@@ -24,8 +24,11 @@ if (deps.nuvemshop && env.NUVEMSHOP_SYNC_MINUTOS > 0) {
 
 // Rastreios salvos: confere a cada 30 minutos e avisa a cliente quando o pedido andar.
 let rastreios: NodeJS.Timeout | undefined;
-if (env.FRENET_TOKEN) {
-  const conferir = () => verificarRastreiosSalvos(db, env).catch((e) => app.log.warn({ err: String(e) }, 'conferência de rastreios falhou'));
+{
+  const conferir = () => {
+    verificarRastreiosSalvos(db, env).catch((e) => app.log.warn({ err: String(e) }, 'conferência de rastreios falhou'));
+    verificarConvitesVip(db, env).catch((e) => app.log.warn({ err: String(e) }, 'convites VIP falharam'));
+  };
   setTimeout(conferir, 60_000);
   rastreios = setInterval(conferir, 30 * 60_000);
 }
