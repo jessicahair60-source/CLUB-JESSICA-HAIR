@@ -1429,7 +1429,7 @@ document.addEventListener('click', async (e) => {
     mostrarInstalarIphone();
   }
 });
-window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); api('/api/app/instalado', { method: 'POST', body: { novo: true } }).catch(() => {}); });
+window.addEventListener('appinstalled', () => { pedidoInstalacao = null; try { localStorage.setItem('jh-baixou', '1'); } catch {} toast('Aplicativo instalado!'); api('/api/app/instalado', { method: 'POST', body: { novo: true } }).catch(() => {}); });
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 // ───── Notificações push ─────
 const pushSuportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -1523,8 +1523,12 @@ function mostrarInstalarAndroid() {
   document.body.appendChild(fundo);
 }
 setTimeout(() => {
-  if (!instalado() && ehIphone()) mostrarInstalarIphone();
-  else if (!instalado() && pedidoInstalacao) mostrarInstalarAndroid();
+  // Folhinha de baixar só até a cliente baixar (pedido da Jessica, 13/12/2026).
+  let jaBaixou = false;
+  try { jaBaixou = !!localStorage.getItem('jh-baixou'); if (instalado()) localStorage.setItem('jh-baixou', '1'); } catch {}
+  if (instalado() || jaBaixou) { pedirAvisos(); return; }
+  if (ehIphone()) mostrarInstalarIphone();
+  else if (pedidoInstalacao) mostrarInstalarAndroid();
   else pedirAvisos();
 }, 900);
 // Quem abre pelo ícone da tela inicial fica registrado pra Jessica ver na gestão.
