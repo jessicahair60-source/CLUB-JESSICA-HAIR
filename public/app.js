@@ -1457,16 +1457,34 @@ const cartaoInstalarRastreio = () => {
     </a>`;
 };
 
-// Notificações ativadas pra tudo (pedido da Jessica): sem botão nem cartão.
-// O aparelho ainda exige um toque da cliente pra mostrar o "Permitir" uma única vez;
-// no primeiro toque em qualquer lugar do app a gente pede e já assina sozinho.
-let pediuPush = false;
-document.addEventListener('pointerdown', () => {
-  if (pediuPush || !pushSuportado() || Notification.permission !== 'default') return;
+// Notificações ativadas pra tudo, sem chatice (pedido da Jessica): ao abrir o app
+// instalado, sobe uma folhinha simples com UM botão. Tocar nele é o gesto que o
+// aparelho exige pra mostrar o "Permitir" uma única vez; depois assina sozinho.
+function pedirAvisos() {
+  if (!pushSuportado() || Notification.permission !== 'default') return;
   if (ehIphone() && !instalado()) return; // iPhone só recebe com o app na tela inicial
-  pediuPush = true;
-  ativarNotificacoes(true).catch(() => {});
-}, { passive: true });
+  if (document.querySelector('.inst-fundo')) return;
+  const fundo = document.createElement('div');
+  fundo.className = 'inst-fundo';
+  fundo.innerHTML = `
+    <div class="inst-folha" role="dialog" aria-label="Avisos do Clube">
+      <button type="button" class="inst-fechar" aria-label="Fechar">×</button>
+      <img src="/icones/icone-512.png" alt="" class="inst-icone">
+      <strong>Quer receber nossos avisos? 💕</strong>
+      <p>A gente te avisa quando seu pedido andar e quando tiver promoção.</p>
+      <button type="button" class="botao botao-rosa" id="btn-permitir-avisos" style="width:100%;margin-top:12px">Permitir avisos</button>
+    </div>`;
+  fundo.addEventListener('click', async (e) => {
+    if (e.target === fundo || e.target.closest('.inst-fechar')) { fundo.remove(); return; }
+    if (e.target.closest('#btn-permitir-avisos')) {
+      const ok = await ativarNotificacoes(true).catch(() => false);
+      fundo.remove();
+      if (ok) toast('Pronto! Você vai receber nossos avisos. 💕');
+    }
+  });
+  document.body.appendChild(fundo);
+}
+setTimeout(pedirAvisos, 1200);
 // Quem abre pelo ícone da tela inicial fica registrado pra Jessica ver na gestão.
 const registrarInstalado = () => {
   if (!instalado()) return;

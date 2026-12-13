@@ -437,10 +437,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
          p256dh = excluded.p256dh, auth = excluded.auth, aparelho = excluded.aparelho, updated_at = now()`,
       [req.user?.id ?? null, p.data.endpoint, p.data.keys.p256dh, p.data.keys.auth, p.data.aparelho ?? null],
     );
-    if (req.user) {
-      const pendente = (await db.query<{ boas_vindas_pendente: boolean }>('select boas_vindas_pendente from users where id = $1', [req.user.id])).rows[0]?.boas_vindas_pendente;
-      if (pendente) await boasVindas(db, env, req.user.id, true).catch(() => {});
-    }
+    // Assinou os avisos: se as boas-vindas ainda não saíram, saem agora.
+    if (req.user) await boasVindas(db, env, req.user.id, false).catch(() => {});
     return { ok: true };
   });
   app.post('/api/push/cancelar', async (req) => {
@@ -452,8 +450,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   // A cliente colocou o app na tela inicial / abriu pelo ícone: fica registrado pra gestão.
   app.post('/api/app/instalado', logada, async (req) => {
     await db.query('update users set app_instalado_em = coalesce(app_instalado_em, now()) where id = $1', [req.user!.id]);
-    // Instalação nova (inclusive apagar e instalar de novo): deseja boas-vindas.
-    if ((req.body as any)?.novo) await boasVindas(db, env, req.user!.id, true).catch(() => {});
+    // Abriu pelo ícone: boas-vindas (de novo só se for instalação nova; senão, só se nunca saiu).
+    await boasVindas(db, env, req.user!.id, !!(req.body as any)?.novo).catch(() => {});
     return { ok: true };
   });
 
