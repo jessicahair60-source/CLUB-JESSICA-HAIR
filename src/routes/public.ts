@@ -187,6 +187,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           precoAntigoCentavos: p.precoPromoCentavos ? p.precoCentavos : null,
           precoVipCentavos: Math.max(preco - desconto, 0),
           precoAppCentavos: percentualApp ? Math.round(preco * (100 - percentualApp) / 100) : preco,
+          fotos: p.fotos, descricao: p.descricao, video: p.video,
           link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
         };
       }),

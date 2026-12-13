@@ -1144,7 +1144,7 @@ function vitrine(cat, lista, novos = false) {
       : `<span class="vl-vip">${I.presente} No app ${h(brl(p.precoAppCentavos))}</span>`;
     return `
       <div class="produto-loja">
-        <a class="produto-link" href="${h(p.link)}" target="_blank" rel="noopener">
+        <a class="produto-link" href="/produto/${p.id}">
           <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}</span>
           <span class="nome">${h(p.nome)}</span>
           ${p.precoAntigoCentavos ? `<s class="vl-de">${h(brl(p.precoAntigoCentavos))}</s>` : ''}
@@ -1155,6 +1155,26 @@ function vitrine(cat, lista, novos = false) {
         ${p.id ? `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}">${coracao}</button>` : ''}
       </div>`;
   }).join('')}</div>`;
+}
+
+
+async function paginaProduto() {
+  const id = Number(location.pathname.split('/').pop());
+  const cat = await catalogo();
+  const p = (cat.produtos || []).find((x) => x.id === id);
+  if (!p) { app.innerHTML = `<h1 class="pagina-titulo">Produto</h1><p class="pagina-sub">Não encontramos esse cabelo.</p><a class="botao botao-rosa" href="/catalogo">Ver catálogo</a>`; return; }
+  const videoId = (p.video || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)?.[1];
+  app.innerHTML = `
+    <a href="/catalogo" style="color:var(--rosa);font-weight:700;text-decoration:none">← Voltar</a>
+    ${videoId ? `<div style="margin:12px 0;border-radius:20px;overflow:hidden;aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}" style="width:100%;height:100%;border:0" allowfullscreen loading="lazy" title="Vídeo do produto"></iframe></div>` : ''}
+    <div style="display:flex;gap:10px;overflow-x:auto;padding:12px 0">${(p.fotos?.length ? p.fotos : [p.foto]).filter(Boolean).map((f) => `<img src="${h(f)}" alt="${h(p.nome)}" style="width:82%;max-width:340px;border-radius:20px;flex:none">`).join('')}</div>
+    <h1 class="pagina-titulo" style="font-size:24px">${h(p.nome)}</h1>
+    ${p.precoAntigoCentavos ? `<s style="color:#999">${h(brl(p.precoAntigoCentavos))}</s>` : ''}
+    <p style="font-size:28px;font-weight:800;margin:4px 0">${h(brl(p.precoCentavos))}</p>
+    ${p.precoVipCentavos < p.precoCentavos ? `<p style="color:var(--rosa);font-weight:700;margin:0 0 12px">${cat.vip ? 'Seu preço VIP já vai aplicado no carrinho' : 'Sendo VIP você pagaria ' + h(brl(p.precoVipCentavos))}</p>` : ''}
+    ${p.descricao ? `<div class="cartao"><p style="margin:0;line-height:1.6">${h(p.descricao)}</p></div>` : ''}
+    <div style="position:sticky;bottom:84px;margin-top:18px"><a class="botao botao-rosa" style="display:block;text-align:center;font-size:18px;padding:16px" href="${h(p.link)}" target="_blank" rel="noopener">Comprar agora</a></div>
+    ${cat.vip ? '' : chamadaVip}`;
 }
 
 const catalogo = () => api('/api/catalogo').catch(() => ({ conectada: false, produtos: [], favoritos: [] }));
@@ -1610,6 +1630,7 @@ const ROTAS = [
   [/^\/cupons\/?$/, paginaCupons, 'Cupons de desconto'],
   [/^\/carrinho\/?$/, paginaCarrinho, 'Carrinho'],
   [/^\/indicar\/?$/, paginaIndicar, 'Indique e ganhe'],
+  [/^\/produto\/\d+\/?$/, paginaProduto, 'Produto'],
   [/^\/pedidos\/?$/, paginaPedidos, 'Meus pedidos'],
   [/^\/perguntas\/?$/, paginaPerguntas, 'Perguntas frequentes'],
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
