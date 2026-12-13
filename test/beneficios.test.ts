@@ -22,6 +22,8 @@ describe('páginas dos benefícios', () => {
     const sort = (await app.inject({ url: '/api/beneficios/sorteios', headers: cli })).json().beneficio;
     expect(sort.status).toBe('em_breve');
     expect(sort.botao).toBeNull();
+    expect((await app.inject({ url: '/api/beneficios/fidelidade', headers: cli })).json().beneficio.status).toBe('em_breve');
+    expect((await app.inject({ url: '/api/config' })).json().fidelidadeAtiva).toBe(false);
 
     const reg = (await app.inject({ url: '/api/beneficios/assinatura', headers: cli })).json().beneficio;
     expect(reg.regulamento[0]).toBe('Mensalidade de R$ 14,90.');

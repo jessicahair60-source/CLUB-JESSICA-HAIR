@@ -34,6 +34,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   const logada = { preHandler: requireLogin };
 
   app.get('/api/config', async () => {
+    const fid = (await db.query<{ status: string }>(`select status from beneficios where slug = 'fidelidade'`)).rows[0];
     const s = await getSettings(db, ['vip_price_cents', 'support_response_hours', 'store_url', 'whatsapp_number', 'home_hero_media_id', 'raffle_goal_subscribers', 'raffle_enabled', 'referral_commission_cents', 'loyalty_discount_percent', 'loyalty_stamps_required', 'vip_discount_cents', 'vip_kits_per_month', 'app_coupon_percent']);
     return {
       appCouponPercent: Number(s.app_coupon_percent ?? 10) || 0,
@@ -49,6 +50,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       referralCommissionCents: s.referral_commission_cents,
       loyaltyDiscountPercent: s.loyalty_discount_percent,
       loyaltyStampsRequired: s.loyalty_stamps_required,
+      // Cartão fidelidade só aparece como ativo quando a página dele estiver "Ativo" no painel.
+      fidelidadeAtiva: !fid || fid.status === 'ativo',
       // A assinatura só abre quando um provedor de pagamento estiver configurado (etapa 2).
       subscriptionsOpen: Boolean(env.KIWIFY_CHECKOUT_URL),
       checkoutUrl: env.KIWIFY_CHECKOUT_URL || null,
