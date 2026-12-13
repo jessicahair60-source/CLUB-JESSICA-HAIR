@@ -81,6 +81,7 @@ async function copiar(texto) {
 }
 
 let CONFIG = null;
+const fidBreve = (c) => (c.fidelidadeAtiva === false ? '<em class="pm-breve">Em breve</em>' : '');
 const config = async () => (CONFIG ||= await api('/api/config').catch(() => ({ vipPriceCents: 1490, supportResponseHours: 24, referralCommissionCents: 1000, loyaltyDiscountPercent: 50, loyaltyStampsRequired: 9, raffleGoal: 50, subscriptionsOpen: false })));
 
 // ───────────── Benefícios do clube ─────────────
@@ -246,9 +247,9 @@ async function paginaInicio() {
         <a href="/indicar"><small>Minhas indicações</small><b>${(ind?.amigas || []).length}</b></a>
       </div>
       <div class="pm-fid">
-        <div class="pm-fid-topo"><span>Cartão fidelidade</span><b>${selos} de ${n} kits</b></div>
+        <div class="pm-fid-topo"><span>Cartão fidelidade</span>${fidBreve(c) || `<b>${selos} de ${n} kits</b>`}</div>
         <div class="pm-coroas" aria-label="${selos} de ${n} kits">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-        <p>${selos >= n ? `Cartão completo! Seu próximo kit sai com ${pct}% de desconto.` : `Faltam ${n - selos} kits para ganhar ${pct}% de desconto.`}</p>
+        ${c.fidelidadeAtiva === false ? '' : `<p>${selos >= n ? `Cartão completo! Seu próximo kit sai com ${pct}% de desconto.` : `Faltam ${n - selos} kits para ganhar ${pct}% de desconto.`}</p>`}
       </div>
     </section>
     <section class="pm-bloco">
@@ -268,7 +269,7 @@ async function paginaInicio() {
       <p class="pm-sub">Benefícios exclusivos para nossas assinantes.</p>
       <div class="pm-lista">
         ${item(icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/beneficios/descontos')}
-        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} kits participantes e ganhe ${pct}% de desconto, conforme as regras do programa.`, '/beneficios/fidelidade')}
+        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} kits participantes e ganhe ${pct}% de desconto, conforme as regras do programa.`, '/beneficios/fidelidade', fidBreve(c))}
         ${item(I.pessoas, 'Indique e ganhe', 'Seja uma influencer Jessica Hair e receba comissões pelas suas indicações.', '/beneficios/influencer')}
         ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/beneficios/carteira')}
         ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/beneficios/cupons')}
@@ -370,9 +371,9 @@ async function paginaBeneficio(slug) {
       <section class="bf-bloco">
         <h2>Como funciona?</h2>
         <div class="bf-cartao" aria-label="${pts} de ${n} pontos">
-          <div class="bf-cartao-topo"><span>Cartão fidelidade</span><b>${pts} de ${n} pontos</b></div>
+          <div class="bf-cartao-topo"><span>Cartão fidelidade</span>${emBreve ? '<em class="bf-breve">Em breve</em>' : `<b>${pts} de ${n} pontos</b>`}</div>
           <div class="bf-coroas">${Array.from({ length: n }, (_, i) => `<span class="${i < pts ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-          <p>${pts >= n ? 'Cartão completo!' : `Faltam ${n - pts} ${n - pts === 1 ? 'ponto' : 'pontos'}.`}</p>
+          ${emBreve ? '' : `<p>${pts >= n ? 'Cartão completo!' : `Faltam ${n - pts} ${n - pts === 1 ? 'ponto' : 'pontos'}.`}</p>`}
         </div>
       </section>`;
   }
@@ -491,7 +492,7 @@ function blocosVip(c, vip, meu, assinar, produto) {
         <div class="hv-fid-brilho" aria-hidden="true"></div>
         <div class="hv-fid-topo">
           <span class="hv-fid-marca">Jessica Hair <b>CLUB</b></span>
-          <span class="hv-fid-selo">${vip ? 'VIP' : 'Demonstração'}</span>
+          <span class="hv-fid-selo">${c.fidelidadeAtiva === false ? 'Em breve' : vip ? 'VIP' : 'Demonstração'}</span>
         </div>
         <div class="hv-fid-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
         <div class="jv-prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${selos}"><div style="width:${Math.round((selos / n) * 100)}%"></div></div>
@@ -556,7 +557,7 @@ async function paginaVip() {
       <p class="jc-desc">Aproveite tudo o que o aplicativo oferece gratuitamente e tenha acesso a benefícios exclusivos de assinante.</p>
       <div class="jv-ben">
         ${BEN.map(([ic, t, d, href]) => {
-          const miolo = `<span class="jv-ben-ic">${ic}</span><strong>${t}</strong><small>${d}</small>`;
+          const miolo = `<span class="jv-ben-ic">${ic}</span><strong>${t}</strong>${t === 'Cartão fidelidade' ? fidBreve(c) : ''}<small>${d}</small>`;
           return `<a class="jv-ben-card" href="${href}">${miolo}</a>`;
         }).join('')}
       </div>
@@ -1498,9 +1499,10 @@ async function paginaCadastro() {
 }
 
 async function paginaConta() {
-  const [ind, meu] = await Promise.all([
+  const [ind, meu, c] = await Promise.all([
     api('/api/indicacao').catch(() => ({ vip: false })),
     api('/api/clube/meu').catch(() => ({ vip: false, selos: 0, selosNecessarios: 10 })),
+    config(),
   ]);
   const vip = !!(meu.vip || ind.vip);
   const n = meu.selosNecessarios || 10;
@@ -1523,7 +1525,7 @@ async function paginaConta() {
         : `<a class="pd-card" href="/vip"><span class="pd-ic">${I.pessoas}</span><strong>Link de indicação</strong><small>Liberado para clientes VIP.</small><span class="pd-pilula">Ser VIP</span></a>`}
     </div>
     <a class="pd-fid" href="${vip ? '/beneficios' : '/vip'}">
-      <div class="pd-fid-topo"><strong>Cartão fidelidade</strong><span>${vip ? `${selos} de ${n}` : 'Exclusivo VIP'}</span></div>
+      <div class="pd-fid-topo"><strong>Cartão fidelidade</strong><span>${c.fidelidadeAtiva === false ? 'Em breve' : vip ? `${selos} de ${n}` : 'Exclusivo VIP'}</span></div>
       <div class="pd-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
       <p>${vip ? (selos >= n ? 'Cartão completo! Seu próximo kit sai pela metade do preço.' : `Faltam ${n - selos} kits para o próximo sair pela metade do preço.`) : 'Assine o VIP e ganhe um selo a cada compra participante.'}</p>
     </a>
@@ -1711,7 +1713,7 @@ document.addEventListener('click', (e) => {
   const rolar = e.target.closest('[data-rolar]');
   if (rolar) { document.getElementById(rolar.dataset.rolar)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const benef = e.target.closest('[data-beneficio]');
-  if (benef) { ir('/beneficios/' + ({ indicacao: 'influencer', sorteio: 'sorteios', ofertas: 'descontos' }[benef.dataset.beneficio] || '')); return; }
+  if (benef) { ir('/beneficios/' + ({ indicacao: 'influencer', sorteio: 'sorteios', ofertas: 'descontos', fidelidade: 'fidelidade' }[benef.dataset.beneficio] || '')); return; }
   const a = e.target.closest('a[href]');
   if (!a || a.target || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const url = new URL(a.href, location.href);
