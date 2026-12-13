@@ -36,7 +36,7 @@ export class SaqueErro extends Error {}
 /** Pede o saque de TODO o saldo disponível. O valor sai da carteira na hora; se a equipe recusar, volta. */
 export async function pedirSaque(db: Db, userId: string, tipo: TipoPix, chave: string): Promise<{ id: string; valorCentavos: number; prazoDias: number }> {
   const s = await getSettings(db, ['payout_min_cents', 'payout_days']);
-  const minimo = Number(s.payout_min_cents) || 2000;
+  const minimo = Math.max(0, Number(s.payout_min_cents ?? 2000) || 0);
   const prazoDias = Number(s.payout_days) || 5;
   return db.tx(async (t) => {
     // Trava a cliente para dois cliques seguidos não gerarem dois saques.
@@ -45,6 +45,7 @@ export async function pedirSaque(db: Db, userId: string, tipo: TipoPix, chave: s
     const aberto = await t.query(`select 1 from payout_requests where user_id = $1 and status in ('solicitado', 'aprovado')`, [userId]);
     if (aberto.rows.length) throw new SaqueErro('Você já tem um saque em andamento. Aguarde o pagamento.');
     const saldo = await saldoDisponivel(t, userId);
+    if (saldo <= 0) throw new SaqueErro('Você ainda não tem saldo disponível para resgate.');
     if (saldo < minimo) throw new SaqueErro(`O saque mínimo é de R$ ${(minimo / 100).toFixed(2).replace('.', ',')}.`);
     const p = await t.query<{ id: string }>(
       `insert into payout_requests (user_id, amount_cents, pix_key_type, pix_key, holder_name, holder_confirmed_at)

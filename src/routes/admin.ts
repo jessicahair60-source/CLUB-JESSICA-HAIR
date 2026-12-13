@@ -8,6 +8,7 @@ import { mediaUrl, saveUpload, UploadError } from '../uploads.js';
 import { slugify, normalizePhone } from '../util.js';
 import { CATEGORY_LABELS, STATUS_LABELS } from '../support.js';
 import { countActiveVip } from './public.js';
+import { MARCADORES, SELECT_BENEFICIO, imagemBanner, type LinhaBeneficio } from '../beneficios.js';
 
 const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
 const uuidOrNull = z.string().regex(/^[0-9a-f-]{36}$/).nullable().optional();
@@ -516,6 +517,52 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     return { ok: true };
   });
 
+  // ───── Benefícios do Clube VIP (páginas individuais) ─────
+  const textoLongo = (max: number) => z.string().max(max).transform((v) => v.replace(/\r/g, '').trim());
+  const beneficioBody = z.object({
+    nome: z.string().trim().min(2, 'Digite o nome do benefício.').max(80),
+    titulo: z.string().trim().min(2, 'Digite o título.').max(120),
+    descricao: textoLongo(2000),
+    comoFunciona: textoLongo(2000),
+    regulamento: textoLongo(4000),
+    botaoTexto: z.string().trim().max(60),
+    botaoDestino: z.union([linkBanner, z.literal('')]),
+    bannerId: uuidOrNull,
+    posicao: z.coerce.number().int().min(0).max(999),
+    visivel: z.boolean(),
+    status: z.enum(['ativo', 'inativo', 'em_breve']),
+  }).refine((b) => !b.botaoTexto === !b.botaoDestino, { message: 'Preencha o texto e o destino do botão, ou deixe os dois vazios.' });
+
+  app.get('/api/admin/beneficios', soAdmin, async () => {
+    const r = await db.query<LinhaBeneficio>(`${SELECT_BENEFICIO} order by x.posicao, x.slug`);
+    return {
+      marcadores: MARCADORES,
+      beneficios: r.rows.map((x) => ({
+        slug: x.slug, nome: x.nome, titulo: x.titulo, descricao: x.descricao, comoFunciona: x.como_funciona, regulamento: x.regulamento,
+        botaoTexto: x.botao_texto, botaoDestino: x.botao_destino, bannerId: x.banner_id, bannerImagem: imagemBanner(x),
+        posicao: x.posicao, visivel: x.visivel, status: x.status,
+      })),
+    };
+  });
+
+  app.put<{ Params: { slug: string } }>('/api/admin/beneficios/:slug', soAdmin, async (req, reply) => {
+    const p = beneficioBody.safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
+    const b = p.data;
+    const r = await db.tx(async (t) => {
+      const antes = (await t.query('select * from beneficios where slug = $1 for update', [req.params.slug])).rows[0];
+      if (!antes) return null;
+      await t.query(
+        `update beneficios set nome=$2, titulo=$3, descricao=$4, como_funciona=$5, regulamento=$6, botao_texto=$7, botao_destino=$8,
+                banner_id=$9, posicao=$10, visivel=$11, status=$12, updated_at=now() where slug=$1`,
+        [req.params.slug, b.nome, b.titulo, b.descricao, b.comoFunciona, b.regulamento, b.botaoTexto, b.botaoDestino, b.bannerId ?? null, b.posicao, b.visivel, b.status]);
+      await audit(t, { ...actor(req), action: 'beneficio.editar', entity: 'beneficios', entityId: req.params.slug, before: antes, after: b });
+      return true;
+    });
+    if (!r) return reply.code(404).send({ erro: 'Benefício não encontrado.' });
+    return { ok: true };
+  });
+
   // ───── Clientes ─────
   app.get<{ Querystring: { busca?: string } }>('/api/admin/clientes', equipe, async (req) => {
     const busca = String(req.query.busca ?? '').trim().slice(0, 80);
@@ -558,6 +605,17 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     whatsapp_number: z.string().trim().max(20).refine((v) => v === '' || !!normalizePhone(v), 'WhatsApp inválido.'),
     support_response_hours: z.coerce.number().int().min(1).max(240),
     home_hero_media_id: uuidOrNull,
+    // Valores dos benefícios (usados nas regras e nos textos das páginas). Mudanças não alteram o que já foi conquistado:
+    // cada comissão guarda o próprio valor e a própria data de liberação.
+    vip_discount_cents: z.coerce.number().int().min(0).max(100000).optional(),
+    vip_kits_per_month: z.coerce.number().int().min(0).max(100).optional(),
+    referral_commission_cents: z.coerce.number().int().min(0).max(100000).optional(),
+    referral_release_days: z.coerce.number().int().min(0).max(90).optional(),
+    payout_min_cents: z.coerce.number().int().min(0).max(100000).optional(),
+    payout_days: z.coerce.number().int().min(1).max(60).optional(),
+    loyalty_stamps_required: z.coerce.number().int().min(1).max(50).optional(),
+    loyalty_discount_percent: z.coerce.number().int().min(1).max(100).optional(),
+    loyalty_grace_days: z.coerce.number().int().min(0).max(365).optional(),
   });
 
   app.get('/api/admin/config', soAdmin, async () => {
@@ -572,6 +630,7 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     const values = { ...p.data, whatsapp_number: p.data.whatsapp_number ? normalizePhone(p.data.whatsapp_number) : '', home_hero_media_id: p.data.home_hero_media_id ?? null };
     await db.tx(async (t) => {
       for (const [key, value] of Object.entries(values)) {
+        if (value === undefined) continue;
         const before = (await t.query<any>('select value from settings where key = $1', [key])).rows[0]?.value;
         if (JSON.stringify(before) === JSON.stringify(value)) continue;
         await t.query(

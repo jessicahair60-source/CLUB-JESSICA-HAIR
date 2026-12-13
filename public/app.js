@@ -188,13 +188,13 @@ const icoCartao = '<svg viewBox="0 0 48 36" fill="none" stroke="currentColor" st
 // Página inicial: modelo enviado pela Jessica em 12/12/2026 ("quero desse jeito a página após o login").
 const icoCelular = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 18.5v.1"/></svg>';
 const VANTAGENS_VIP = (pct) => [
-  [icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos favoritos pagando menos.', '/catalogo'],
-  [I.selo, 'Cartão fidelidade', `Acumule selos nas suas compras e ganhe ${pct}% de desconto ao completar seu cartão.`, '/beneficios'],
-  [I.presente, 'Sorteios mensais', 'Tenha a chance de ganhar cabelos incríveis nas campanhas do Clube VIP.', '/beneficios'],
-  [I.pessoas, 'Seja influencer Jessica Hair', 'Indique nossos cabelos e ganhe comissões pelas vendas confirmadas através das suas indicações.', '/indicar'],
-  [I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite seu resgate via Pix.', '/indicar'],
-  [I.etiqueta, 'Cupons exclusivos', 'Receba cupons e condições especiais para assinantes.', '/cupons'],
-  [I.coroa, 'Ofertas VIP', 'Aproveite preços e promoções exclusivas do clube.', '/catalogo'],
+  [icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos favoritos pagando menos.', '/beneficios/descontos'],
+  [I.selo, 'Cartão fidelidade', `Acumule selos nas suas compras e ganhe ${pct}% de desconto ao completar seu cartão.`, '/beneficios/fidelidade'],
+  [I.presente, 'Sorteios mensais', 'Tenha a chance de ganhar cabelos incríveis nas campanhas do Clube VIP.', '/beneficios/sorteios'],
+  [I.pessoas, 'Seja influencer Jessica Hair', 'Indique nossos cabelos e ganhe comissões pelas vendas confirmadas através das suas indicações.', '/beneficios/influencer'],
+  [I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite seu resgate via Pix.', '/beneficios/carteira'],
+  [I.etiqueta, 'Cupons exclusivos', 'Receba cupons e condições especiais para assinantes.', '/beneficios/cupons'],
+  [I.coroa, 'Ofertas VIP', 'Aproveite preços e promoções exclusivas do clube.', '/beneficios/descontos'],
 ];
 // Gratuito: só suporte, manual e rastreio (pedido da Jessica em 12/12/2026).
 const GRATUITOS = [
@@ -254,10 +254,10 @@ async function paginaInicio() {
     <section class="pm-bloco">
       <h2 class="pm-h2">Minhas vantagens</h2>
       <div class="pm-lista">
-        ${item(I.etiqueta, 'Cupons disponíveis', 'Seus cupons exclusivos de assinante.', '/cupons')}
-        ${item(I.pessoas, 'Minhas indicações', 'Seu link e as comissões das amigas.', '/indicar')}
-        ${item(I.coroa, 'Ofertas exclusivas', 'Preços e promoções do clube.', '/promocao')}
-        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(I.etiqueta, 'Cupons disponíveis', 'Seus cupons exclusivos de assinante.', '/beneficios/cupons')}
+        ${item(I.pessoas, 'Minhas indicações', 'Seu link e as comissões das amigas.', '/beneficios/influencer')}
+        ${item(I.coroa, 'Ofertas exclusivas', 'Preços e promoções do clube.', '/beneficios/descontos')}
+        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
     ${rapido}` : `
@@ -267,13 +267,13 @@ async function paginaInicio() {
       <h2 class="pm-h2">Conheça as vantagens de ser VIP</h2>
       <p class="pm-sub">Benefícios exclusivos para nossas assinantes.</p>
       <div class="pm-lista">
-        ${item(icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/vip')}
-        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} kits participantes e ganhe ${pct}% de desconto, conforme as regras do programa.`, '/vip')}
-        ${item(I.pessoas, 'Indique e ganhe', 'Seja uma influencer Jessica Hair e receba comissões pelas suas indicações.', '/indicar')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/vip')}
-        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/vip')}
-        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/promocao')}
-        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/beneficios/descontos')}
+        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} kits participantes e ganhe ${pct}% de desconto, conforme as regras do programa.`, '/beneficios/fidelidade')}
+        ${item(I.pessoas, 'Indique e ganhe', 'Seja uma influencer Jessica Hair e receba comissões pelas suas indicações.', '/beneficios/influencer')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/beneficios/carteira')}
+        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/beneficios/cupons')}
+        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/beneficios/descontos')}
+        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
       <a class="pm-btn" href="/vip">Quero ser VIP por ${preco}/mês</a>
     </section>`;
@@ -332,13 +332,67 @@ function iniciarCarrossel(cr) {
 }
 
 // ───── Sorteios: apresentação enquanto não estão ativos ─────
-async function paginaSorteios() {
-  const vip = await souVip();
+// ───── Páginas individuais dos benefícios (textos e banner vêm do painel, em "Benefícios") ─────
+const ICONE_BENEFICIO = () => ({ descontos: icoPorcento, influencer: I.pessoas, carteira: I.carteira, fidelidade: I.selo, cupons: I.etiqueta, sorteios: I.presente, assinatura: I.coroa });
+const paginaSorteios = () => paginaBeneficio('sorteios');
+
+async function paginaBeneficio(slug) {
+  const r = await api(`/api/beneficios/${encodeURIComponent(slug)}`).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+  if (!r) { app.innerHTML = `<div class="vazio">${I.info}<p><strong>Benefício não encontrado</strong></p><div class="grupo-botoes"><a class="botao botao-claro" href="/vip">Todos os benefícios</a></div></div>`; return; }
+  const { beneficio: b, vip } = r;
+  document.title = `${b.nome} · Jessica Hair Club`;
+  const emBreve = b.status === 'em_breve';
+  let extra = '';
+  if (slug === 'carteira') {
+    const w = await api('/api/indicacao').catch(() => null);
+    if (w) {
+      const TIPO = { comissao: 'Comissão de indicação', resgate_pix: 'Resgate via Pix', uso_credito: 'Uso de crédito', ajuste: 'Ajuste', estorno: 'Estorno' };
+      const ST = { pendente: 'pendente', disponivel: 'disponível', cancelado: 'cancelado' };
+      extra = `
+      <section class="bf-bloco">
+        <h2>Como funciona?</h2>
+        <div class="bf-saldos">
+          <div><small>Saldo pendente</small><b>${h(brl(w.pendenteCentavos || 0))}</b></div>
+          <div><small>Saldo disponível</small><b>${h(brl(w.saldoCentavos || 0))}</b></div>
+          <div><small>Valores resgatados</small><b>${h(brl(w.resgatadoCentavos || 0))}</b></div>
+        </div>
+        <h3 class="bf-h3">Histórico de movimentações</h3>
+        ${(w.movimentos || []).length ? `<ul class="bf-mov">${w.movimentos.map((m) => `<li><span><strong>${h(TIPO[m.tipo] || m.tipo)}</strong><small>${h(new Date(m.em).toLocaleDateString('pt-BR'))} · ${h(ST[m.status] || m.status)}</small></span><b class="${m.valorCentavos < 0 ? 'neg' : ''}">${h(brl(m.valorCentavos))}</b></li>`).join('')}</ul>`
+          : '<p class="bf-vazio">Nenhuma movimentação ainda.</p>'}
+      </section>`;
+    }
+  }
+  if (slug === 'fidelidade') {
+    const [c, meu] = await Promise.all([config(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 }))]);
+    const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
+    const pts = Math.min(meu.selos || 0, n);
+    extra = `
+      <section class="bf-bloco">
+        <h2>Como funciona?</h2>
+        <div class="bf-cartao" aria-label="${pts} de ${n} pontos">
+          <div class="bf-cartao-topo"><span>Cartão fidelidade</span><b>${pts} de ${n} pontos</b></div>
+          <div class="bf-coroas">${Array.from({ length: n }, (_, i) => `<span class="${i < pts ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
+          <p>${pts >= n ? 'Cartão completo!' : `Faltam ${n - pts} ${n - pts === 1 ? 'ponto' : 'pontos'}.`}</p>
+        </div>
+      </section>`;
+  }
+  const lista = b.comoFunciona.length > 1
+    ? `<ol class="bf-passos">${b.comoFunciona.map((l) => `<li>${h(l)}</li>`).join('')}</ol>`
+    : b.comoFunciona.map((l) => `<p>${h(l)}</p>`).join('');
+  let botao = '';
+  if (!vip) botao = `<a class="botao botao-ouro" href="/vip">Quero ser VIP</a>`;
+  else if (!emBreve && b.botao) botao = `<a class="botao botao-rosa" href="${h(b.botao.link)}" ${/^https:/.test(b.botao.link) ? 'target="_blank" rel="noopener"' : ''}>${h(b.botao.texto)}</a>`;
   app.innerHTML = `
-    <h1 class="pagina-titulo">Sorteios exclusivos</h1>
-    <img class="pd-banner-arte" src="/inicio/banners/sorteios.webp" alt="Sorteios exclusivos: concorra a cabelos e prêmios especiais, todo mês para nossas VIPs" width="1200" height="600">
-    <div class="aviso" role="note" style="margin-top:16px">${I.relogio}<span><strong>Em breve.</strong> Os sorteios mensais para as assinantes VIP ainda não começaram. Avisaremos você aqui no app quando estiverem disponíveis. Campanhas sujeitas a autorização e regulamento.</span></div>
-    ${vip ? '' : `<div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP</a></div>`}`;
+    <a class="bf-voltar" href="/vip">${I.voltar}<span>Todos os benefícios</span></a>
+    ${b.banner ? `<img class="bf-banner" src="${h(b.banner.imagem)}" alt="${h(b.banner.titulo || b.nome)}" width="1200" height="600" decoding="async">`
+      : `<div class="bf-topo">${ICONE_BENEFICIO()[slug] || I.coroa}</div>`}
+    <p class="bf-nome">${h(b.nome)}${emBreve ? '<em class="bf-breve">Em breve</em>' : ''}</p>
+    <h1 class="bf-titulo">${h(b.titulo)}</h1>
+    ${b.descricao.map((p) => `<p class="bf-desc">${h(p)}</p>`).join('')}
+    ${extra}
+    ${b.comoFunciona.length ? `<section class="bf-bloco">${extra ? '' : '<h2>Como funciona?</h2>'}${lista}</section>` : ''}
+    ${b.regulamento.length ? `<details class="bf-regulamento"><summary>Regulamento ${I.seta}</summary><ul>${b.regulamento.map((l) => `<li>${h(l)}</li>`).join('')}</ul></details>` : ''}
+    ${botao ? `<div class="grupo-botoes">${botao}</div>` : ''}`;
 }
 
 async function paginaPedidos() {
@@ -369,7 +423,7 @@ async function paginaBeneficios() {
     <h1 class="pagina-titulo">Benefícios do Clube VIP</h1>
     <p class="pagina-sub">Toque em um benefício para saber como funciona.</p>
     ${gradeBeneficios(c)}
-    <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP ${I.seta}</a></div>`;
+    ${(await souVip()) ? '' : `<div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP ${I.seta}</a></div>`}`;
 }
 
 // Situação VIP da cliente (guardada por 1 minuto para não perguntar ao servidor a cada tela).
@@ -401,7 +455,7 @@ const CHAMADAS = {
 
 // Blocos do Clube VIP usados no início e na página do clube (mesmos valores do painel).
 function blocosVip(c, vip, meu, assinar, produto) {
-  const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes || 2;
+  const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes ?? 2;
   const normal = 17999, comVip = normal - desc;
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
@@ -465,9 +519,10 @@ function blocosVip(c, vip, meu, assinar, produto) {
 }
 
 async function paginaVip() {
-  const [c, vip, meu, vitrineVip] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 })), api('/api/vitrine-vip').catch(() => ({ produto: null }))]);
+  const [c, vip, meu, vitrineVip, regra] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 })), api('/api/vitrine-vip').catch(() => ({ produto: null })),
+    api('/api/beneficios/assinatura').then((r) => r.beneficio).catch(() => null)]);
   const preco = h(brl(c.vipPriceCents || 1490));
-  const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes || 2, com = c.referralCommissionCents || 1000;
+  const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes ?? 2, com = c.referralCommissionCents || 1000;
   const normal = 17999, comVip = normal - desc;
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
@@ -502,7 +557,7 @@ async function paginaVip() {
       <div class="jv-ben">
         ${BEN.map(([ic, t, d, href]) => {
           const miolo = `<span class="jv-ben-ic">${ic}</span><strong>${t}</strong><small>${d}</small>`;
-          return vip ? `<a class="jv-ben-card" href="${href}">${miolo}</a>` : `<div class="jv-ben-card">${miolo}</div>`;
+          return `<a class="jv-ben-card" href="${href}">${miolo}</a>`;
         }).join('')}
       </div>
     </section>
@@ -538,10 +593,17 @@ ${B.sorteio}
       <h2 class="jc-h2">Dúvidas sobre o clube</h2>
     <div class="faq">
       <details class="faq-item"><summary>Posso cancelar quando quiser?</summary><div class="faq-resposta"><p>Pode. Você cancela quando quiser e as vantagens valem até o fim do mês já pago.</p></div></details>
-      <details class="faq-item"><summary>Como uso o desconto?</summary><div class="faq-resposta"><p>No catálogo do app, toque no produto. Ele abre na loja já com o seu desconto VIP de ${h(brl(desc))}, em até ${kits} kits por mês.</p></div></details>
+      <details class="faq-item"><summary>Como uso o desconto?</summary><div class="faq-resposta"><p>No catálogo do app, toque no produto. Ele abre na loja já com o seu desconto VIP de ${h(brl(desc))}${kits ? `, em até ${kits} kits por mês` : ''}.</p></div></details>
       <details class="faq-item"><summary>Como recebo o dinheiro das indicações?</summary><div class="faq-resposta"><p>Você manda seu link para as amigas. A cada cabelo que elas comprarem, você ganha ${h(brl(com))}. Depois do prazo de troca, o valor fica disponível e você saca por Pix.</p></div></details>
     </div>
-    </section>`;
+    </section>
+    ${regra ? `
+    <section class="jc-bloco">
+      <details class="bf-regulamento"><summary>${h(regra.titulo)} ${I.seta}</summary>
+        <ul>${regra.regulamento.map((l) => `<li>${h(l)}</li>`).join('')}</ul>
+        ${regra.descricao.length ? `<div class="bf-cancelar">${regra.descricao.map((p) => `<p>${h(p)}</p>`).join('')}</div>` : ''}
+      </details>
+    </section>` : ''}`;
   const alvo = $('#vip-acao');
   if (vip) {
     alvo.innerHTML = `<a class="jc-btn jc-btn-vip" href="/catalogo">Comprar com desconto</a>`;
@@ -1063,10 +1125,10 @@ async function paginaCatalogo() {
   app.innerHTML = `
     <h1 class="pagina-titulo">Catálogo de produtos</h1>
     ${cat.vip
-      ? `<div class="aviso-vip">${I.coroa}<span><strong>Você é VIP!</strong> Seu desconto de ${h(desconto)} ${cat.cupomAplicado ? 'já vai aplicado no carrinho' : 'aparece no carrinho'} quando você compra por aqui, em até ${cat.kitsPorMes || 2} compras por mês.</span></div>`
+      ? `<div class="aviso-vip">${I.coroa}<span><strong>Você é VIP!</strong> Seu desconto de ${h(desconto)} ${cat.cupomAplicado ? 'já vai aplicado no carrinho' : 'aparece no carrinho'} quando você compra por aqui${(cat.kitsPorMes ?? 2) ? `, em até ${cat.kitsPorMes ?? 2} compras por mês` : ''}.</span></div>`
       : cat.cupomPercentual
         ? `<div class="aviso-vip">${I.presente}<span><strong>Você tem ${cat.cupomPercentual}% OFF comprando pelo app!</strong> Seu cupom pessoal já vai aplicado no carrinho da loja, sem precisar digitar nada.</span></div>`
-        : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)}, em até ${cat.kitsPorMes || 2} compras por mês.</p>`}
+        : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)}${(cat.kitsPorMes ?? 2) ? `, em até ${cat.kitsPorMes ?? 2} compras por mês` : ''}.</p>`}
     ${vitrine(cat, cat.produtos)}
     ${cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">Ver a loja com meu desconto</a></div>` : ''}
     ${cat.vip ? `<a class="cartao" href="/indicar" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="color:var(--rosa);flex:none;width:32px">${I.presente}</span><span style="font-size:15px"><strong>Indique uma amiga e ganhe</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Pegar meu link</span></span></a>` : chamadaVip}`;
@@ -1142,7 +1204,7 @@ async function paginaCupons() {
   if (!r.vip) {
     app.innerHTML = `
       <h1 class="pagina-titulo">Cupons de desconto</h1>
-      <p class="pagina-sub">Clientes VIP ganham um cupom de ${h(valor)} OFF para usar em até ${r.kitsPorMes || 2} kits por mês.</p>
+      <p class="pagina-sub">Clientes VIP ganham um cupom de ${h(valor)} OFF ${(r.kitsPorMes ?? 2) ? `para usar em até ${r.kitsPorMes ?? 2} kits por mês` : 'por pedido'}.</p>
       <div class="cupom bloqueado"><span class="cupom-valor">${h(valor)}<small>OFF</small></span><span class="cupom-txt"><strong>Cupom VIP do mês</strong><small>Disponível para clientes VIP</small></span><span class="cupom-cadeado">${I.cadeado || I.coroa}</span></div>
       <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero meu cupom VIP ${I.seta}</a></div>`;
     return;
@@ -1155,7 +1217,7 @@ async function paginaCupons() {
   }
   app.innerHTML = `
     <h1 class="pagina-titulo">Cupons de desconto</h1>
-    <p class="pagina-sub">Seu cupom VIP vale em até ${r.kitsPorMes || 2} kits por mês. No mês seguinte, um cupom novo aparece aqui.</p>
+    <p class="pagina-sub">Seu cupom VIP vale ${(r.kitsPorMes ?? 2) ? `em até ${r.kitsPorMes ?? 2} kits por mês` : 'em todos os seus pedidos do mês'}. No mês seguinte, um cupom novo aparece aqui.</p>
     ${r.cupons.map((k) => `
       <div class="cupom">
         <span class="cupom-valor">${h(valor)}<small>OFF</small></span>
@@ -1214,11 +1276,11 @@ async function paginaIndicar() {
     <div class="cartao saque" style="margin-top:12px">
       ${r.saques.some((x) => x.status === 'solicitado' || x.status === 'aprovado')
         ? `<p style="margin:0"><strong>Saque pedido!</strong> Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</p>`
-        : r.saldoCentavos >= r.saqueMinimoCentavos
+        : r.saldoCentavos > 0 && r.saldoCentavos >= r.saqueMinimoCentavos
           ? `<button class="botao botao-ouro" type="button" id="abrir-saque">Sacar ${h(brl(r.saldoCentavos))}</button>
              <small>Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`
           : `<button class="botao botao-claro" type="button" disabled>Sacar</button>
-             <small>O saque fica disponível a partir de ${h(brl(r.saqueMinimoCentavos))}. Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`}
+             <small>${r.saqueMinimoCentavos > 0 ? `O saque fica disponível a partir de ${h(brl(r.saqueMinimoCentavos))}.` : 'O saque fica disponível quando você tiver saldo liberado.'} Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`}
       <form class="form" id="form-saque" hidden novalidate style="margin-top:14px;box-shadow:none;padding:0">
         <div class="campo"><label for="pix-tipo">Tipo da chave Pix</label>
           <select id="pix-tipo" name="tipo"><option value="cpf">CPF</option><option value="telefone">Celular</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
@@ -1550,6 +1612,7 @@ const ROTAS = [
   [/^\/pedidos\/?$/, paginaPedidos, 'Meus pedidos'],
   [/^\/perguntas\/?$/, paginaPerguntas, 'Perguntas frequentes'],
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
+  [/^\/beneficios\/([a-z0-9-]+)\/?$/, paginaBeneficio, 'Benefícios VIP'],
   [/^\/vip\/?$/, paginaVip, 'Jessica Hair VIP'],
   [/^\/instalar\/?$/, paginaInstalar, 'Instalar aplicativo'],
   [/^\/entrar\/?$/, paginaEntrar, 'Entrar', true],
@@ -1649,7 +1712,7 @@ document.addEventListener('click', (e) => {
   const rolar = e.target.closest('[data-rolar]');
   if (rolar) { document.getElementById(rolar.dataset.rolar)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const benef = e.target.closest('[data-beneficio]');
-  if (benef) { abrirBeneficio(benef.dataset.beneficio); return; }
+  if (benef) { ir('/beneficios/' + ({ indicacao: 'influencer', sorteio: 'sorteios', ofertas: 'descontos' }[benef.dataset.beneficio] || '')); return; }
   const a = e.target.closest('a[href]');
   if (!a || a.target || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const url = new URL(a.href, location.href);
