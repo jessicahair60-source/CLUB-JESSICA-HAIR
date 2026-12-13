@@ -799,14 +799,8 @@ async function paginaSuporte() {
   const zap = c.whatsapp || '';
   app.innerHTML = `
     <h1 class="pagina-titulo">Suporte</h1>
-    <section class="pd-sup-banner">
-      <div>
-        <span class="pd-sup-selo">${vip ? `${I.coroa} Suporte VIP` : 'Atendimento humano'}</span>
-        <h2>Estamos aqui para ajudar você</h2>
-        <p>Conte o que aconteceu e nossa equipe responde no seu WhatsApp.</p>
-      </div>
-      <img src="/inicio/jessica.webp" alt="" width="540" height="720" loading="lazy">
-    </section>
+    <img class="bf-banner" src="/inicio/banners/suporte.webp" width="1200" height="600" fetchpriority="high" decoding="async"
+      alt="Suporte Jessica Hair Club. Precisou de ajuda? Fale com a nossa equipe de suporte: tire suas dúvidas, acompanhe seu pedido e receba orientações.">
     <h2 class="pd-h2" style="margin-top:26px">Abrir um chamado</h2>
     <p class="pd-sub">Área para a cliente abrir o seu chamado.</p>
     ${zap ? `
