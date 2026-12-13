@@ -1174,7 +1174,7 @@ async function paginaProduto() {
     ${p.precoVipCentavos < p.precoCentavos ? `<p style="color:var(--rosa);font-weight:700;margin:0 0 12px">${cat.vip ? 'Seu preço VIP já vai aplicado no carrinho' : 'Sendo VIP você pagaria ' + h(brl(p.precoVipCentavos))}</p>` : ''}
     ${p.descricao ? `<div class="cartao" style="line-height:1.7">${h(p.descricao).split('✔').map((t,i)=>i===0?`<p style="margin:0 0 10px">${t.trim()}</p>`:`<p style="margin:0 0 8px">✔ ${t.trim()}</p>`).join('')}</div>` : ''}
     <div style="position:sticky;bottom:84px;margin-top:18px"><a class="botao botao-rosa" style="display:block;text-align:center;font-size:18px;padding:16px" href="${h(p.link)}" target="_blank" rel="noopener">Comprar agora</a></div>
-    ${cat.vip ? '' : chamadaVip}`;
+    `;
 }
 
 const catalogo = () => api('/api/catalogo').catch(() => ({ conectada: false, produtos: [], favoritos: [] }));
