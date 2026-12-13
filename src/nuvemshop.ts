@@ -70,6 +70,15 @@ export class Nuvemshop {
   }
 
   /** Cupom de valor fixo (R$). Devolve o id do cupom na Nuvemshop. */
+  /** Pedido rascunho: devolve link direto do checkout (tela de preencher dados). */
+  async criarCheckout(varianteId: number, cupom: string | null): Promise<string | null> {
+    const r = await this.chamar('POST', '/draft_orders', {
+      products: [{ variant_id: varianteId, quantity: 1 }],
+      ...(cupom ? { coupon: cupom } : {}),
+    });
+    return r?.checkout_url ?? r?.abandoned_checkout_url ?? null;
+  }
+
   async criarCupom(codigo: string, valorCentavos: number, fim: Date | null, maxUsos?: number): Promise<string> {
     const r = await this.chamar('POST', '/coupons', {
       code: codigo,

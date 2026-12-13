@@ -187,7 +187,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           precoAntigoCentavos: p.precoPromoCentavos ? p.precoCentavos : null,
           precoVipCentavos: Math.max(preco - desconto, 0),
           precoAppCentavos: percentualApp ? Math.round(preco * (100 - percentualApp) / 100) : preco,
-          fotos: p.fotos, descricao: p.descricao, video: p.video,
+          fotos: p.fotos, descricao: p.descricao, video: p.video, varianteId: p.varianteId,
           link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
         };
       }),
@@ -214,6 +214,16 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     if (!p) return { produto: null };
     const preco = p.precoPromoCentavos ?? p.precoCentavos;
     return { produto: { nome: p.nome, foto: p.foto, precoCentavos: preco, precoVipCentavos: Math.max(preco - desconto, 0), link: loja + p.caminho } };
+  });
+
+  app.post<{ Body: { varianteId?: number } }>('/api/comprar', logada, async (req) => {
+    const ns = deps.nuvemshop;
+    const varianteId = Number(req.body?.varianteId);
+    if (!ns || !varianteId) return { url: null };
+    const ate = await vipAte(db, req.user!.id);
+    const cupom = ate ? await cupomVip(db, ns, req.user!.id).catch(() => null) : null;
+    const url = await ns.criarCheckout(varianteId, cupom).catch((e) => { req.log.warn({ err: String(e) }, 'checkout direto indisponível'); return null; });
+    return { url };
   });
 
   // ───── Favoritos (coração nos produtos) ─────
