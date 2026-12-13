@@ -123,7 +123,7 @@ async function abrirBeneficio(id) {
       ${b.progresso ? '<div id="gaveta-progresso"></div>' : ''}
       <p class="pilula" style="margin-bottom:16px">${I.cadeado.replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-1px"')} Exclusivo para clientes VIP</p>
       <div class="acoes">
-        <a class="botao botao-ouro" href="/vip" data-fechar>QUERO SER VIP ${I.seta}</a>
+        <a class="botao botao-ouro" href="/vip" data-fechar>Quero ser VIP ${I.seta}</a>
         <button class="botao botao-claro" type="button" data-fechar>Agora não</button>
       </div>
     </div>`;
@@ -304,7 +304,7 @@ async function paginaBeneficios() {
     <h1 class="pagina-titulo">Benefícios do Clube VIP</h1>
     <p class="pagina-sub">Toque em um benefício para saber como funciona.</p>
     ${gradeBeneficios(c)}
-    <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP ${I.seta}</a></div>`;
+    <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP ${I.seta}</a></div>`;
 }
 
 // Situação VIP da cliente (guardada por 1 minuto para não perguntar ao servidor a cada tela).
@@ -678,7 +678,7 @@ async function paginaSuporte() {
       <span class="ok">${I.suporte}</span>
       <strong style="font-size:20px">WhatsApp do suporte</strong>
       <span class="protocolo">${h(fone(zap))}</span>
-      <span class="botao botao-rosa">CHAMAR NO WHATSAPP</span>
+      <span class="botao botao-rosa">Chamar no WhatsApp</span>
     </a>` : '<div class="vazio">O WhatsApp do suporte ainda não foi cadastrado.</div>'}
     <div class="aviso" role="note" style="margin-top:18px">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>`;
 }
@@ -791,7 +791,7 @@ function bannersRastreio(categoria, c) {
     return bannerRastreio({
       titulo: 'Precisa de ajuda com seu pedido?',
       descricao: 'Nossa equipe está disponível para orientar você sobre os próximos passos.',
-      botao: 'ACESSAR CENTRAL DE SUPORTE', href: '/suporte', icone: 'suporte', classe: 'rt-banner-suporte',
+      botao: 'Acessar central de suporte', href: '/suporte', icone: 'suporte', classe: 'rt-banner-suporte',
     });
   }
   if (categoria === 'entregue') {
@@ -799,12 +799,12 @@ function bannersRastreio(categoria, c) {
       bannerRastreio({
         titulo: 'Seu cabelo chegou! 💕',
         descricao: 'Confira nosso manual de cuidados e aprenda como lavar, finalizar e manter seu cabelo sempre lindo.',
-        botao: 'ACESSAR MANUAL DE CUIDADOS', href: '/manual', icone: 'livro',
+        botao: 'Acessar manual de cuidados', href: '/manual', icone: 'livro',
       }),
       bannerRastreio({
         titulo: 'Seu próximo cabelo pode sair mais barato!',
         descricao: `Seja VIP por apenas ${brl(c.vipPriceCents || 1490)} por mês e aproveite descontos, recompensas e ofertas exclusivas.`,
-        botao: 'CONHECER O CLUBE VIP', href: '/vip', icone: 'coroa', classe: 'rt-banner-vip',
+        botao: 'Conhecer o Clube VIP', href: '/vip', icone: 'coroa', classe: 'rt-banner-vip',
       }),
     ].join('');
   }
@@ -812,7 +812,7 @@ function bannersRastreio(categoria, c) {
     return bannerRastreio({
       titulo: 'Seu cabelo está quase chegando!',
       descricao: 'Já separou os produtos para cuidar dele? Confira nossas recomendações.',
-      botao: 'VER PRODUTOS RECOMENDADOS', href: '/manual', icone: 'sacola',
+      botao: 'Ver produtos recomendados', href: '/manual', icone: 'sacola',
     });
   }
   // Preparação, etiqueta, postado, transferência, distribuição e status não
@@ -820,7 +820,7 @@ function bannersRastreio(categoria, c) {
   return bannerRastreio({
     titulo: 'Enquanto seu cabelo não chega…',
     descricao: 'Aprenda como cuidar do seu novo cabelo e descubra quais produtos utilizar para mantê-lo sempre lindo.',
-    botao: 'ACESSAR MANUAL DE CUIDADOS', href: '/manual', icone: 'livro',
+    botao: 'Acessar manual de cuidados', href: '/manual', icone: 'livro',
   });
 }
 
@@ -835,13 +835,13 @@ async function paginaRastreio() {
       <div class="campo"><label for="r-cod">Código de rastreio</label><input id="r-cod" name="codigo" type="text" style="text-transform:uppercase" autocapitalize="characters" autocomplete="off" placeholder="Ex.: AB123456789BR" maxlength="30" value="${h(salvo)}"></div>
       ${salvo ? '<p class="rt-salvo">Código da última consulta <button type="button" id="limpar-cod">limpar</button></p>' : ''}
       <p class="erro-form" role="alert"></p>
-      <button class="botao botao-rosa" type="submit">${I.busca} RASTREAR</button>
+      <button class="botao botao-rosa" type="submit">${I.busca} Rastrear</button>
     </form>
     <div id="rastreio-resultado"></div>
     <h2 class="secao">Não tem o código?</h2>
     <div class="cartao">
       <p style="margin:0 0 14px">Peça pelo WhatsApp informando o número do seu pedido. Respondemos em até ${h(c.supportResponseHours)} horas.</p>
-      ${c.whatsapp ? `<a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero o código de rastreio do meu pedido número ')}" target="_blank" rel="noopener">PEDIR MEU CÓDIGO NO WHATSAPP</a>` : '<a class="botao botao-claro" href="/suporte">Falar com o suporte</a>'}
+      ${c.whatsapp ? `<a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero o código de rastreio do meu pedido número ')}" target="_blank" rel="noopener">Pedir meu código no WhatsApp</a>` : '<a class="botao botao-claro" href="/suporte">Falar com o suporte</a>'}
     </div>`;
   const f = $('#form-rastreio');
   $('#limpar-cod')?.addEventListener('click', () => {
@@ -963,9 +963,9 @@ async function paginaCatalogo() {
     <a class="sucesso" href="${h(c.storeUrl)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
       <span class="ok">${I.sacola}</span>
       <strong style="font-size:20px">Loja Jessica Hair</strong>
-      <span class="botao botao-rosa">ACESSAR O CATÁLOGO</span>
+      <span class="botao botao-rosa">Acessar o catálogo</span>
     </a>` : `<div class="vazio">${I.sacola}<p style="margin:0"><strong>Catálogo em preparação</strong><br>Enquanto isso, peça o catálogo pelo WhatsApp.</p></div>
-    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">PEDIR O CATÁLOGO NO WHATSAPP</a></div>` : ''}`;
+    ${c.whatsapp ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero ver o catálogo de cabelos.')}" target="_blank" rel="noopener">Pedir o catálogo no WhatsApp</a></div>` : ''}`;
 
   if (!cat.conectada || !cat.produtos.length) {
     app.innerHTML = `
@@ -983,7 +983,7 @@ async function paginaCatalogo() {
         ? `<div class="aviso-vip">${I.presente}<span><strong>Você tem ${cat.cupomPercentual}% OFF comprando pelo app!</strong> Seu cupom pessoal já vai aplicado no carrinho da loja, sem precisar digitar nada.</span></div>`
         : `<p class="pagina-sub">Veja o preço normal e o preço para clientes VIP. O desconto VIP é de ${h(desconto)}, em até ${cat.kitsPorMes || 2} compras por mês.</p>`}
     ${vitrine(cat, cat.produtos)}
-    ${cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">VER A LOJA COM MEU DESCONTO</a></div>` : ''}
+    ${cat.lojaComDesconto ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(cat.lojaComDesconto)}" target="_blank" rel="noopener">Ver a loja com meu desconto</a></div>` : ''}
     ${cat.vip ? `<a class="cartao" href="/indicar" style="margin-top:18px;display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit"><span style="color:var(--rosa);flex:none;width:32px">${I.presente}</span><span style="font-size:15px"><strong>Indique uma amiga e ganhe</strong><br><span style="color:var(--rosa);font-weight:700;text-decoration:underline">Pegar meu link</span></span></a>` : chamadaVip}`;
 }
 
@@ -1030,7 +1030,7 @@ async function paginaFavoritos() {
     <h1 class="pagina-titulo">Favoritos</h1>
     <p class="pagina-sub">Os produtos que você salvou com o coração.</p>
     ${lista.length ? vitrine(cat, lista) : `<div class="vazio">${coracao}<p style="margin:0"><strong>Nenhum favorito ainda</strong><br>Toque no coração de um produto para salvar aqui.</p><div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">Ver os cabelos</a></div></div>
-      <div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">VER PRODUTOS</a></div>`}`;
+      <div class="grupo-botoes"><a class="botao botao-rosa" href="/catalogo">Ver produtos</a></div>`}`;
 }
 
 async function paginaCupons() {
@@ -1043,10 +1043,10 @@ async function paginaCupons() {
       <p class="pagina-sub">Comprando pelo app, você ganha ${k.percentual}% OFF. Seu cupom pessoal já vai aplicado quando você abre a loja por aqui — e quando ele vencer, um novo aparece.</p>
       <div class="cupom"><span class="cupom-valor">${k.percentual}%<small>OFF</small></span><span class="cupom-txt"><strong>${h(k.codigo)}</strong><small>Válido até ${h(new Date(k.validoAte).toLocaleDateString('pt-BR'))}</small></span></div>
       <div class="grupo-botoes">
-        <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">USAR NA LOJA ${I.seta}</a>
-        <a class="botao botao-claro" href="/catalogo">VER OS CABELOS</a>
+        <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">Usar na loja ${I.seta}</a>
+        <a class="botao botao-claro" href="/catalogo">Ver os cabelos</a>
       </div>
-      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP ${I.seta}</a></div>`;
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP ${I.seta}</a></div>`;
     return;
   }
   if (!r.vip) {
@@ -1054,7 +1054,7 @@ async function paginaCupons() {
       <h1 class="pagina-titulo">Cupons de desconto</h1>
       <p class="pagina-sub">Clientes VIP ganham um cupom de ${h(valor)} OFF para usar em até ${r.kitsPorMes || 2} kits por mês.</p>
       <div class="cupom bloqueado"><span class="cupom-valor">${h(valor)}<small>OFF</small></span><span class="cupom-txt"><strong>Cupom VIP do mês</strong><small>Disponível para clientes VIP</small></span><span class="cupom-cadeado">${I.cadeado || I.coroa}</span></div>
-      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO MEU CUPOM VIP ${I.seta}</a></div>`;
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero meu cupom VIP ${I.seta}</a></div>`;
     return;
   }
   if (!r.cupons.length) {
@@ -1072,7 +1072,7 @@ async function paginaCupons() {
         <span class="cupom-txt"><strong>${h(k.codigo)}</strong><small>Válido até ${h(new Date(k.validoAte).toLocaleDateString('pt-BR'))}</small></span>
       </div>
       <div class="grupo-botoes">
-        <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">USAR NA LOJA ${I.seta}</a>
+        <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">Usar na loja ${I.seta}</a>
         <button class="botao botao-claro" type="button" data-copiar="${h(k.codigo)}">${I.copiar} Copiar código</button>
       </div>`).join('')}`;
 }
@@ -1086,8 +1086,8 @@ async function paginaCarrinho() {
     <div class="sucesso cartao">
       <span class="ok">${I.sacola}</span>
       <strong style="font-size:19px">Meu carrinho</strong>
-      ${link ? `<a class="botao botao-rosa" href="${h(link)}" target="_blank" rel="noopener">ABRIR MEU CARRINHO ${I.seta}</a>` : '<p style="margin:0">A loja ainda não está conectada ao app.</p>'}
-      <a class="botao botao-claro" href="/catalogo">CONTINUAR COMPRANDO</a>
+      ${link ? `<a class="botao botao-rosa" href="${h(link)}" target="_blank" rel="noopener">Abrir meu carrinho ${I.seta}</a>` : '<p style="margin:0">A loja ainda não está conectada ao app.</p>'}
+      <a class="botao botao-claro" href="/catalogo">Continuar comprando</a>
     </div>`;
 }
 
@@ -1104,7 +1104,7 @@ async function paginaIndicar() {
         <div><span>Se 10 amigas comprarem</span><b>${h(brl(r.comissaoCentavos * 10))}</b><small>e assim por diante</small></div>
         <p>O link de indicação é liberado para as clientes VIP. Assine e comece a ganhar.</p>
       </div>
-      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">QUERO SER VIP E GANHAR ${I.seta}</a></div>`;
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP e ganhar ${I.seta}</a></div>`;
     return;
   }
   const texto = `Oi! Conheça a Jessica Hair: cabelos lindos e um app com manual de cuidados. Faça seu cadastro pelo meu link: ${r.link}`;
@@ -1114,7 +1114,7 @@ async function paginaIndicar() {
     <div class="cartao" style="display:flex;flex-direction:column;gap:12px">
       <span style="font-size:13px;color:var(--texto-suave)">Seu link de indicação</span>
       <div class="protocolo" style="font-size:15px;word-break:break-all">${h(r.link)}</div>
-      <a class="botao botao-rosa" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">ENVIAR NO WHATSAPP</a>
+      <a class="botao botao-rosa" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar no WhatsApp</a>
       <button class="botao botao-claro" type="button" id="copiar-link">${I.copiar} Copiar link</button>
     </div>
     <div class="numeros-cliente">
@@ -1125,9 +1125,9 @@ async function paginaIndicar() {
       ${r.saques.some((x) => x.status === 'solicitado' || x.status === 'aprovado')
         ? `<p style="margin:0"><strong>Saque pedido!</strong> Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</p>`
         : r.saldoCentavos >= r.saqueMinimoCentavos
-          ? `<button class="botao botao-ouro" type="button" id="abrir-saque">SACAR ${h(brl(r.saldoCentavos))}</button>
+          ? `<button class="botao botao-ouro" type="button" id="abrir-saque">Sacar ${h(brl(r.saldoCentavos))}</button>
              <small>Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`
-          : `<button class="botao botao-claro" type="button" disabled>SACAR</button>
+          : `<button class="botao botao-claro" type="button" disabled>Sacar</button>
              <small>O saque fica disponível a partir de ${h(brl(r.saqueMinimoCentavos))}. Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</small>`}
       <form class="form" id="form-saque" hidden novalidate style="margin-top:14px;box-shadow:none;padding:0">
         <div class="campo"><label for="pix-tipo">Tipo da chave Pix</label>
@@ -1136,7 +1136,7 @@ async function paginaIndicar() {
         <div class="aviso" role="note">${I.check}<span>O Pix precisa estar no seu nome: <strong>${h(USUARIO.name)}</strong>. Não pagamos para chave de outra pessoa.</span></div>
         <label class="aceite"><input type="checkbox" name="emMeuNome" required> <span>Confirmo que esta chave Pix está no meu nome.</span></label>
         <p class="erro-form" role="alert"></p>
-        <button class="botao botao-rosa" type="submit">CONFIRMAR SAQUE</button>
+        <button class="botao botao-rosa" type="submit">Confirmar saque</button>
       </form>
     </div>
     ${r.saques.length ? `<h2 class="secao">Seus saques</h2><ul class="lista-amigas">${r.saques.map((x) => `<li><strong>${h(brl(x.valorCentavos))}</strong><span>${
@@ -1176,7 +1176,7 @@ async function paginaPerguntas() {
       : `<div class="vazio">${I.pergunta}<p style="margin:0"><strong>Em preparação</strong><br>Estamos reunindo as perguntas mais comuns.</p></div>`}
     <h2 class="secao">Não achou sua resposta?</h2>
     <div class="grupo-botoes" style="margin-top:0">
-      <a class="botao botao-rosa" href="/suporte">FALAR COM O SUPORTE</a>
+      <a class="botao botao-rosa" href="/suporte">Falar com o suporte</a>
       <a class="botao botao-claro" href="/manual">Ver o manual de cuidados</a>
     </div>`;
 }
@@ -1205,7 +1205,7 @@ async function paginaInstalar() {
     </ol>`;
   const passosAndroid = `<ol class="passos-inst">
       ${passo(1, I.busca, 'Abra o app no Chrome', 'Pelo Instagram ou WhatsApp não funciona: toque nos três pontinhos e escolha <strong>Abrir no Chrome</strong>.')}
-      ${passo(2, I.baixar, 'Toque no botão INSTALAR APLICATIVO', 'Ele fica aqui em cima. Depois toque em <strong>Instalar</strong>.')}
+      ${passo(2, I.baixar, 'Toque no botão “Instalar aplicativo”', 'Ele fica aqui em cima. Depois toque em <strong>Instalar</strong>.')}
       ${passo(3, I.menuPontos, 'Não apareceu? Use os três pontinhos', 'Toque nos três pontinhos no canto de cima do Chrome e escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.')}
       ${passo(4, I.coroa, 'Pronto!', 'O ícone da Jessica Hair aparece na tela do seu celular. É só tocar nele para abrir.')}
     </ol>`;
@@ -1229,7 +1229,7 @@ async function paginaInstalar() {
     alvo.innerHTML = `<div class="aviso">${I.check}<span>O aplicativo já está instalado neste aparelho.</span></div>`;
     return;
   }
-  alvo.innerHTML = `<button class="botao botao-rosa" type="button" id="btn-instalar">${I.baixar} INSTALAR APLICATIVO</button>`;
+  alvo.innerHTML = `<button class="botao botao-rosa" type="button" id="btn-instalar">${I.baixar} Instalar aplicativo</button>`;
   $('#btn-instalar').addEventListener('click', async () => {
     if (pedidoInstalacao) {
       pedidoInstalacao.prompt();
@@ -1281,7 +1281,7 @@ async function paginaEntrar() {
         <div class="campo"><label for="e-zap">WhatsApp com DDD</label><input id="e-zap" name="whatsapp" type="tel" inputmode="numeric" autocomplete="username" placeholder="(37) 99999-9999" required></div>
         ${campoSenha('e-senha', 'Senha', 'current-password')}
         <p class="erro-form" role="alert"></p>
-        <button class="botao botao-rosa" type="submit">ENTRAR</button>
+        <button class="botao botao-rosa" type="submit">Entrar</button>
         <button class="link-simples" type="button" id="esqueci">Esqueci minha senha</button>
       </form>
       <p class="troca">Ainda não tem cadastro? <a href="/cadastro${h(volta)}">Criar meu cadastro</a></p>
@@ -1319,7 +1319,7 @@ async function paginaCadastro() {
         ${campoSenha('c-senha2', 'Repita a senha', 'new-password')}
         <label class="aceite"><input type="checkbox" name="aceite" required> <span>Li e aceito os <a href="/termos" target="_blank">termos de uso</a> e a <a href="/privacidade" target="_blank">política de privacidade</a>.</span></label>
         <p class="erro-form" role="alert"></p>
-        <button class="botao botao-rosa" type="submit">CRIAR CADASTRO</button>
+        <button class="botao botao-rosa" type="submit">Criar cadastro</button>
       </form>
       <p class="troca">Já tem cadastro? <a href="/entrar${h(location.search)}">Entrar</a></p>
     </div>`;
@@ -1357,7 +1357,7 @@ async function paginaConta() {
     <div class="grupo-botoes">
       <a class="botao botao-claro" href="/indicar">${I.presente} Indique e ganhe</a>
       <a class="botao botao-claro" href="/conta/senha">Trocar minha senha</a>
-      <button class="botao botao-rosa" type="button" id="sair">SAIR DA CONTA</button>
+      <button class="botao botao-rosa" type="button" id="sair">Sair da conta</button>
     </div>
     <p style="color:var(--texto-suave);font-size:14px;margin-top:18px">Para mudar seu nome ou WhatsApp, fale com o <a href="/suporte">suporte</a>.</p>`;
   $('#sair').addEventListener('click', async () => {
@@ -1377,7 +1377,7 @@ async function paginaTrocarSenha() {
       ${campoSenha('s-nova', 'Nova senha <span class="dica">(mínimo 6 caracteres)</span>', 'new-password')}
       ${campoSenha('s-nova2', 'Repita a nova senha', 'new-password')}
       <p class="erro-form" role="alert"></p>
-      <button class="botao botao-rosa" type="submit">SALVAR SENHA</button>
+      <button class="botao botao-rosa" type="submit">Salvar senha</button>
     </form>`;
   const f = $('#form-senha');
   f.addEventListener('submit', async (e) => {
