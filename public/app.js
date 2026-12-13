@@ -1150,8 +1150,8 @@ function vitrine(cat, lista, novos = false) {
           ${p.precoAntigoCentavos ? `<s class="vl-de">${h(brl(p.precoAntigoCentavos))}</s>` : ''}
           <span class="vl-por"><b>${h(brl(p.precoCentavos))}</b>${off ? `<em>${off}% OFF</em>` : ''}</span>
           ${extra}
-          <span class="comprar">Comprar</span>
         </a>
+        <a class="comprar" href="${h(p.link)}" target="_blank" rel="noopener">Comprar</a>
         ${p.id ? `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}">${coracao}</button>` : ''}
       </div>`;
   }).join('')}</div>`;
