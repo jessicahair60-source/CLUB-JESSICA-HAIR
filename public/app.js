@@ -801,6 +801,10 @@ async function paginaSuporte() {
     <h1 class="pagina-titulo">Suporte</h1>
     <img class="bf-banner" src="/inicio/banners/suporte.webp" width="1200" height="600" fetchpriority="high" decoding="async"
       alt="Suporte Jessica Hair Club. Precisou de ajuda? Fale com a nossa equipe de suporte: tire suas dúvidas, acompanhe seu pedido e receba orientações.">
+    <nav class="pm-rapido sup-rapido" aria-label="Atalhos do suporte">
+      <a href="/perguntas"><span class="pm-ic">${I.info}</span><strong>Dúvidas</strong></a>
+      <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
+    </nav>
     <h2 class="pd-h2" style="margin-top:26px">Abrir um chamado</h2>
     <p class="pd-sub">Área para a cliente abrir o seu chamado.</p>
     ${zap ? `

@@ -2622,3 +2622,8 @@ a.jv-ben-card{text-decoration:none}
 .vitrine-loja .vl-vip{color:#B08E55!important;font-weight:500!important}
 .vitrine-loja .comprar:not(#_){background:#A83968!important;border-radius:10px!important;font-weight:500!important}
 .vitrine-loja .selo-novo:not(#_){background:#FFFFFF!important;color:#A83968!important}
+
+/* Banners sempre de ponta a ponta da tela no celular (pedido da Jessica, 13/12/2026) */
+.bf-banner:not(#_),.pd-banner-arte:not(#_){width:calc(100% + 32px)!important;max-width:none!important;margin-left:-16px!important;margin-right:-16px!important;border-radius:0!important;box-shadow:none!important}
+@media (min-width:600px){.bf-banner:not(#_),.pd-banner-arte:not(#_){width:100%!important;margin-left:0!important;margin-right:0!important;border-radius:16px!important}}
+.sup-rapido:not(#_){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:16px!important}
