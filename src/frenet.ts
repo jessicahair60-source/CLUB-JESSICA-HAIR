@@ -270,6 +270,31 @@ export function ordemServicos(codigo: string, servicosEnv: string[]): string[] {
   return [...new Set(lista.map((s) => s.trim()).filter(Boolean))];
 }
 
+
+/** Página pública da Frenet: reconhece o código Jadlog de 9 dígitos que a API não devolve. */
+export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch; timeoutMs?: number } = {}): Promise<ResultadoRastreio | null> {
+  if (!/^\d{9,14}$/.test(codigo)) return null;
+  const f = opts.fetch ?? fetch;
+  try {
+    const r = await f(`https://rastreio.frenet.com.br/JAD/${codigo}`, { signal: AbortSignal.timeout(opts.timeoutMs ?? 10000) });
+    if (!r.ok) return null;
+    const html = await r.text();
+    const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '\n')
+      .split('\n').map((x) => x.replace(/&amp;/g, '&').trim()).filter(Boolean);
+    const eventos: EventoRastreio[] = [];
+    for (let i = 0; i < texto.length - 2; i++) {
+      if (/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}(:\d{2})?$/.test(texto[i + 1] || '') && /^- /.test(texto[i + 2] || '')) {
+        const descricao = texto[i] || '';
+        eventos.push({ data: texto[i + 1] || '', local: (texto[i + 2] || '').replace(/^- /, ''), descricao, categoria: classificarEventoDetalhado(descricao) ?? 'desconhecido' as CategoriaRastreio });
+      }
+    }
+    const uteis = eventos.filter((e, idx) => !(e.descricao.toUpperCase().includes('MOVIMENTAÇÃO INTERNA') && eventos[idx - 1]?.local === e.local));
+    if (!uteis.length) return null;
+    const { status, etapa, categoria, descricaoAtual } = classificarRastreio(uteis, {});
+    return { encontrado: true, servico: 'Jadlog.Package', eventos: uteis, status, etapa, categoria, transportadora: 'transportadora', descricaoAtual, ultimaAtualizacao: uteis[0]?.data };
+  } catch { return null; }
+}
+
 export async function rastrearFrenet(
   codigo: string,
   opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number },
@@ -285,6 +310,8 @@ export async function rastrearFrenet(
     if (segunda?.encontrado) return segunda;
     if (segunda && !primeira) return segunda;
   }
+  const pagina = await rastrearPaginaFrenet(codigo, opts);
+  if (pagina) return pagina;
   if (primeira) return primeira;
   throw new Error('frenet_indisponivel');
 }
