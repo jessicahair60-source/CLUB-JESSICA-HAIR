@@ -3,7 +3,7 @@
  * - Dados (/api): sempre buscados na hora; nunca guardados (nada de informação velha ou pessoal no aparelho).
  * - Manual: o último conteúdo visto fica disponível sem internet.
  */
-const VERSAO = 'jh-v94';
+const VERSAO = 'jh-v95';
 const ESSENCIAIS = ['/', '/app.css', '/fontes.css', '/app.js', '/manifest.webmanifest', '/icones/icone-512.png',
   '/fontes/montserrat-latin-400-normal.woff2', '/fontes/montserrat-latin-600-normal.woff2', '/fontes/montserrat-latin-700-normal.woff2',
   '/fontes/montserrat-latin-800-normal.woff2', '/fontes/great-vibes-latin-400-normal.woff2', '/fontes/playfair-display-latin-700-normal.woff2'];
@@ -52,5 +52,25 @@ self.addEventListener('fetch', (e) => {
     const rede = fetch(req).then((r) => { const ehVideo = (r.headers.get('content-type') || '').startsWith('video/');
       if (r.status === 200 && !ehVideo) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(req, copia)); } return r; });
     return guardado || rede;
+  }));
+});
+
+// Notificação push: mostra o aviso e abre a página certa ao tocar.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { texto: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.titulo || 'Jessica Hair Club', {
+    body: d.texto || 'Você tem uma novidade no Clube.',
+    icon: '/icones/icone-512.png',
+    badge: '/icones/icone-512.png',
+    data: { url: d.url || '/' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const destino = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
+    for (const j of janelas) { if ('focus' in j) { j.navigate(destino); return j.focus(); } }
+    return clients.openWindow(destino);
   }));
 });

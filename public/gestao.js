@@ -69,6 +69,19 @@ async function telaClientes() {
     <div class="numeros">
       <div class="numero"><b>${r.total}</b><span>Clientes cadastradas</span></div>
       <div class="numero"><b>${r.vip}</b><span>Membros VIP ativas</span></div>
+      <div class="numero"><b>${r.instalados ?? 0}</b><span>Instalaram o app</span></div>
+      <div class="numero"><b>${r.comNotificacao ?? 0}</b><span>Com notificações</span></div>
+    </div>
+    <div class="cartao g-loja" style="display:block">
+      <strong>Enviar notificação pra todo mundo</strong>
+      <p style="margin:6px 0 12px">Promoção ou novidade direto no celular de quem ativou as notificações (${r.aparelhos ?? 0} aparelho(s)).</p>
+      <form id="form-notificacao" class="form" novalidate>
+        <div class="campo"><label for="n-titulo">Título</label><input id="n-titulo" name="titulo" maxlength="80" placeholder="Ex.: Promoção relâmpago 💕"></div>
+        <div class="campo"><label for="n-texto">Texto</label><input id="n-texto" name="texto" maxlength="200" placeholder="Ex.: Kit Cabeça Toda com preço especial só hoje. Toque pra ver!"></div>
+        <div class="campo"><label for="n-url">Abrir ao tocar (opcional)</label><input id="n-url" name="url" maxlength="300" placeholder="/catalogo"></div>
+        <p class="erro-form" role="alert"></p>
+        <button class="botao botao-rosa" type="submit">Enviar notificação</button>
+      </form>
     </div>
     <div class="cartao g-loja">
       ${r.nuvemshop.conectada
@@ -86,6 +99,19 @@ async function telaClientes() {
       : `<div class="vazio">${ESTADO.filtro === 'vip' ? 'Nenhuma membro VIP ainda.' : 'Nenhuma cliente encontrada.'}</div>`}`;
   main.querySelectorAll('[data-filtro]').forEach((b) => b.addEventListener('click', () => { ESTADO.filtro = b.dataset.filtro; (ESTADO.filtro === 'saques' ? telaSaques() : telaClientes()).catch((e) => toast(e.message)); }));
   $('#busca').addEventListener('submit', (e) => { e.preventDefault(); ESTADO.busca = e.target.busca.value.trim(); telaClientes().catch((er) => toast(er.message)); });
+  $('#form-notificacao')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = $('button[type=submit]', f);
+    if (!confirm('Enviar esta notificação pra todo mundo que ativou?')) return;
+    btn.disabled = true;
+    try {
+      const r2 = await api('/api/gestao/notificacoes/enviar', { method: 'POST', body: { titulo: f.titulo.value, texto: f.texto.value, url: f.url.value || undefined } });
+      toast(`Notificação enviada pra ${r2.enviados} aparelho(s).`);
+      f.reset();
+    } catch (err) { $('.erro-form', f).textContent = err.message; }
+    btn.disabled = false;
+  });
   $('#sincronizar')?.addEventListener('click', async (e) => {
     e.target.disabled = true;
     try {
@@ -180,7 +206,7 @@ function cartao(c) {
   return `
     <div class="g-cliente">
       <div>
-        <div class="nome">${h(c.nome)} ${vip}</div>
+        <div class="nome">${h(c.nome)} ${vip}${c.appInstalado ? '<span class="tag cinza">📱 app instalado</span>' : ''}${c.notificacoes ? '<span class="tag cinza">🔔 notificações</span>' : ''}</div>
         <div class="info">
           ${c.whatsapp ? `<a href="https://wa.me/55${h(c.whatsapp)}" target="_blank" rel="noopener">${h(fone(c.whatsapp))}</a>` : '<span>Sem WhatsApp</span>'}
           <span>Desde ${h(data(c.desde))}</span>

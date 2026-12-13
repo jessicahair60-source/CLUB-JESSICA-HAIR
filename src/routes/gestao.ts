@@ -6,6 +6,7 @@ import { audit } from '../audit.js';
 import { getSettings } from '../settings.js';
 import { apagarCupomVip, sincronizarPedidos } from '../clube.js';
 import { marcarSaquePago, recusarSaque } from '../saque.js';
+import { avisarTodos } from '../push.js';
 
 /**
  * Área administrativa da Jessica (página /gestao, pedido em 10/12/2026):
@@ -24,7 +25,8 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
     const dig = busca.replace(/\D/g, '');
     const soVip = req.query.filtro === 'vip';
     const r = await db.query<any>(
-      `select u.id, u.name, u.phone, u.created_at,
+      `select u.id, u.name, u.phone, u.created_at, u.app_instalado_em,
+              exists (select 1 from push_assinaturas pa where pa.user_id = u.id) as notificacoes,
               s.status as vip_status, s.provider as vip_origem, s.current_period_end as vip_ate,
               (select count(*)::int from users x where x.referred_by = u.id and x.deleted_at is null) as indicou,
               ind.name as indicada_por
@@ -40,8 +42,11 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
         order by u.created_at desc limit 500`,
       [busca, dig.length >= 4 ? dig : '', soVip],
     );
-    const n = await db.query<{ total: number; vip: number }>(
+    const n = await db.query<{ total: number; vip: number; instalados: number; com_notificacao: number; aparelhos: number }>(
       `select (select count(*)::int from users where role = 'cliente' and deleted_at is null) as total,
+              (select count(*)::int from users where role = 'cliente' and deleted_at is null and app_instalado_em is not null) as instalados,
+              (select count(distinct user_id)::int from push_assinaturas where user_id is not null) as com_notificacao,
+              (select count(*)::int from push_assinaturas) as aparelhos,
               (select count(distinct s.user_id)::int from subscriptions s join users u on u.id = s.user_id
                 where s.status = 'ativa' and s.current_period_end > now() and u.deleted_at is null) as vip`,
     );
@@ -50,6 +55,9 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
       nuvemshop: { conectada: !!deps.nuvemshop, ultimaSincronizacao: nuvemshop_sync_at ?? null },
       total: n.rows[0]!.total,
       vip: n.rows[0]!.vip,
+      instalados: n.rows[0]!.instalados,
+      comNotificacao: n.rows[0]!.com_notificacao,
+      aparelhos: n.rows[0]!.aparelhos,
       clientes: r.rows.map((c) => ({
         id: c.id,
         nome: c.name,
@@ -58,6 +66,8 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
         vip: c.vip_status === 'ativa' && c.vip_ate && new Date(c.vip_ate) > new Date()
           ? { ate: c.vip_ate, manual: c.vip_origem === 'manual' }
           : null,
+        appInstalado: c.app_instalado_em ?? null,
+        notificacoes: !!c.notificacoes,
         indicou: c.indicou,
         indicadaPor: c.indicada_por ?? null,
       })),
@@ -107,6 +117,20 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
     if (res === 'paga') return reply.code(409).send({ erro: 'Esta assinatura é paga. Cancele no provedor de pagamento para parar a cobrança.' });
     await apagarCupomVip(db, deps.nuvemshop ?? null, req.params.id);
     return { ok: true };
+  });
+
+  // Promoção/novidade pra todo mundo que ativou as notificações.
+  app.post('/api/gestao/notificacoes/enviar', { ...soAdmin, config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req, reply) => {
+    const p = z.object({
+      titulo: z.string().trim().min(3).max(80),
+      texto: z.string().trim().min(3).max(200),
+      url: z.string().trim().max(300).optional(),
+    }).safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: 'Escreva o título e o texto da notificação.' });
+    const url = p.data.url && (p.data.url.startsWith('/') || p.data.url.startsWith('https://')) ? p.data.url : '/';
+    const enviados = await avisarTodos(db, deps.env, { titulo: p.data.titulo, texto: p.data.texto, url });
+    await audit(db, { ...actor(req), action: 'notificacao.enviar', entity: 'push_assinaturas', after: { titulo: p.data.titulo, enviados } });
+    return { ok: true, enviados };
   });
 
   app.post('/api/gestao/nuvemshop/sincronizar', { ...soAdmin, config: { rateLimit: { max: 6, timeWindow: '10 minutes' } } }, async (req, reply) => {

@@ -7,6 +7,7 @@ import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
 import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
+import { chavesVapid } from '../push.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
 import { vipAte, cupomVip, cupomApp, codigoIndicacao, cupomIndicacao, usosCupomMes, expirarPontosFidelidade } from '../clube.js';
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
@@ -397,11 +398,67 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const servicos = env.FRENET_SERVICOS.split(',').map((x) => x.trim()).filter(Boolean);
     try {
       const r = await rastrearFrenet(codigo, { token: env.FRENET_TOKEN, servicos, url: env.FRENET_URL, fetch: deps.fetchFrenet });
+      // O rastreio consultado fica salvo pra cliente acompanhar (quantos ela quiser)
+      // e ser avisada por notificação quando andar. Sem movimentação, não salva.
+      if (r.encontrado && req.user) {
+        const ev = r.eventos[0];
+        await db.query(
+          `insert into rastreios_salvos (user_id, codigo, ultimo_evento, ultimo_status, entregue, verificado_em)
+           values ($1, $2, $3, $4, $5, now())
+           on conflict (user_id, codigo) do update set ultimo_evento = excluded.ultimo_evento,
+             ultimo_status = excluded.ultimo_status, entregue = excluded.entregue, verificado_em = now()`,
+          [req.user.id, codigo, ev ? `${ev.data}|${ev.descricao}|${ev.local}` : null, r.status ?? null, r.status === 'entregue'],
+        ).catch(() => {});
+      }
       return { ativo: true, codigo, ...r };
     } catch {
       req.log.warn({ codigo }, 'rastreio Frenet indisponível');
       return reply.code(502).send({ erro: 'O rastreio está fora do ar agora. Tente de novo em alguns minutos.' });
     }
+  });
+
+  // ───── Notificações push + app instalado + rastreios salvos ─────
+  app.get('/api/push/chave-publica', async () => ({ chave: (await chavesVapid(db)).publicKey }));
+
+  const assinatura = z.object({
+    endpoint: z.string().url().max(1000),
+    keys: z.object({ p256dh: z.string().min(10).max(300), auth: z.string().min(5).max(100) }),
+    aparelho: z.string().max(60).optional(),
+  });
+  app.post('/api/push/assinar', { config: { rateLimit: { max: 20, timeWindow: '10 minutes' } } }, async (req, reply) => {
+    const p = assinatura.safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: 'Não foi possível ativar as notificações neste aparelho.' });
+    await db.query(
+      `insert into push_assinaturas (user_id, endpoint, p256dh, auth, aparelho)
+       values ($1, $2, $3, $4, $5)
+       on conflict (endpoint) do update set user_id = coalesce(excluded.user_id, push_assinaturas.user_id),
+         p256dh = excluded.p256dh, auth = excluded.auth, aparelho = excluded.aparelho, updated_at = now()`,
+      [req.user?.id ?? null, p.data.endpoint, p.data.keys.p256dh, p.data.keys.auth, p.data.aparelho ?? null],
+    );
+    return { ok: true };
+  });
+  app.post('/api/push/cancelar', async (req) => {
+    const endpoint = (req.body as any)?.endpoint;
+    if (typeof endpoint === 'string') await db.query('delete from push_assinaturas where endpoint = $1', [endpoint]);
+    return { ok: true };
+  });
+
+  // A cliente colocou o app na tela inicial / abriu pelo ícone: fica registrado pra gestão.
+  app.post('/api/app/instalado', logada, async (req) => {
+    await db.query('update users set app_instalado_em = coalesce(app_instalado_em, now()) where id = $1', [req.user!.id]);
+    return { ok: true };
+  });
+
+  app.get('/api/rastreios-salvos', logada, async (req) => {
+    const r = await db.query<any>(
+      `select codigo, ultimo_status, entregue, created_at from rastreios_salvos
+        where user_id = $1 order by created_at desc limit 30`, [req.user!.id]);
+    return { rastreios: r.rows.map((x) => ({ codigo: x.codigo, status: x.ultimo_status, entregue: x.entregue, desde: x.created_at })) };
+  });
+  app.delete<{ Params: { codigo: string } }>('/api/rastreios-salvos/:codigo', logada, async (req) => {
+    const codigo = req.params.codigo.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    await db.query('delete from rastreios_salvos where user_id = $1 and codigo = $2', [req.user!.id, codigo]);
+    return { ok: true };
   });
 
   app.get('/api/faq', logada, async () => {

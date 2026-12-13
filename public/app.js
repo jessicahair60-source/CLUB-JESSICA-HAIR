@@ -291,6 +291,7 @@ async function paginaInicio() {
     </section>
     ${corpo}
     ${instalar}
+    ${cartaoNotificacoes()}
     <footer class="h-rodape"><p>Jessica Hair Club © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
   iniciarCarrossel($('.cr'));
 }
@@ -984,12 +985,40 @@ async function paginaRastreio() {
       <button class="botao botao-rosa" type="submit">${I.busca} Rastrear</button>
     </form>
     <div id="rastreio-resultado"></div>
+    <div id="rastreios-salvos"></div>
+    ${cartaoNotificacoes()}
     <h2 class="secao">Não tem o código?</h2>
     <div class="cartao">
       <p style="margin:0 0 14px">Peça pelo WhatsApp informando o número do seu pedido. Respondemos em até ${h(c.supportResponseHours)} horas.</p>
       ${c.whatsapp ? `<a class="botao botao-claro" href="${linkZap(c.whatsapp, 'Olá! Quero o código de rastreio do meu pedido número ')}" target="_blank" rel="noopener">Pedir meu código no WhatsApp</a>` : '<a class="botao botao-claro" href="/suporte">Falar com o suporte</a>'}
     </div>`;
   const f = $('#form-rastreio');
+  const desenharSalvos = async () => {
+    const alvo = $('#rastreios-salvos');
+    if (!alvo) return;
+    const { rastreios } = await api('/api/rastreios-salvos').catch(() => ({ rastreios: [] }));
+    if (!rastreios.length) { alvo.innerHTML = ''; return; }
+    const rotulo = { preparacao: 'Preparando', postado: 'Postado', em_transito: 'A caminho', saiu_para_entrega: 'Saiu pra entrega', entregue: 'Entregue', problema: 'Precisa de atenção' };
+    alvo.innerHTML = `<h2 class="secao">Meus rastreios salvos</h2>
+      <p class="pagina-sub" style="margin-top:-6px">Avisamos você por notificação quando o pedido andar. Pode salvar quantos quiser.</p>
+      <div class="cartao">${rastreios.map((r) => `
+        <div class="rt-salvo-item">
+          <button type="button" class="rt-salvo-abrir" data-codigo="${h(r.codigo)}"><strong>${h(r.codigo)}</strong><small>${h(rotulo[r.status] || 'Acompanhando')}</small></button>
+          <button type="button" class="rt-salvo-apagar" data-apagar="${h(r.codigo)}" aria-label="Apagar rastreio ${h(r.codigo)}">×</button>
+        </div>`).join('')}</div>`;
+    alvo.querySelectorAll('[data-codigo]').forEach((b) => b.addEventListener('click', () => {
+      f.codigo.value = b.dataset.codigo;
+      f.requestSubmit();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+    alvo.querySelectorAll('[data-apagar]').forEach((b) => b.addEventListener('click', async () => {
+      await api('/api/rastreios-salvos/' + encodeURIComponent(b.dataset.apagar), { method: 'DELETE' }).catch(() => {});
+      desenharSalvos();
+    }));
+  };
+  desenharSalvos();
+  const codigoLink = new URLSearchParams(location.search).get('codigo');
+  if (codigoLink) { f.codigo.value = codigoLink.toUpperCase(); setTimeout(() => f.requestSubmit(), 50); }
   $('#limpar-cod')?.addEventListener('click', () => {
     try { localStorage.removeItem('jh-ultimo-rastreio'); } catch { /* segue */ }
     f.codigo.value = '';
@@ -1070,6 +1099,7 @@ async function paginaRastreio() {
         }).join('')}</ol>
       </div>
       <div class="rt-banners">${bannersRastreio(categoria, c)}</div>`;
+      desenharSalvos();
       return;
     }
     // Sem movimentação: só o aviso solicitado + suporte, sem banner comercial.
@@ -1388,8 +1418,51 @@ document.addEventListener('click', async (e) => {
     mostrarInstalarIphone();
   }
 });
-window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); });
+window.addEventListener('appinstalled', () => { pedidoInstalacao = null; toast('Aplicativo instalado!'); api('/api/app/instalado', { method: 'POST', body: {} }).catch(() => {}); });
 const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// ───── Notificações push ─────
+const pushSuportado = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const chaveParaBytes = (b64) => {
+  const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+  const bruto = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(bruto, (c) => c.charCodeAt(0));
+};
+async function assinarPush() {
+  const reg = await navigator.serviceWorker.ready;
+  const { chave } = await api('/api/push/chave-publica');
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chaveParaBytes(chave) });
+  const j = sub.toJSON();
+  await api('/api/push/assinar', { method: 'POST', body: { endpoint: j.endpoint, keys: j.keys, aparelho: ehIphone() ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Computador' } });
+  return sub;
+}
+async function ativarNotificacoes() {
+  if (!pushSuportado()) {
+    if (ehIphone() && !instalado()) { mostrarInstalarIphone(); toast('Instale o app na tela inicial pra receber os avisos.'); }
+    else toast('Este aparelho não recebe notificações do app.');
+    return false;
+  }
+  const permissao = await Notification.requestPermission();
+  if (permissao !== 'granted') { toast('Sem permissão, não conseguimos te avisar. Você pode ativar depois nas configurações do aparelho.'); return false; }
+  try { await assinarPush(); toast('Notificações ativadas! Avisamos quando seu pedido andar. 💕'); return true; }
+  catch { toast('Não foi possível ativar agora. Tente de novo.'); return false; }
+}
+const cartaoNotificacoes = () => {
+  if (!pushSuportado() || Notification.permission === 'granted' || Notification.permission === 'denied') return '';
+  return `<button type="button" class="pm-instalar" id="btn-notificacoes" style="width:100%;text-align:left;cursor:pointer">
+      <span class="pm-ic">${I.sino}</span>
+      <span class="pm-instalar-txt"><strong>Ativar notificações</strong><small>Avisamos quando seu pedido andar e quando tiver promoção.</small></span>
+      <span class="pm-instalar-btn">Ativar</span>
+    </button>`;
+};
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('#btn-notificacoes');
+  if (!b) return;
+  b.disabled = true;
+  if (await ativarNotificacoes()) b.remove(); else b.disabled = false;
+});
+// Quem abre pelo ícone da tela inicial fica registrado pra Jessica ver na gestão.
+const registrarInstalado = () => { if (instalado()) api('/api/app/instalado', { method: 'POST', body: {} }).catch(() => {}); };
+
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 async function paginaInstalar() {
@@ -1791,3 +1864,5 @@ if ('serviceWorker' in navigator) {
 
 // Sem tela de abertura: o app abre direto na primeira página.
 rotear().then(() => prepararRevelar());
+registrarInstalado();
+if (pushSuportado() && Notification.permission === 'granted') assinarPush().catch(() => {});

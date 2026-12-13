@@ -2643,3 +2643,10 @@ a.jv-ben-card{text-decoration:none}
 .inst-fechar{position:absolute;top:10px;right:14px;border:0;background:none;font-size:28px;line-height:1;color:#999;cursor:pointer}
 .inst-seta{font-size:34px;color:#B5005A;margin-top:8px;animation:inst-pula 1s ease-in-out infinite}
 @keyframes inst-pula{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+.rt-salvo-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #f3e3ea}
+.rt-salvo-item:last-child{border-bottom:0}
+.rt-salvo-abrir{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;cursor:pointer;text-align:left;padding:0}
+.rt-salvo-abrir strong{color:#68003D;font-size:15px;letter-spacing:.4px}
+.rt-salvo-abrir small{color:#B5005A;font-size:13px}
+.rt-salvo-apagar{background:none;border:0;font-size:24px;line-height:1;color:#bbb;cursor:pointer;padding:4px 8px}
