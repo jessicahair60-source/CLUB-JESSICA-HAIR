@@ -165,10 +165,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     let cupom: string | null = null;
     let percentualApp = 0;
     if (ate) cupom = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
-    if (!cupom) {
-      const doApp = await cupomApp(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom do app não criado'); return null; });
-      if (doApp) { cupom = doApp.codigo; percentualApp = doApp.percentual; }
-    }
+    // Cupom é só VIP (decisão da Jessica): não-VIP vê preço normal e quanto pagaria sendo VIP.
     return {
       conectada: true,
       vip: !!ate,
@@ -243,11 +240,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const ate = await vipAte(db, req.user!.id);
     if (!ate) {
       if (!ns) return { vip: false, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
-      const doApp = await cupomApp(db, ns, req.user!.id).catch(() => null);
-      return {
-        vip: false, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true,
-        cupons: doApp ? [{ codigo: doApp.codigo, titulo: `${doApp.percentual}% OFF pelo app`, percentual: doApp.percentual, validoAte: doApp.expiraEm.toISOString(), link: linkComCupom(loja, doApp.codigo) }] : [],
-      };
+      return { vip: false, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true, cupons: [] };
     }
     if (!ns) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
     const codigo = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
