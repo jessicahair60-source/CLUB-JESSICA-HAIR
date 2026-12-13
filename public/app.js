@@ -799,14 +799,12 @@ async function paginaSuporte() {
   const zap = c.whatsapp || '';
   app.innerHTML = `
     <h1 class="pagina-titulo">Suporte</h1>
-    <section class="pd-sup-banner">
-      <div>
-        <span class="pd-sup-selo">${vip ? `${I.coroa} Suporte VIP` : 'Atendimento humano'}</span>
-        <h2>Estamos aqui para ajudar você</h2>
-        <p>Conte o que aconteceu e nossa equipe responde no seu WhatsApp.</p>
-      </div>
-      <img src="/inicio/jessica.webp" alt="" width="540" height="720" loading="lazy">
-    </section>
+    <img class="bf-banner" src="/inicio/banners/suporte.webp" width="1200" height="600" fetchpriority="high" decoding="async"
+      alt="Suporte Jessica Hair Club. Precisou de ajuda? Fale com a nossa equipe de suporte: tire suas dúvidas, acompanhe seu pedido e receba orientações.">
+    <nav class="pm-rapido sup-rapido" aria-label="Atalhos do suporte">
+      <a href="/perguntas"><span class="pm-ic">${I.info}</span><strong>Dúvidas</strong></a>
+      <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
+    </nav>
     <h2 class="pd-h2" style="margin-top:26px">Abrir um chamado</h2>
     <p class="pd-sub">Área para a cliente abrir o seu chamado.</p>
     ${zap ? `
@@ -1547,7 +1545,8 @@ async function paginaConta() {
 // ───── Promoção: banner do VIP e todos os cabelos da loja ─────
 async function paginaPromocao() {
   const [c, cat] = await Promise.all([config(), catalogo()]);
-  const loja = cat.lojaComDesconto || c.storeUrl;
+  // "Ver todos" abre direto a loja da Nuvemshop (com o desconto da cliente, quando ela tem).
+  const loja = cat.lojaComDesconto || (cat.carrinho || '').replace(/\/comprar\/?$/, '') || c.storeUrl;
   if (!cat.conectada || !cat.produtos.length) {
     app.innerHTML = `<h1 class="pagina-titulo">Promoção</h1>
       <div class="vazio" style="margin-top:18px">${I.sacola}<p style="margin:0"><strong>Os cabelos aparecem aqui em breve</strong><br>Enquanto isso, veja tudo na loja.</p>${c.storeUrl ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(c.storeUrl)}" target="_blank" rel="noopener">Ver a loja</a></div>` : ''}</div>`;
@@ -1557,7 +1556,7 @@ async function paginaPromocao() {
     <h1 class="pagina-titulo">Promoção</h1>
     <h2 class="vl-titulo">Mais vendidos</h2>
     ${vitrine(cat, cat.produtos)}
-    ${loja ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${h(loja)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
+    ${loja ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(loja)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
 }
 
 async function paginaTrocarSenha() {
