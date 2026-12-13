@@ -108,8 +108,11 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
   it('link de indicação: amiga se cadastra e a VIP ganha R$10 por cada compra dela', async () => {
     const ind = (await app.inject({ url: '/api/indicacao', headers: vip })).json();
     expect(ind.vip).toBe(true);
-    const codigo = ind.link.split('indica=')[1];
-    expect(ind.link).toBe(`https://app.jessicahair.com.br/cadastro?indica=${codigo}`);
+    // Link de indicação abre a LOJA com o cupom pessoal da VIP (13/12/2026), sem desconto pra amiga.
+    expect(ind.link).toMatch(/^https:\/\/www\.jessicahair\.com\.br\/discount\/INDICA[A-Z0-9]+\?redirect_to=%2F$/);
+    const cupomInd = (Object.values(loja.cupons) as any[]).find((c) => String(c.code).startsWith('INDICA'));
+    expect(cupomInd).toMatchObject({ type: 'absolute', value: '0.00' });
+    const codigo = (await db.query<{ referral_code: string }>('select referral_code from users where id = $1', [idVip])).rows[0]!.referral_code;
 
     const r = await app.inject({ method: 'POST', url: '/api/clientes/cadastro', payload: { nome: 'Bruna Alves', whatsapp: '37922220000', senha: 'minhasenha', aceite: true, indica: codigo.toLowerCase() } });
     expect(r.statusCode).toBe(201);
@@ -154,6 +157,23 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     loja.setPedidos([{ id: 9100, number: 600, payment_status: 'refunded', status: 'cancelled', total: '80.00', contact_phone: '37933330000', coupon: [] }]);
     expect((await sincronizarPedidos(db, deps.nuvemshop!)).canceladas).toBe(1);
     expect(codigo).toBeTruthy();
+  });
+
+  it('amiga sem aplicativo compra na loja pelo cupom da VIP e gera comissão; autoindicação não gera', async () => {
+    const cupom = (await db.query<{ referral_coupon_code: string }>('select referral_coupon_code from users where id = $1', [idVip])).rows[0]!.referral_coupon_code;
+    expect(cupom).toMatch(/^INDICA/);
+    loja.setPedidos([
+      // Amiga que nunca se cadastrou no app, comprou pelo link/cupom da VIP.
+      { id: 9200, number: 700, payment_status: 'paid', status: 'open', total: '179.90', contact_phone: '37955550000', paid_at: new Date().toISOString(), coupon: [{ code: cupom.toLowerCase() }] },
+      // A própria VIP usando o link dela: não gera comissão.
+      { id: 9201, number: 701, payment_status: 'paid', status: 'open', total: '179.90', contact_phone: '37911110000', paid_at: new Date().toISOString(), coupon: [{ code: cupom }] },
+    ]);
+    expect((await sincronizarPedidos(db, deps.nuvemshop!)).novasComissoes).toBe(1);
+    expect((await sincronizarPedidos(db, deps.nuvemshop!)).novasComissoes).toBe(0);
+    const ind = (await app.inject({ url: '/api/indicacao', headers: vip })).json();
+    expect(ind.comprasLoja).toBe(1);
+    const lista = (await app.inject({ url: `/api/gestao/clientes/${idVip}/indicacoes`, headers: admin })).json();
+    expect(lista.comissoes.some((c: any) => c.indicada === null && c.valorCentavos === 1000)).toBe(true);
   });
 
   it('quem não é VIP não tem link de indicação nem gera comissão', async () => {

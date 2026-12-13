@@ -109,14 +109,41 @@ export async function apagarCupomVip(db: Db, ns: Nuvemshop | null, userId: strin
   await db.query('update users set vip_coupon_code = null, vip_coupon_id = null, vip_coupon_month = null where id = $1', [userId]);
 }
 
+/**
+ * Cupom pessoal de indicação da VIP na loja (decisão da Jessica em 13/12/2026):
+ * a indicação é pra vender cabelo na loja, não pra cadastrar no app. O link dela abre a
+ * loja com este cupom aplicado; o pedido pago com ele gera a comissão pra dona do cupom,
+ * sem a amiga precisar do aplicativo e sem desconto pra amiga (cupom só de rastreio:
+ * tenta valor zero e, se a Nuvemshop recusar, usa 1 centavo simbólico).
+ */
+export async function cupomIndicacao(db: Db, ns: Nuvemshop, userId: string): Promise<string | null> {
+  if (!(await vipAte(db, userId))) return null;
+  const u = (await db.query<{ referral_coupon_code: string | null }>(
+    'select referral_coupon_code from users where id = $1', [userId])).rows[0];
+  if (u?.referral_coupon_code) return u.referral_coupon_code;
+  const codigo = 'INDICA' + (await codigoIndicacao(db, userId));
+  let id: string;
+  try {
+    id = await ns.criarCupom(codigo, 0, null);
+  } catch {
+    id = await ns.criarCupom(codigo, 1, null);
+  }
+  await db.query('update users set referral_coupon_code = $2, referral_coupon_id = $3 where id = $1', [userId, codigo, id]);
+  return codigo;
+}
+
 export interface ResultadoSync { pedidos: number; novasComissoes: number; liberadas: number; canceladas: number }
 
 /**
  * Traz os pedidos da Nuvemshop e cuida das comissões de indicação:
- * - a amiga se cadastrou pelo link de uma VIP (users.referred_by);
- * - a cada compra paga da amiga, a VIP (se estiver com o VIP em dia) ganha a comissão, que fica pendente;
+ * - caminho principal (13/12/2026): a amiga comprou na loja com o cupom pessoal de
+ *   indicação da VIP (users.referral_coupon_code), sem precisar do aplicativo;
+ * - caminho antigo, mantido: a amiga se cadastrou no app pelo link da VIP (users.referred_by)
+ *   e comprou com o mesmo WhatsApp;
+ * - a cada compra paga, a VIP (se estiver com o VIP em dia) ganha a comissão, que fica pendente;
  * - depois do prazo de devolução (referral_release_days), a comissão é liberada;
  * - pedido cancelado ou devolvido antes disso cancela a comissão.
+ * Um pedido gera no máximo UMA comissão, e autoindicação não gera nada.
  */
 export async function sincronizarPedidos(db: Db, ns: Nuvemshop, agora = new Date()): Promise<ResultadoSync> {
   const s = await getSettings(db, ['nuvemshop_sync_at', 'referral_commission_cents', 'referral_release_days']);
@@ -183,23 +210,34 @@ async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: num
       if (total >= meta) await t.query(`update loyalty_cycles set reward_status='disponivel', completed_at=now() where id=$1 and completed_at is null`, [ciclo!.id]);
     }
   }
-  if (status !== 'pago' || !dona?.referred_by) return { nova: false, cancelou: false };
+  if (status !== 'pago') return { nova: false, cancelou: false };
+
+  // Quem indicou: primeiro o cupom pessoal usado na loja; senão, quem indicou no cadastro do app.
+  let indicadora: string | null = null;
+  if (p.cupons.length) {
+    const donaCupom = (await t.query<{ id: string; phone: string | null }>(
+      `select id, phone from users where referral_coupon_code = any($1) and deleted_at is null and role = 'cliente'`, [p.cupons])).rows[0];
+    // Autoindicação não vale: compradora é a própria dona do cupom (mesmo WhatsApp ou mesmo usuário).
+    if (donaCupom && donaCupom.id !== dona?.id && (!tel || donaCupom.phone !== tel)) indicadora = donaCupom.id;
+  }
+  if (!indicadora && dona?.referred_by) indicadora = dona.referred_by;
+  if (!indicadora) return { nova: false, cancelou: false };
 
   // Cada compra paga da amiga gera comissão (pedido da Jessica: R$10 por cada cabelo indicado). Um pedido = uma comissão.
   const vip = await t.query(
-    `select 1 from subscriptions where user_id = $1 and status in ('ativa', 'cancelada') and current_period_end > now()`, [dona.referred_by]);
+    `select 1 from subscriptions where user_id = $1 and status in ('ativa', 'cancelada') and current_period_end > now()`, [indicadora]);
   if (!vip.rows.length) return { nova: false, cancelou: false };
   const pagoEm = new Date(p.pagoEm ?? Date.now());
   const ref = await t.query<{ id: string }>(
     `insert into referrals (referrer_id, referred_user_id, order_id, amount_cents, release_at)
      values ($1, $2, $3, $4, $5) on conflict (order_id) do nothing returning id`,
-    [dona.referred_by, dona.id, orderId, comissao, new Date(pagoEm.getTime() + dias * 86400000).toISOString()],
+    [indicadora, dona && dona.id !== indicadora ? dona.id : null, orderId, comissao, new Date(pagoEm.getTime() + dias * 86400000).toISOString()],
   );
   if (!ref.rows.length) return { nova: false, cancelou: false };
   await t.query(
     `insert into wallet_entries (user_id, kind, amount_cents, status, referral_id, idempotency_key, note)
      values ($1, 'comissao', $2, 'pendente', $3, $4, $5) on conflict (idempotency_key) do nothing`,
-    [dona.referred_by, comissao, ref.rows[0]!.id, 'indicacao:' + ref.rows[0]!.id, 'Indicação: pedido ' + p.numero],
+    [indicadora, comissao, ref.rows[0]!.id, 'indicacao:' + ref.rows[0]!.id, 'Indicação: pedido ' + p.numero],
   );
   return { nova: true, cancelou: false };
 }

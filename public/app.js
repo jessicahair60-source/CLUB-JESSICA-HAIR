@@ -1278,10 +1278,10 @@ async function paginaIndicar() {
       <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP e ganhar ${I.seta}</a></div>`;
     return;
   }
-  const texto = `Oi! Conheça a Jessica Hair: cabelos lindos e um app com manual de cuidados. Faça seu cadastro pelo meu link: ${r.link}`;
+  const texto = `Oi! Conheça a Jessica Hair, os cabelos que eu uso e indico. Compre pelo meu link: ${r.link}`;
   app.innerHTML = `
     <h1 class="pagina-titulo">Indique e ganhe</h1>
-    <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Mande seu link para as amigas ou coloque nos seus stories. Quando uma amiga se cadastrar por ele, você ganha <strong>${h(brl(r.comissaoCentavos))} por cada cabelo</strong> que ela comprar na loja.</p>
+    <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Mande seu link para as amigas ou coloque nos seus stories. Quando uma amiga comprar um cabelo pelo seu link, você ganha <strong>${h(brl(r.comissaoCentavos))} por cada cabelo</strong> que ela comprar na loja.</p>
     <div class="cartao" style="display:flex;flex-direction:column;gap:12px">
       <span style="font-size:13px;color:var(--texto-suave)">Seu link de indicação</span>
       <div class="protocolo" style="font-size:15px;word-break:break-all">${h(r.link)}</div>
@@ -1316,7 +1316,7 @@ async function paginaIndicar() {
       : `Pedido em ${h(new Date(x.em).toLocaleDateString('pt-BR'))} · aguardando pagamento`}</span></li>`).join('')}</ul>` : ''}
     <h2 class="secao">Suas indicações (${r.amigas.length})</h2>
     ${r.amigas.length ? `<ul class="lista-amigas">${r.amigas.map((a) => `<li><strong>${h(a.nome)}</strong><span>${a.compras ? `${a.compras} compra(s) · ${h(STATUS[a.comissao] || a.comissao)}` : a.comissao === 'cancelada' ? 'pedido cancelado' : 'cadastrou · ainda não comprou'}</span></li>`).join('')}</ul>`
-      : `<div class="vazio">${I.pessoas}<p style="margin:0"><strong>Nenhuma indicação ainda</strong><br>Compartilhe seu link com as amigas. Quando elas se cadastrarem, aparecem aqui.</p></div>`}`;
+      : `<div class="vazio">${I.pessoas}<p style="margin:0"><strong>Nenhuma indicação ainda</strong><br>Compartilhe seu link com as amigas. Quando elas comprarem na loja pelo seu link, a comissão aparece aqui.</p></div>`}`;
   $('#copiar-link').addEventListener('click', () => copiar(r.link));
   const fs = $('#form-saque');
   $('#abrir-saque')?.addEventListener('click', (e) => { e.currentTarget.remove(); fs.hidden = false; fs.chave.focus(); });

@@ -8,7 +8,7 @@ import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
-import { vipAte, cupomVip, cupomApp, codigoIndicacao, usosCupomMes, expirarPontosFidelidade } from '../clube.js';
+import { vipAte, cupomVip, cupomApp, codigoIndicacao, cupomIndicacao, usosCupomMes, expirarPontosFidelidade } from '../clube.js';
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
@@ -346,9 +346,20 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       `select kind, amount_cents, status, note, created_at from wallet_entries where user_id = $1 order by created_at desc limit 50`, [id]);
     const resgatado = await db.query<{ total: number }>(
       `select coalesce(sum(amount_cents), 0)::int as total from payout_requests where user_id = $1 and status = 'pago'`, [id]);
+    // Link de indicação abre a LOJA com o cupom pessoal da VIP aplicado (13/12/2026):
+    // a amiga compra o cabelo sem precisar do aplicativo e a comissão cai pra dona do cupom.
+    let link: string | null = null;
+    if (ate && deps.nuvemshop) {
+      const cupom = await cupomIndicacao(db, deps.nuvemshop, id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom de indicação não criado'); return null; });
+      if (cupom) link = linkComCupom(env.NUVEMSHOP_LOJA_URL.replace(/\/$/, ''), cupom);
+    }
+    if (ate && !link) link = `${env.PUBLIC_URL.replace(/\/$/, '')}/cadastro?indica=${await codigoIndicacao(db, id)}`;
+    const comprasLoja = (await db.query<{ n: number }>(
+      `select count(*)::int as n from referrals where referrer_id = $1 and referred_user_id is null and status <> 'cancelada'`, [id])).rows[0]!.n;
     return {
       ...base,
-      link: ate ? `${env.PUBLIC_URL.replace(/\/$/, '')}/cadastro?indica=${await codigoIndicacao(db, id)}` : null,
+      link,
+      comprasLoja,
       // Só o primeiro nome da amiga, para preservar a privacidade dela.
       amigas: amigas.rows.map((a) => ({ nome: String(a.name).trim().split(/\s+/)[0], desde: a.created_at, comissao: a.status ?? null, compras: a.compras })),
       pendenteCentavos: totais.pendente ?? 0,
