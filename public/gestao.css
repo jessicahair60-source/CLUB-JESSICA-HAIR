@@ -20,3 +20,10 @@
 .janela li { margin-bottom: 6px; }
 .g-loja { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; }
 .g-loja span { flex: 1; min-width: 220px; }
+
+@media (max-width:700px){
+ .g-abas{flex-wrap:wrap;border-radius:18px;max-width:none}
+ .g-abas button{flex:1 1 30%}
+ .g-cliente{grid-template-columns:1fr}
+ .g-cliente .acoes{flex-direction:row;flex-wrap:wrap}
+}

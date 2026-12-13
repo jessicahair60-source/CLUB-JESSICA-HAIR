@@ -43,3 +43,12 @@
 .banner-carrossel img{width:100%;aspect-ratio:2/1;object-fit:contain;border-radius:14px;background:#FCE4EF;display:block}
 .banner-carrossel figcaption{font-size:13px;color:#8C3A68;margin-top:6px}
 .grade-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+
+/* Celular: todas as funções à vista, nada escondido pro lado (13/12/2026) */
+@media (max-width:700px){
+ .abas{flex-wrap:wrap;overflow:visible;position:static}
+ .abas a{flex:1 1 30%;text-align:center;padding:10px 6px;font-size:13px}
+ .numeros{grid-template-columns:1fr 1fr}
+ .filtros input,.filtros select{width:100%}
+ .tabela{display:block;overflow-x:auto}
+}
