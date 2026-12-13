@@ -1400,6 +1400,7 @@ function mostrarInstalarIphone() {
       <p>1. Toque em <b>Compartilhar</b> ${I.compartilhar} na barra de baixo do Safari</p>
       <p>2. Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b></p>
       <div class="inst-seta" aria-hidden="true">↓</div>
+      <div class="inst-compartilhar" aria-hidden="true">${I.compartilhar}</div>
     </div>`;
   fundo.addEventListener('click', (e) => { if (e.target === fundo || e.target.closest('.inst-fechar')) fundo.remove(); });
   document.body.appendChild(fundo);
@@ -1483,6 +1484,16 @@ async function paginaInstalar() {
       ${passo(2, I.menuPontos, 'Não apareceu o botão?', 'Toque nos três pontinhos do Chrome e escolha <strong>Instalar app</strong>.')}
       ${passo(3, I.coroa, 'Pronto!', 'A coroinha da Jessica Hair aparece na tela do seu celular.')}
     </ol>`;
+  if (iphone && !instalado()) {
+    // Sem tutorial (pedido da Jessica): abre direto o aviso embaixo da tela.
+    app.innerHTML = `
+    <h1 class="pagina-titulo">Instalar o aplicativo</h1>
+    <p class="pagina-sub">Coloque a Jessica Hair na tela do seu celular. É grátis e não precisa baixar na loja de aplicativos.</p>
+    <button class="botao botao-rosa" type="button" id="btn-instalar-iphone">Instalar aplicativo</button>`;
+    $('#btn-instalar-iphone').addEventListener('click', mostrarInstalarIphone);
+    mostrarInstalarIphone();
+    return;
+  }
   app.innerHTML = `
     <h1 class="pagina-titulo">Instalar o aplicativo</h1>
     <p class="pagina-sub">Coloque a Jessica Hair na tela do seu celular em 3 toques. É grátis e não precisa baixar na loja de aplicativos.</p>

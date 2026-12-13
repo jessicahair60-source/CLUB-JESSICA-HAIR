@@ -2634,8 +2634,8 @@ a.jv-ben-card{text-decoration:none}
 .produto-loja:not(#_)>a.comprar{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin:10px 0 0;padding:7px 16px;border-radius:10px;background:#A83968;color:#fff!important;font-size:13.5px;font-weight:500;text-decoration:none}
 
 /* Folhinha de instalação direta no iPhone (sem página de instrução) */
-.inst-fundo{position:fixed;inset:0;z-index:90;background:rgba(60,10,35,.35);display:flex;align-items:flex-start;justify-content:center}
-.inst-folha{position:relative;background:#fff;border-radius:0 0 24px 24px;padding:22px 22px 18px;max-width:480px;width:100%;text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+.inst-fundo{position:fixed;inset:0;z-index:90;background:rgba(60,10,35,.35);display:flex;align-items:flex-end;justify-content:center}
+.inst-folha{position:relative;background:#fff;border-radius:24px 24px 0 0;padding:22px 22px 26px;max-width:480px;width:100%;text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
 .inst-folha strong{display:block;font-size:19px;color:#68003D;margin:8px 0 10px}
 .inst-folha p{margin:6px 0;font-size:15.5px;color:#5b3a4a}
 .inst-folha p svg{width:18px;height:18px;vertical-align:-3px;color:#B5005A}
@@ -2650,3 +2650,6 @@ a.jv-ben-card{text-decoration:none}
 .rt-salvo-abrir strong{color:#68003D;font-size:15px;letter-spacing:.4px}
 .rt-salvo-abrir small{color:#B5005A;font-size:13px}
 .rt-salvo-apagar{background:none;border:0;font-size:24px;line-height:1;color:#bbb;cursor:pointer;padding:4px 8px}
+
+.inst-compartilhar{width:74px;height:74px;margin:2px auto 0;border-radius:20px;background:#FFF0F4;border:2px solid #F5B9C9;display:flex;align-items:center;justify-content:center}
+.inst-compartilhar svg{width:40px;height:40px;color:#B5005A}
