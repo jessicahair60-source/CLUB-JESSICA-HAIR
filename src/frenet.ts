@@ -280,7 +280,7 @@ export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch
     if (!r.ok) return null;
     const html = await r.text();
     const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '\n')
-      .split('\n').map((x) => x.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&').trim()).filter(Boolean);
+      .split('\n').map((x) => x.replace(/&amp;/g, '&').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&').trim()).filter(Boolean);
     const eventos: EventoRastreio[] = [];
     for (let i = 0; i < texto.length - 2; i++) {
       if (/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}(:\d{2})?$/.test(texto[i + 1] || '') && /^- /.test(texto[i + 2] || '')) {
@@ -288,7 +288,7 @@ export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch
         eventos.push({ data: texto[i + 1] || '', local: (texto[i + 2] || '').replace(/^- /, ''), descricao, categoria: classificarEventoDetalhado(descricao) ?? 'desconhecido' as CategoriaRastreio });
       }
     }
-    const uteis = eventos.filter((e, idx) => !(e.descricao.toUpperCase().includes('MOVIMENTAÇÃO INTERNA') && eventos[idx - 1]?.local === e.local));
+    const uteis = eventos.filter((e, idx) => !(e.descricao.toUpperCase().includes('MOVIMENTAÇÃO INTERNA') && eventos.slice(0, idx).some((a) => a.local === e.local && a.descricao.toUpperCase().includes('MOVIMENTAÇÃO INTERNA'))));
     if (!uteis.length) return null;
     const { status, etapa, categoria, descricaoAtual } = classificarRastreio(uteis, {});
     return { encontrado: true, servico: 'Jadlog.Package', eventos: uteis, status, etapa, categoria, transportadora: 'transportadora', descricaoAtual, ultimaAtualizacao: uteis[0]?.data };
