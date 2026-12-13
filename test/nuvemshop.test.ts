@@ -92,7 +92,8 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     const r = (await app.inject({ url: '/api/catalogo', headers: vip })).json();
     expect(r.vip).toBe(true);
     const cupom = (Object.values(loja.cupons) as any[]).find((c) => String(c.code).startsWith('VIP'));
-    expect(cupom).toMatchObject({ type: 'absolute', value: '10.00', max_uses: 2 });
+    expect(cupom).toMatchObject({ type: 'absolute', value: '10.00' });
+    expect(cupom.max_uses).toBeUndefined(); // R$ 10 em todo pedido, sem limite no mês (13/12/2026)
     expect(cupom.code).toMatch(/^VIP[A-Z0-9]{7}$/);
     expect(cupom.end_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(r.produtos[0].link).toBe(`https://www.jessicahair.com.br/discount/${cupom.code}?redirect_to=${encodeURIComponent('/produtos/kit-cacheado-70/')}`);
@@ -108,7 +109,7 @@ describe('Nuvemshop: catálogo, cupom VIP e indicações', () => {
     const novo = await cupomVip(db, deps.nuvemshop!, idVip, proximo);
     expect(novo).not.toBe(cupom.code);
     expect(loja.apagados.length).toBeGreaterThanOrEqual(1);
-    expect((Object.values(loja.cupons) as any[]).find((c) => c.code === novo)).toMatchObject({ max_uses: 2 });
+    expect((Object.values(loja.cupons) as any[]).find((c) => c.code === novo)).toMatchObject({ type: 'absolute', value: '10.00' });
     await db.query(`update users set vip_coupon_month = to_char(now() - interval '3 hours', 'YYYY-MM') where id = $1`, [idVip]);
   });
 

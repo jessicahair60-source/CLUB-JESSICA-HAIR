@@ -8,8 +8,33 @@ import { normalizePhone } from './util.js';
 export async function vipAte(db: Db, userId: string): Promise<Date | null> {
   const r = await db.query<{ ate: string }>(
     `select current_period_end as ate from subscriptions
-      where user_id = $1 and status = 'ativa' and current_period_end > now() order by current_period_end desc limit 1`, [userId]);
+      where user_id = $1 and status in ('ativa', 'cancelada') and current_period_end > now() order by current_period_end desc limit 1`, [userId]);
   return r.rows[0] ? new Date(r.rows[0].ate) : null;
+}
+// Assinatura cancelada continua valendo até o fim do período já pago (estorno e cancelamento pela equipe encerram na hora).
+
+/** Usos do cupom VIP no mês. 0 = sem limite (decisão da Jessica em 13/12/2026: R$ 10 em todo pedido). */
+export function usosCupomMes(v: unknown): number {
+  if (v === 0 || v === '0') return 0;
+  return Number(v) || 2;
+}
+
+/**
+ * Cartão fidelidade: quando a assinatura termina, os pontos ficam guardados por loyalty_grace_days (hoje 90) dias.
+ * Se ela voltar a ser VIP nesse prazo, continua de onde parou; depois disso, os pontos do cartão aberto são zerados.
+ */
+export async function expirarPontosFidelidade(db: Db, userId: string, agora = new Date()): Promise<number> {
+  if (await vipAte(db, userId)) return 0;
+  const fim = (await db.query<{ fim: string | null }>('select max(current_period_end) as fim from subscriptions where user_id = $1', [userId])).rows[0]?.fim;
+  if (!fim) return 0;
+  const s = await getSettings(db, ['loyalty_grace_days']);
+  const dias = Math.max(0, Number(s.loyalty_grace_days ?? 90) || 0);
+  if (new Date(fim).getTime() + dias * 86400000 > agora.getTime()) return 0;
+  const r = await db.query(
+    `update loyalty_stamps set status = 'removido', removed_reason = $2
+      where user_id = $1 and status = 'valido' and cycle_id in (select id from loyalty_cycles where user_id = $1 and completed_at is null)`,
+    [userId, `assinatura encerrada há mais de ${dias} dias`]);
+  return r.rowCount ?? 0;
 }
 
 /** Código de indicação da cliente (criado na primeira vez). */
@@ -45,7 +70,7 @@ export async function cupomVip(db: Db, ns: Nuvemshop, userId: string, agora = ne
   if (u?.vip_coupon_id) await ns.apagarCupom(u.vip_coupon_id).catch(() => {});
   const s = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
   const codigo = 'VIP' + randomCode(7);
-  const id = await ns.criarCupom(codigo, Number(s.vip_discount_cents) || 1000, ate < fim ? ate : fim, Number(s.vip_kits_per_month) || 2);
+  const id = await ns.criarCupom(codigo, Number(s.vip_discount_cents) || 1000, ate < fim ? ate : fim, usosCupomMes(s.vip_kits_per_month));
   await db.query('update users set vip_coupon_code = $2, vip_coupon_id = $3, vip_coupon_month = $4 where id = $1', [userId, codigo, id, mes]);
   return codigo;
 }
@@ -145,7 +170,7 @@ async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: num
 
   // Cada compra paga da amiga gera comissão (pedido da Jessica: R$10 por cada cabelo indicado). Um pedido = uma comissão.
   const vip = await t.query(
-    `select 1 from subscriptions where user_id = $1 and status = 'ativa' and current_period_end > now()`, [dona.referred_by]);
+    `select 1 from subscriptions where user_id = $1 and status in ('ativa', 'cancelada') and current_period_end > now()`, [dona.referred_by]);
   if (!vip.rows.length) return { nova: false, cancelou: false };
   const pagoEm = new Date(p.pagoEm ?? Date.now());
   const ref = await t.query<{ id: string }>(

@@ -57,6 +57,7 @@ const ABAS = [
   ['manual', 'Manual', ['admin']],
   ['perguntas', 'Perguntas', ['admin']],
   ['banners', 'Banners', ['admin']],
+  ['beneficios', 'Benefícios', ['admin']],
   ['clientes', 'Clientes', ['admin', 'atendente']],
   ['interesse', 'Lista VIP', ['admin']],
   ['config', 'Configurações', ['admin']],
@@ -81,6 +82,7 @@ async function rotear() {
     else if (permitida === 'manual') resto[0] === 'artigo' ? await telaArtigo(resto[1]) : resto[0] === 'categoria' ? await telaCategoria(resto[1]) : await telaManual();
     else if (permitida === 'perguntas') await telaPerguntas();
     else if (permitida === 'banners') await telaBanners();
+    else if (permitida === 'beneficios') await telaBeneficios();
     else if (permitida === 'clientes') await telaClientes();
     else if (permitida === 'interesse') await telaInteresse();
     else if (permitida === 'config') await telaConfig();
@@ -416,6 +418,19 @@ async function telaInteresse() {
 }
 
 // ───── Configurações ─────
+const VALORES = [
+  ['vip_discount_cents', 'Desconto VIP por pedido (R$)', 'reais'],
+  ['vip_kits_per_month', 'Usos do cupom VIP por mês (0 = sem limite)', 'n'],
+  ['referral_commission_cents', 'Comissão por pedido indicado (R$)', 'reais'],
+  ['referral_release_days', 'Dias para liberar a comissão (após o pagamento)', 'n'],
+  ['payout_min_cents', 'Resgate mínimo (R$, 0 = sem mínimo)', 'reais'],
+  ['payout_days', 'Prazo para pagar o resgate (dias)', 'n'],
+  ['loyalty_stamps_required', 'Pontos para completar o cartão', 'n'],
+  ['loyalty_discount_percent', 'Desconto da recompensa (%)', 'n'],
+  ['loyalty_grace_days', 'Dias que os pontos ficam guardados após o fim da assinatura', 'n'],
+];
+const reais = (c) => (c === undefined || c === null || c === '' ? '' : (Number(c) / 100).toFixed(2).replace('.', ','));
+
 async function telaConfig() {
   const { config: c } = await api('/api/admin/config');
   main.innerHTML = `
@@ -425,6 +440,11 @@ async function telaConfig() {
       <div class="campo"><label for="g-zap">WhatsApp da loja</label><input id="g-zap" name="whatsapp_number" type="tel" value="${h(c.whatsapp_number || '')}"></div>
       <div class="campo"><label for="g-prazo">Prazo de resposta do suporte (horas)</label><input id="g-prazo" name="support_response_hours" type="text" inputmode="numeric" value="${h(c.support_response_hours)}"></div>
       ${campoMidia('home_hero_media_id', 'Foto do destaque da página inicial', c.home_hero_media_id, c.home_hero_url, 'foto')}
+      <h2 class="secao-titulo" style="margin-top:22px">Valores dos benefícios</h2>
+      <p class="dica">Valem para as regras do app e para os textos das páginas de benefícios. O que a cliente já conquistou não muda.</p>
+      <div class="grade-2">
+        ${VALORES.map(([k, rotulo, tipo]) => `<div class="campo"><label for="v-${k}">${rotulo}</label><input id="v-${k}" name="${k}" type="text" inputmode="${tipo === 'reais' ? 'decimal' : 'numeric'}" value="${h(tipo === 'reais' ? reais(c[k]) : (c[k] ?? ''))}"></div>`).join('')}
+      </div>
       <p class="erro-form" role="alert"></p>
       <button class="botao botao-rosa pequeno" type="submit">Salvar configurações</button>
     </form>`;
@@ -433,15 +453,72 @@ async function telaConfig() {
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      await api('/api/admin/config', { method: 'PUT', body: { store_url: f.store_url.value, whatsapp_number: f.whatsapp_number.value, support_response_hours: f.support_response_hours.value, home_hero_media_id: f.home_hero_media_id.value || null } });
+      const valores = {};
+      for (const [k, , tipo] of VALORES) {
+        const v = f[k].value.trim();
+        if (v === '') continue;
+        valores[k] = tipo === 'reais' ? Math.round(Number(v.replace(/\./g, '').replace(',', '.')) * 100) : Number(v);
+        if (!Number.isFinite(valores[k])) throw new Error('Confira os valores dos benefícios: use só números.');
+      }
+      await api('/api/admin/config', { method: 'PUT', body: { store_url: f.store_url.value, whatsapp_number: f.whatsapp_number.value, support_response_hours: f.support_response_hours.value, home_hero_media_id: f.home_hero_media_id.value || null, ...valores } });
       toast('Configurações salvas.');
     } catch (err) { $('.erro-form', f).textContent = err.message; }
   });
 }
 
+// ───── Benefícios do Clube VIP (páginas individuais no app) ─────
+const STATUS_BEN = { ativo: 'Ativo', em_breve: 'Em breve', inativo: 'Inativo (página fora do ar)' };
+async function telaBeneficios() {
+  const [{ beneficios, marcadores }, { banners }] = await Promise.all([api('/api/admin/beneficios'), api('/api/admin/banners')]);
+  const destinos = (atual) => `<option value="" ${!atual ? 'selected' : ''}>Sem botão</option>` + DESTINOS.map(([v, n]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${n}</option>`).join('')
+    + (atual && !DESTINOS.some(([v]) => v === atual) ? `<option value="${h(atual)}" selected>${h(atual)}</option>` : '');
+  main.innerHTML = `
+    <h1 class="pagina-titulo">Benefícios</h1>
+    <p class="pagina-sub">Textos das páginas de cada benefício no app. Cada linha de "Como funciona" e do "Regulamento" vira um item.
+      Para puxar os valores das Configurações, use: ${Object.entries(marcadores).map(([k, n]) => `<code title="${h(n)}">{${k}}</code>`).join(' ')}.</p>
+    ${beneficios.map((b) => `
+    <form class="form ben-form" data-slug="${h(b.slug)}" style="margin-bottom:16px" novalidate>
+      <strong>${h(b.nome)} <span class="tag ${b.status === 'ativo' ? '' : 'cinza'}">${h(STATUS_BEN[b.status])}</span> ${b.slug === 'assinatura' ? '<span class="tag cinza">aparece na página do Clube VIP</span>' : `<a href="/beneficios/${h(b.slug)}" target="_blank" rel="noopener">ver no app</a>`}</strong>
+      ${b.bannerImagem ? `<div class="banner-previa"><img src="${h(b.bannerImagem)}" alt=""></div>` : ''}
+      <div class="campo"><label>Banner <span class="dica">(cadastrado na aba Banners)</span></label><select name="bannerId"><option value="">Sem banner (título e ícone)</option>${banners.map((x) => `<option value="${x.id}" ${x.id === b.bannerId ? 'selected' : ''}>${h(x.titulo)}</option>`).join('')}</select></div>
+      <div class="grade-2">
+        <div class="campo"><label>Nome</label><input name="nome" type="text" maxlength="80" value="${h(b.nome)}"></div>
+        <div class="campo"><label>Título</label><input name="titulo" type="text" maxlength="120" value="${h(b.titulo)}"></div>
+      </div>
+      <div class="campo"><label>Descrição <span class="dica">(linha em branco separa parágrafos)</span></label><textarea name="descricao" rows="4" maxlength="2000">${h(b.descricao)}</textarea></div>
+      <div class="campo"><label>Como funciona <span class="dica">(um item por linha)</span></label><textarea name="comoFunciona" rows="4" maxlength="2000">${h(b.comoFunciona)}</textarea></div>
+      <div class="campo"><label>Regulamento <span class="dica">(um item por linha)</span></label><textarea name="regulamento" rows="7" maxlength="4000">${h(b.regulamento)}</textarea></div>
+      <div class="grade-2">
+        <div class="campo"><label>Texto do botão <span class="dica">(para assinantes VIP)</span></label><input name="botaoTexto" type="text" maxlength="60" value="${h(b.botaoTexto)}"></div>
+        <div class="campo"><label>Destino do botão</label><select name="botaoDestino">${destinos(b.botaoDestino)}</select></div>
+        <div class="campo"><label>Situação</label><select name="status">${Object.entries(STATUS_BEN).map(([v, n]) => `<option value="${v}" ${b.status === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="campo"><label>Ordem</label><input name="posicao" type="text" inputmode="numeric" value="${b.posicao}"></div>
+      </div>
+      <label class="aceite"><input type="checkbox" name="visivel" ${b.visivel ? 'checked' : ''}> <span>Mostrar na lista de benefícios</span></label>
+      <p class="dica">Clientes gratuitas sempre veem o botão "Quero ser VIP". Em "Em breve", a assinante não vê botão.</p>
+      <p class="erro-form" role="alert"></p>
+      <button class="botao botao-rosa pequeno" type="submit">Salvar</button>
+    </form>`).join('')}`;
+  main.querySelectorAll('.ben-form').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('.erro-form', f); erro.textContent = '';
+    try {
+      await api(`/api/admin/beneficios/${encodeURIComponent(f.dataset.slug)}`, { method: 'PUT', body: {
+        nome: f.nome.value, titulo: f.titulo.value, descricao: f.descricao.value, comoFunciona: f.comoFunciona.value, regulamento: f.regulamento.value,
+        botaoTexto: f.botaoTexto.value, botaoDestino: f.botaoDestino.value, bannerId: f.bannerId.value || null,
+        posicao: f.posicao.value, visivel: f.visivel.checked, status: f.status.value } });
+      toast('Benefício salvo.');
+      await telaBeneficios();
+    } catch (err) { erro.textContent = err.message; }
+  }));
+}
+
 // ───── Gerenciar banners (carrossel do início do app) ─────
 const DESTINOS = [
-  ['/vip', 'Clube VIP (assinatura)'], ['/indicar', 'Indique e ganhe'], ['/promocao', 'Ofertas (descontos)'], ['/sorteios', 'Sorteios'],
+  ['/vip', 'Clube VIP (assinatura)'],
+  ['/beneficios/descontos', 'Página: Descontos e ofertas VIP'], ['/beneficios/influencer', 'Página: Seja influencer'], ['/beneficios/carteira', 'Página: Carteira digital'],
+  ['/beneficios/fidelidade', 'Página: Cartão fidelidade'], ['/beneficios/cupons', 'Página: Cupons exclusivos'], ['/beneficios/sorteios', 'Página: Sorteios mensais'],
+  ['/conta', 'Perfil'], ['/indicar', 'Indique e ganhe'], ['/promocao', 'Ofertas (descontos)'], ['/sorteios', 'Sorteios'],
   ['/cupons', 'Cupons'], ['/manual', 'Manual de cuidados'], ['/suporte', 'Suporte'], ['/rastreio', 'Rastreio'],
 ];
 const PUBLICOS = { todas: 'Todas as clientes', gratuitas: 'Só clientes gratuitas', vip: 'Só assinantes VIP' };
@@ -550,7 +627,7 @@ async function telaBanners() {
 const ACOES = {
   'manual.categoria.criar': 'Criou categoria', 'manual.categoria.editar': 'Editou categoria', 'manual.categoria.excluir': 'Excluiu categoria',
   'manual.artigo.criar': 'Criou conteúdo', 'manual.artigo.editar': 'Editou conteúdo', 'manual.artigo.excluir': 'Excluiu conteúdo',
-  'faq.criar': 'Criou pergunta frequente', 'banner.criar': 'Criou banner', 'banner.editar': 'Editou banner', 'banner.excluir': 'Excluiu banner', 'faq.editar': 'Editou pergunta frequente', 'faq.excluir': 'Excluiu pergunta frequente',
+  'faq.criar': 'Criou pergunta frequente', 'beneficio.editar': 'Editou um benefício', 'banner.criar': 'Criou banner', 'banner.editar': 'Editou banner', 'banner.excluir': 'Excluiu banner', 'faq.editar': 'Editou pergunta frequente', 'faq.excluir': 'Excluiu pergunta frequente',
   'suporte.responder': 'Respondeu chamado', 'suporte.status': 'Mudou situação do chamado', 'config.alterar': 'Alterou configuração',
 };
 async function telaAuditoria() {

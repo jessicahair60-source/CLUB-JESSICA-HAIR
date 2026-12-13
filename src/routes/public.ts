@@ -2,12 +2,13 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { AppDeps } from '../server.js';
 import { getSettings } from '../settings.js';
+import { valoresBeneficios, paraCliente, SELECT_BENEFICIO, type LinhaBeneficio } from '../beneficios.js';
 import { mediaUrl, saveUpload, UploadError, readMedia } from '../uploads.js';
 import { normalizePhone } from '../util.js';
 import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
-import { vipAte, cupomVip, cupomApp, codigoIndicacao } from '../clube.js';
+import { vipAte, cupomVip, cupomApp, codigoIndicacao, usosCupomMes, expirarPontosFidelidade } from '../clube.js';
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
@@ -37,7 +38,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     return {
       appCouponPercent: Number(s.app_coupon_percent ?? 10) || 0,
       vipDiscountCents: Number(s.vip_discount_cents) || 1000,
-      vipKitsPorMes: Number(s.vip_kits_per_month) || 2,
+      vipKitsPorMes: usosCupomMes(s.vip_kits_per_month),
       vipPriceCents: s.vip_price_cents,
       supportResponseHours: s.support_response_hours,
       storeUrl: s.store_url || null,
@@ -71,6 +72,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const userId = u.rows[0].id;
     const aprovado = /order_approved|subscription_renewed|approved|paid/.test(evento);
     const encerrado = /subscription_canceled|subscription_late|order_refunded|chargeback|cancel|refund|late/.test(evento);
+    // Estorno e chargeback encerram na hora; cancelamento mantém as vantagens até o fim do período já pago.
+    const estorno = /refund|chargeback/.test(evento);
     if (aprovado) {
       await db.query(`update subscriptions set status='encerrada', updated_at=now() where user_id=$1 and status in ('pendente','inadimplente')`, [userId]);
       await db.query(
@@ -79,7 +82,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
          on conflict (provider, provider_subscription_id) do update set status='ativa', current_period_end=now() + interval '32 days', next_charge_at=now() + interval '30 days', canceled_at=null, updated_at=now()`,
         [userId, pedido || `kiwify-${userId}`]);
     } else if (encerrado) {
-      await db.query(`update subscriptions set status='cancelada', canceled_at=now(), updated_at=now() where user_id=$1 and provider='kiwify' and status in ('ativa','pendente','inadimplente')`, [userId]);
+      await db.query(`update subscriptions set status='cancelada', canceled_at=now(), updated_at=now()${estorno ? ', current_period_end=least(current_period_end, now())' : ''} where user_id=$1 and provider='kiwify' and status in ('ativa','pendente','inadimplente'${estorno ? ",'cancelada'" : ''})`, [userId]);
     }
     return { ok: true };
   });
@@ -149,7 +152,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
     const { vip_discount_cents, vip_kits_per_month } = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
     const desconto = Number(vip_discount_cents) || 1000;
-    const kitsPorMes = Number(vip_kits_per_month) || 2;
+    const kitsPorMes = usosCupomMes(vip_kits_per_month);
     const ate = await vipAte(db, req.user!.id);
     if (!ns) return { conectada: false, vip: !!ate, descontoVipCentavos: desconto, kitsPorMes, carrinho: loja + '/comprar/', favoritos: [], produtos: [] };
     if (!cacheProdutos || Date.now() - cacheProdutos.em > 10 * 60_000) {
@@ -233,7 +236,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const ns = deps.nuvemshop;
     const loja = env.NUVEMSHOP_LOJA_URL.replace(/\/$/, '');
     const s = await getSettings(db, ['vip_discount_cents', 'vip_kits_per_month']);
-    const valor = Number(s.vip_discount_cents) || 1000, kits = Number(s.vip_kits_per_month) || 2;
+    const valor = Number(s.vip_discount_cents) || 1000, kits = usosCupomMes(s.vip_kits_per_month);
     const ate = await vipAte(db, req.user!.id);
     if (!ate) {
       if (!ns) return { vip: false, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
@@ -257,6 +260,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   app.get('/api/clube/meu', logada, async (req) => {
     const id = req.user!.id;
     const ate = await vipAte(db, id);
+    await expirarPontosFidelidade(db, id);
     const s = await getSettings(db, ['loyalty_stamps_required']);
     const selos = await db.query<{ n: number }>(
       `select count(*)::int as n from loyalty_stamps st join loyalty_cycles c on c.id = st.cycle_id
@@ -264,7 +268,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     // "Membro desde": início da assinatura VIP que está valendo agora.
     const desde = ate ? (await db.query<{ d: string }>(
       `select created_at as d from subscriptions
-        where user_id = $1 and status = 'ativa' and current_period_end > now() order by created_at asc limit 1`, [id])).rows[0]?.d ?? null : null;
+        where user_id = $1 and status in ('ativa', 'cancelada') and current_period_end > now() order by created_at asc limit 1`, [id])).rows[0]?.d ?? null : null;
     return { vip: !!ate, vipAte: ate, vipDesde: desde, selos: selos.rows[0]?.n ?? 0, selosNecessarios: Number(s.loyalty_stamps_required) || 10 };
   });
 
@@ -276,6 +280,19 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       lojaConectada: !!deps.nuvemshop,
       pedidos: r.rows.map((o) => ({ numero: o.number, totalCentavos: o.total_cents, status: o.payment_status, data: o.paid_at ?? o.created_at })),
     };
+  });
+
+  // ───── Páginas dos benefícios do Clube VIP (textos editáveis no painel) ─────
+  app.get('/api/beneficios', logada, async (req) => {
+    const v = await valoresBeneficios(db);
+    const r = await db.query<LinhaBeneficio>(`${SELECT_BENEFICIO} where x.visivel and x.status <> 'inativo' order by x.posicao, x.slug`);
+    return { vip: !!(await vipAte(db, req.user!.id)), beneficios: r.rows.map((x) => paraCliente(x, v)) };
+  });
+
+  app.get<{ Params: { slug: string } }>('/api/beneficios/:slug', logada, async (req, reply) => {
+    const r = await db.query<LinhaBeneficio>(`${SELECT_BENEFICIO} where x.slug = $1 and x.status <> 'inativo'`, [req.params.slug]);
+    if (!r.rows[0]) return reply.code(404).send({ erro: 'Benefício não encontrado.' });
+    return { vip: !!(await vipAte(db, req.user!.id)), beneficio: paraCliente(r.rows[0], await valoresBeneficios(db)) };
   });
 
   // ───── Carrossel de banners do início (gerenciado no painel) ─────
@@ -299,7 +316,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const ate = await vipAte(db, id);
     const s = await getSettings(db, ['referral_commission_cents', 'referral_release_days', 'payout_min_cents', 'payout_days']);
     const base = { vip: !!ate, comissaoCentavos: Number(s.referral_commission_cents) || 1000, diasLiberacao: Number(s.referral_release_days) || 7,
-      saqueMinimoCentavos: Number(s.payout_min_cents) || 2000, prazoSaqueDias: Number(s.payout_days) || 5 };
+      saqueMinimoCentavos: Math.max(0, Number(s.payout_min_cents ?? 2000) || 0), prazoSaqueDias: Number(s.payout_days) || 5 };
     const saques = await db.query<any>(
       `select amount_cents, pix_key_type, status, admin_note, created_at, paid_at from payout_requests where user_id = $1 order by created_at desc limit 50`, [id]);
     const amigas = await db.query<any>(
@@ -310,6 +327,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     const soma = await db.query<{ status: string; total: number }>(
       `select status, coalesce(sum(amount_cents), 0)::int as total from wallet_entries where user_id = $1 and kind = 'comissao' group by status`, [id]);
     const totais = Object.fromEntries(soma.rows.map((x) => [x.status, x.total]));
+    const movs = await db.query<any>(
+      `select kind, amount_cents, status, note, created_at from wallet_entries where user_id = $1 order by created_at desc limit 50`, [id]);
+    const resgatado = await db.query<{ total: number }>(
+      `select coalesce(sum(amount_cents), 0)::int as total from payout_requests where user_id = $1 and status = 'pago'`, [id]);
     return {
       ...base,
       link: ate ? `${env.PUBLIC_URL.replace(/\/$/, '')}/cadastro?indica=${await codigoIndicacao(db, id)}` : null,
@@ -318,6 +339,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       pendenteCentavos: totais.pendente ?? 0,
       liberadaCentavos: totais.disponivel ?? 0,
       saldoCentavos: await saldoDisponivel(db, id),
+      resgatadoCentavos: resgatado.rows[0]?.total ?? 0,
+      movimentos: movs.rows.map((m) => ({ tipo: m.kind, valorCentavos: m.amount_cents, status: m.status, nota: m.note, em: m.created_at })),
       saques: saques.rows.map((x) => ({ valorCentavos: x.amount_cents, tipoPix: x.pix_key_type, status: x.status, motivo: x.status === 'recusado' ? x.admin_note : null, em: x.created_at, pagoEm: x.paid_at })),
     };
   });

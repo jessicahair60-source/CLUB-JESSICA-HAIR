@@ -20,6 +20,8 @@ describe('saque das comissões por Pix', () => {
     vip = await cliente(ctx.app, '37966660000');
     await ctx.db.query(`update users set name = 'Carla Mendes' where phone = '37966660000'`);
     idVip = (await ctx.db.query<{ id: string }>(`select id from users where phone = '37966660000'`)).rows[0]!.id;
+    // Hoje não há mínimo (decisão de 13/12/2026), mas o painel pode definir um; aqui testamos com R$ 20.
+    await ctx.db.query(`update settings set value = '2000'::jsonb where key = 'payout_min_cents'`);
   });
 
   it('confere as chaves Pix', () => {
