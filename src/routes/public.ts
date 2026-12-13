@@ -9,7 +9,7 @@ import { requireLogin } from '../auth.js';
 import { rastrearFrenet, codigoValido } from '../frenet.js';
 import { chavesVapid, boasVindas } from '../push.js';
 import { linkComCupom, type ProdutoLoja } from '../nuvemshop.js';
-import { vipAte, cupomVip, cupomApp, codigoIndicacao, cupomIndicacao, usosCupomMes, expirarPontosFidelidade } from '../clube.js';
+import { vipAte, cupomVip, cupomApp, codigoIndicacao, cupomIndicacao, usosCupomMes, expirarPontosFidelidade, cupomRecompensa } from '../clube.js';
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
@@ -264,12 +264,13 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     }
     if (!ns) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: false, cupons: [] };
     const codigo = await cupomVip(db, ns, req.user!.id).catch((e) => { req.log.warn({ err: String(e) }, 'cupom VIP não criado'); return null; });
-    if (!codigo) return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true, erro: true, cupons: [] };
+    const recompensa = await cupomRecompensa(db, ns, req.user!.id).catch(() => null);
     const fimMes = new Date(); fimMes.setMonth(fimMes.getMonth() + 1, 0);
-    return {
-      vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true,
-      cupons: [{ codigo, titulo: `${(valor / 100).toFixed(2).replace('.', ',')} OFF VIP`, validoAte: (ate < fimMes ? ate : fimMes).toISOString(), link: linkComCupom(loja, codigo) }],
-    };
+    const cupons = [
+      ...(recompensa ? [{ codigo: recompensa.codigo, titulo: `${recompensa.percentual}% OFF — cartão fidelidade completo! 👑`, validoAte: new Date(Date.now() + 90 * 86400000).toISOString(), link: linkComCupom(loja, recompensa.codigo) }] : []),
+      ...(codigo ? [{ codigo, titulo: `${(valor / 100).toFixed(2).replace('.', ',')} OFF VIP`, validoAte: (ate < fimMes ? ate : fimMes).toISOString(), link: linkComCupom(loja, codigo) }] : []),
+    ];
+    return { vip: true, valorCentavos: valor, kitsPorMes: kits, lojaConectada: true, ...(cupons.length ? {} : { erro: true }), cupons };
   });
 
   // ───── Cartão fidelidade e pedidos da cliente ─────

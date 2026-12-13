@@ -101,6 +101,21 @@ export async function cupomApp(db: Db, ns: Nuvemshop, userId: string, agora = ne
   return { codigo, percentual, expiraEm: fim };
 }
 
+/** Recompensa do cartão fidelidade completo: cupom pessoal de % OFF, 1 uso, válido por 90 dias. */
+export async function cupomRecompensa(db: Db, ns: Nuvemshop, userId: string): Promise<{ codigo: string; percentual: number } | null> {
+  const ciclo = (await db.query<{ id: string; reward_coupon_code: string | null }>(
+    `select id, reward_coupon_code from loyalty_cycles where user_id = $1 and reward_status = 'disponivel' order by completed_at limit 1`, [userId])).rows[0];
+  if (!ciclo) return null;
+  const s = await getSettings(db, ['loyalty_discount_percent']);
+  const percentual = Number(s.loyalty_discount_percent) || 50;
+  if (ciclo.reward_coupon_code) return { codigo: ciclo.reward_coupon_code, percentual };
+  const codigo = 'FIDELIDADE' + randomCode(6);
+  const fim = new Date(Date.now() + 90 * 86400000);
+  const id = await ns.criarCupomPercentual(codigo, percentual, fim);
+  await db.query('update loyalty_cycles set reward_coupon_code = $2, reward_coupon_id = $3 where id = $1', [ciclo.id, codigo, id]);
+  return { codigo, percentual };
+}
+
 /** Apaga o cupom VIP (quando o VIP é desativado). Se a Nuvemshop falhar, o cupom vence sozinho na data final. */
 export async function apagarCupomVip(db: Db, ns: Nuvemshop | null, userId: string): Promise<void> {
   const u = (await db.query<{ vip_coupon_id: string | null }>('select vip_coupon_id from users where id = $1', [userId])).rows[0];
@@ -209,6 +224,10 @@ async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: num
       const total = (await t.query<{ n: number }>(`select count(*)::int as n from loyalty_stamps where cycle_id=$1 and status='valido'`, [ciclo!.id])).rows[0]!.n;
       if (total >= meta) await t.query(`update loyalty_cycles set reward_status='disponivel', completed_at=now() where id=$1 and completed_at is null`, [ciclo!.id]);
     }
+  }
+  if (status === 'pago' && p.cupons.length) {
+    await t.query(`update loyalty_cycles set reward_status = 'utilizado', reward_order_id = $2
+                    where reward_coupon_code = any($1) and reward_status = 'disponivel'`, [p.cupons, orderId]);
   }
   if (status !== 'pago') return { nova: false, cancelou: false };
 
