@@ -2189,3 +2189,27 @@ a,button,[role=button],summary{-webkit-tap-highlight-color:transparent}
 .menu a.menu-vip[aria-current=page] svg{color:#6B0A3A!important;background:linear-gradient(145deg,#FFE9A8,#E3B65C)!important;box-shadow:0 10px 24px -6px rgba(233,30,133,.55),0 0 0 3px rgba(233,30,133,.25)}
 .menu a.menu-vip[aria-current=page] span{color:var(--z-pink)!important}
 .menu a.menu-vip:active{transform:scale(.94)}
+
+/* ═════ Tipografia refinada (13/12/2026): 3 tamanhos, títulos mais leves, texto maior, mais contraste ═════ */
+:root{--t-titulo:26px;--t-sub:19px;--t-texto:16px;--t-peq:13.5px;--z-muted:#6B5462}
+body{font-size:var(--t-texto)!important;line-height:1.55!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* títulos: um peso abaixo, levemente apertados */
+.pagina-titulo,.mh-titulo,.ji-ola h1,.jc-ola h1{font-size:var(--t-titulo)!important;font-weight:700!important;letter-spacing:-.02em!important;line-height:1.2!important}
+.jc-h2,h2.secao,.ji-vip h2,.rx-quer h2,.jv-sorteio h2,.jv-economia .jc-h2{font-size:var(--t-sub)!important;font-weight:700!important;letter-spacing:-.015em!important;line-height:1.3!important}
+/* texto e apoio */
+.jc-desc,.pagina-sub,.ji-ola p,p{font-size:var(--t-texto)}
+.jc-desc,.pagina-sub,.ji-ola p{line-height:1.55!important;color:var(--z-muted)!important}
+.ji-gratis strong,.ji-instalar-txt strong,.jv-ben-card strong,.jv-gratis strong,.vazio strong{font-size:16px!important;font-weight:700!important;letter-spacing:-.01em}
+.ji-gratis small,.ji-instalar-txt small,.jv-ben-card small,.jv-gratis small,.jv-obs,.campo .ajuda{font-size:var(--t-peq)!important;line-height:1.5!important;color:var(--z-muted)!important}
+.ji-vip-lista li{font-size:15.5px!important}
+/* botões: letra normal, sem tudo maiúsculo */
+.botao,.jc-btn,.ji-vip-btn,.rx-btn-ouro,.ji-rastreio button,.ji-instalar-btn{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-size:16px!important}
+.jc-gratis-selo,.ji-vip-kicker,.jv-breve{text-transform:none!important;letter-spacing:.02em!important}
+/* preços com números do mesmo tamanho */
+.ji-vip-preco b,.jv-valor,.jv-por,.jv-de,.jv-eco,.hv-fid-rodape b,.rx-quer-preco b,[class*=preco]{font-variant-numeric:tabular-nums lining-nums}
+/* cursiva só na logo */
+.hv-fid-marca,.hv-fid-titulo{font-family:'Montserrat',sans-serif!important;font-style:normal!important}
+.hv-fid-marca{font-size:15px!important;font-weight:700!important;-webkit-text-fill-color:#F3C97A!important;background:none!important;color:#F3C97A!important}
+.hv-fid-titulo{font-size:20px!important;font-weight:700!important}
+.menu a span{font-size:11.5px!important;font-weight:500}
+.menu a[aria-current=page] span{font-weight:700}
