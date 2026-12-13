@@ -543,6 +543,35 @@ async function paginaVip() {
     ['Suporte ao cliente', true], ['Manual de cuidados', true], ['Rastreamento de pedidos', true],
     ...BEN.map(([, t]) => [t + (t === 'Sorteios mensais' ? ' (em breve)' : ''), false]),
   ];
+
+  // Já é VIP: nada de vender de novo. Mostra "Você é VIP" e as missões pra aproveitar.
+  if (vip) {
+    const nome = (USUARIO?.name || '').split(' ')[0];
+    const missoes = [
+      [I.pessoas, 'Compartilhe e ganhe', `Mande seu link pras amigas e ganhe ${h(brl(com))} por cada cabelo que elas comprarem.`, '/indicar'],
+      [icoPorcento, 'Compre com seu desconto', `Seu desconto VIP de ${h(brl(desc))} já entra sozinho no catálogo.`, '/catalogo'],
+      [I.selo, 'Complete seu cartão fidelidade', `Você tem ${selos} de ${n} selos. Completando, o próximo cabelo sai com ${pct}% OFF.`, '/beneficios/fidelidade'],
+      [I.etiqueta, 'Use seus cupons', 'Veja os cupons que estão esperando por você.', '/cupons'],
+      [I.carteira, 'Confira sua carteira', 'Veja seu saldo de comissões e saque por Pix.', '/beneficios/carteira'],
+      [I.presente, 'Sorteios mensais', 'Em breve: concorra a cabelos da Jessica Hair todo mês.', '/beneficios/sorteios'],
+      [I.caminhao, 'Acompanhe seu pedido', 'Coloque o código e a gente te avisa quando andar.', '/rastreio'],
+      [I.livro, 'Cuide do seu cabelo', 'Manual completo pra seu cabelo durar muito mais.', '/manual'],
+    ];
+    app.innerHTML = `
+    <section class="jc-bloco" style="text-align:center">
+      <span class="jv-ben-ic" style="margin:0 auto">${I.coroa}</span>
+      <h1 class="jc-h2" style="margin-top:10px">Você é VIP${nome ? ', ' + h(nome) : ''}! 👑</h1>
+      <p class="jc-desc">Aproveite tudo que o Clube preparou pra você. É só tocar e fazer:</p>
+    </section>
+    <section class="jc-bloco">
+      <h2 class="jc-h2">Suas missões no Clube</h2>
+      <nav class="jv-gratis" aria-label="Missões VIP">
+        ${missoes.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
+      </nav>
+    </section>
+    ${B.fidelidade}`;
+    return;
+  }
   const sim = `<span class="jv-sim" aria-label="Incluído">${I.check}</span>`;
   const nao = '<span class="jv-nao" aria-label="Não incluído">—</span>';
   app.innerHTML = `
@@ -550,12 +579,12 @@ async function paginaVip() {
       <button type="button" class="jv-banner" data-rolar="vip-assinar" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. Quero ser VIP">
         <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
       </button>
-      ${vip ? `<p class="jv-ja">${I.check} Você já é VIP. Aproveite suas vantagens!</p>` : ''}
+      
     </section>
 
     <section class="jc-bloco">
       <h2 class="jc-h2">Ser VIP tem suas vantagens!</h2>
-      <p class="jc-desc">Aproveite tudo o que o aplicativo oferece gratuitamente e tenha acesso a benefícios exclusivos de assinante.</p>
+      <p class="jc-desc">Por ${preco}/mês você ganha tudo isso:</p>
       <div class="jv-ben">
         ${BEN.map(([ic, t, d, href]) => {
           const miolo = `<span class="jv-ben-ic">${ic}</span><strong>${t}</strong>${t === 'Cartão fidelidade' ? fidBreve(c) : ''}<small>${d}</small>`;
@@ -565,24 +594,6 @@ async function paginaVip() {
     </section>
 
 ${B.economia}
-${B.fidelidade}
-${B.sorteio}
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Gratuito ou VIP?</h2>
-      <p class="jc-desc">O Clube VIP inclui tudo o que é gratuito, mais as vantagens exclusivas.</p>
-      <table class="jv-tabela">
-        <thead><tr><th scope="col">Funcionalidade</th><th scope="col">Gratuito</th><th scope="col" class="jv-col-vip">VIP</th></tr></thead>
-        <tbody>${COMPARA.map(([t, gratis]) => `<tr><th scope="row">${t}</th><td>${gratis ? sim : nao}</td><td class="jv-col-vip">${sim}</td></tr>`).join('')}</tbody>
-      </table>
-    </section>
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">O aplicativo também é gratuito!</h2>
-      <p class="jc-desc">Mesmo sem ser VIP, você pode aproveitar diversas funcionalidades da Jessica Hair.</p>
-      <nav class="jv-gratis" aria-label="Funcionalidades gratuitas">
-        ${GRATIS.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
-      </nav>
-    </section>
 
     <section class="jc-bloco jv-assinar" id="vip-assinar">
       <h2 class="jc-h2">${vip ? 'Você faz parte do Clube VIP' : 'Faça parte do Clube VIP'}</h2>
