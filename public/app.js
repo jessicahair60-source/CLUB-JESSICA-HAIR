@@ -2,7 +2,7 @@
 'use strict';
 
 // ───────────── Ícones (traço) ─────────────
-const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
+const svg = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`;
 const I = {
   inicio: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>'),
   livro: svg('<path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/>'),
@@ -161,7 +161,7 @@ const AREA_GRATUITA = [
 const saudacao = () => { const hr = new Date().getHours(); return hr >= 5 && hr < 12 ? 'Bom dia' : hr >= 12 && hr < 18 ? 'Boa tarde' : 'Boa noite'; };
 const primeiroNome = (n) => { const p = String(n).trim().split(/\s+/)[0] || ''; return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase(); };
 
-const coracao = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+const coracao = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const mesAno = (d) => { const x = new Date(d); return `${MESES[x.getMonth()]}/${x.getFullYear()}`; };
@@ -179,14 +179,14 @@ function cartaoVip(meu) {
     </section>`;
 }
 
-const icoPorcento = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>';
-const icoSelo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M8.5 12.2l2.4 2.3 4.6-4.8"/></svg>';
+const icoPorcento = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M9 15l6-6"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="14.5" r="1"/></svg>';
+const icoSelo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.2 1.6 2.7-.2.9 2.6 2.3 1.4-.6 2.6 1 2.5-2 1.8-.3 2.7-2.7.5-1.6 2.2-2.6-.9-2.5 1-1.8-2-2.7-.3-.5-2.7L4.1 15.8l.9-2.6-1-2.5 2-1.8.3-2.7 2.7-.5z"/><path d="M8.5 12.2l2.4 2.3 4.6-4.8"/></svg>';
 const icoGrade = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>';
 const icoEstrela = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
 const icoCartao = '<svg viewBox="0 0 48 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="38" height="24" rx="4" transform="rotate(-12 23 18)"/><path d="M23 24s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.7 3.2 3.2 0 0 1 6 1.7C29 20.4 23 24 23 24z" fill="currentColor" stroke="none"/><path d="M9 20l4-1M33 15l4-1"/></svg>';
 
 // Página inicial: modelo enviado pela Jessica em 12/12/2026 ("quero desse jeito a página após o login").
-const icoCelular = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 18.5v.1"/></svg>';
+const icoCelular = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 18.5v.1"/></svg>';
 const VANTAGENS_VIP = (pct) => [
   [icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos favoritos pagando menos.', '/catalogo'],
   [I.selo, 'Cartão fidelidade', `Acumule selos nas suas compras e ganhe ${pct}% de desconto ao completar seu cartão.`, '/beneficios'],
