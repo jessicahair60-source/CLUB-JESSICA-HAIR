@@ -1369,6 +1369,7 @@ const instalado = () => window.matchMedia('(display-mode: standalone)').matches 
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 async function paginaInstalar() {
+  // Caminho curto (pedido da Jessica): só a instrução do aparelho da cliente, sem abas iPhone/Android.
   const iphone = ehIphone();
   const passo = (n, icone, titulo, texto) => `
       <li class="passo-inst">
@@ -1376,51 +1377,40 @@ async function paginaInstalar() {
         <div><strong>${titulo}</strong>${texto ? `<p>${texto}</p>` : ''}</div>
         ${icone ? `<span class="passo-icone">${icone}</span>` : ''}
       </li>`;
-  const passosIphone = `<ol class="passos-inst">
-      ${passo(1, I.busca, 'Abra o app no Safari', 'Precisa ser o <strong>Safari</strong>, o navegador da bússola. Pelo Instagram ou WhatsApp não funciona: toque nos três pontinhos e escolha <strong>Abrir no Safari</strong>.')}
-      ${passo(2, I.compartilhar, 'Toque em Compartilhar', 'É o quadrado com a setinha para cima. Fica na barra de baixo ou, nos iPhones mais novos, dentro dos <strong>três pontinhos</strong> ao lado do endereço.')}
-      ${passo(3, I.maisQuadrado, 'Toque em Adicionar à Tela de Início', 'Se não aparecer, arraste a lista para cima e toque em <strong>Ver mais</strong>.')}
-      ${passo(4, I.check, 'Toque em Adicionar', 'No canto de cima, à direita.')}
-      ${passo(5, I.coroa, 'Pronto!', 'O ícone da Jessica Hair aparece na tela do seu celular. É só tocar nele para abrir.')}
-    </ol>`;
-  const passosAndroid = `<ol class="passos-inst">
-      ${passo(1, I.busca, 'Abra o app no Chrome', 'Pelo Instagram ou WhatsApp não funciona: toque nos três pontinhos e escolha <strong>Abrir no Chrome</strong>.')}
-      ${passo(2, I.baixar, 'Toque no botão “Instalar aplicativo”', 'Ele fica aqui em cima. Depois toque em <strong>Instalar</strong>.')}
-      ${passo(3, I.menuPontos, 'Não apareceu? Use os três pontinhos', 'Toque nos três pontinhos no canto de cima do Chrome e escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.')}
-      ${passo(4, I.coroa, 'Pronto!', 'O ícone da Jessica Hair aparece na tela do seu celular. É só tocar nele para abrir.')}
+  const passos = iphone ? `<ol class="passos-inst">
+      ${passo(1, I.compartilhar, 'Toque em Compartilhar', 'O quadrado com a setinha para cima, na barra de baixo do Safari (ou nos três pontinhos ao lado do endereço).')}
+      ${passo(2, I.maisQuadrado, 'Toque em “Adicionar à Tela de Início”', 'Se não aparecer, arraste a lista para cima.')}
+      ${passo(3, I.coroa, 'Toque em Adicionar e pronto!', 'A coroinha da Jessica Hair aparece na tela do seu celular.')}
+    </ol>` : `<ol class="passos-inst">
+      ${passo(1, I.baixar, 'Toque no botão “Instalar aplicativo”', 'Ele fica aqui em cima. Depois toque em <strong>Instalar</strong>.')}
+      ${passo(2, I.menuPontos, 'Não apareceu o botão?', 'Toque nos três pontinhos do Chrome e escolha <strong>Instalar app</strong>.')}
+      ${passo(3, I.coroa, 'Pronto!', 'A coroinha da Jessica Hair aparece na tela do seu celular.')}
     </ol>`;
   app.innerHTML = `
     <h1 class="pagina-titulo">Instalar o aplicativo</h1>
-    <p class="pagina-sub">Coloque a Jessica Hair na tela do seu celular. É grátis, não ocupa espaço e não precisa baixar na loja de aplicativos.</p>
+    <p class="pagina-sub">Coloque a Jessica Hair na tela do seu celular em 3 toques. É grátis e não precisa baixar na loja de aplicativos.</p>
     <div id="instalar-acao"></div>
-    <div class="abas-inst" role="tablist">
-      <button type="button" role="tab" data-so="iphone" aria-selected="${iphone}">iPhone</button>
-      <button type="button" role="tab" data-so="android" aria-selected="${!iphone}">Android</button>
-    </div>
-    <div class="cartao" id="passos-inst">${iphone ? passosIphone : passosAndroid}</div>
+    <div class="cartao" id="passos-inst">${passos}</div>
     <p style="color:var(--texto-suave);font-size:14px;margin-top:18px">Se preferir não instalar, o app também funciona normalmente pelo navegador.</p>`;
-  const abas = [...document.querySelectorAll('.abas-inst button')];
-  abas.forEach((b) => b.addEventListener('click', () => {
-    abas.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-    document.getElementById('passos-inst').innerHTML = b.dataset.so === 'iphone' ? passosIphone : passosAndroid;
-  }));
   const alvo = $('#instalar-acao');
   if (instalado()) {
     alvo.innerHTML = `<div class="aviso">${I.check}<span>O aplicativo já está instalado neste aparelho.</span></div>`;
     return;
   }
-  alvo.innerHTML = `<button class="botao botao-rosa" type="button" id="btn-instalar">${I.baixar} Instalar aplicativo</button>`;
-  $('#btn-instalar').addEventListener('click', async () => {
-    if (pedidoInstalacao) {
-      pedidoInstalacao.prompt();
-      const r = await pedidoInstalacao.userChoice.catch(() => null);
-      pedidoInstalacao = null;
-      if (r?.outcome === 'accepted') alvo.innerHTML = `<div class="aviso">${I.check}<span>Instalando! O ícone aparece na sua tela inicial.</span></div>`;
-    } else {
-      document.getElementById('passos-inst').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast(iphone ? 'Siga os passos abaixo para instalar no iPhone.' : 'Siga os passos abaixo para instalar.');
-    }
-  });
+  if (!iphone) {
+    alvo.innerHTML = `<button class="botao botao-rosa" type="button" id="btn-instalar">${I.baixar} Instalar aplicativo</button>`;
+    $('#btn-instalar').addEventListener('click', async () => {
+      if (pedidoInstalacao) {
+        pedidoInstalacao.prompt();
+        const r = await pedidoInstalacao.userChoice.catch(() => null);
+        pedidoInstalacao = null;
+        if (r?.outcome === 'accepted') alvo.innerHTML = `<div class="aviso">${I.check}<span>Instalando! O ícone aparece na sua tela inicial.</span></div>`;
+      } else {
+        document.getElementById('passos-inst').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        toast('Siga os passos abaixo para instalar.');
+      }
+    });
+  }
 }
 
 // ───── Páginas legais ─────
