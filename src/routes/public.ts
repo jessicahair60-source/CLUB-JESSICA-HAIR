@@ -188,7 +188,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           precoVipCentavos: Math.max(preco - desconto, 0),
           precoAppCentavos: percentualApp ? Math.round(preco * (100 - percentualApp) / 100) : preco,
           fotos: p.fotos, descricao: p.descricao, video: p.video,
-          link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
+          link: p.varianteId ? (cupom ? linkComCupom(loja, cupom, `/comprar/?add_to_cart=${p.varianteId}`) : `${loja}/comprar/?add_to_cart=${p.varianteId}`) : (cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho),
         };
       }),
     };
