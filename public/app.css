@@ -2675,3 +2675,11 @@ main#app{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolli
 
 /* ADM e gestão também rolam por dentro (13/12/2026) */
 main#painel,main#gestao{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* Rolagem normal da página em tudo (pedido da Jessica, 13/12/2026):
+   a casca fixa travava a rolagem no iPhone. Menu continua fixo embaixo. */
+html,body{height:auto!important;overflow:visible!important}
+body{display:block!important}
+main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visible!important;padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!important}
+.menu:not(#_){position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:translateZ(0)}
+.topo{position:sticky!important;top:0;z-index:70}
