@@ -1547,7 +1547,8 @@ async function paginaConta() {
 // ───── Promoção: banner do VIP e todos os cabelos da loja ─────
 async function paginaPromocao() {
   const [c, cat] = await Promise.all([config(), catalogo()]);
-  const loja = cat.lojaComDesconto || c.storeUrl;
+  // "Ver todos" abre direto a loja da Nuvemshop (com o desconto da cliente, quando ela tem).
+  const loja = cat.lojaComDesconto || (cat.carrinho || '').replace(/\/comprar\/?$/, '') || c.storeUrl;
   if (!cat.conectada || !cat.produtos.length) {
     app.innerHTML = `<h1 class="pagina-titulo">Promoção</h1>
       <div class="vazio" style="margin-top:18px">${I.sacola}<p style="margin:0"><strong>Os cabelos aparecem aqui em breve</strong><br>Enquanto isso, veja tudo na loja.</p>${c.storeUrl ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(c.storeUrl)}" target="_blank" rel="noopener">Ver a loja</a></div>` : ''}</div>`;
@@ -1557,7 +1558,7 @@ async function paginaPromocao() {
     <h1 class="pagina-titulo">Promoção</h1>
     <h2 class="vl-titulo">Mais vendidos</h2>
     ${vitrine(cat, cat.produtos)}
-    ${loja ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${h(loja)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
+    ${loja ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(loja)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
 }
 
 async function paginaTrocarSenha() {

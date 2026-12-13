@@ -2611,3 +2611,14 @@ h2.secao:not(#_){color:#39232E!important;font-size:15px!important;font-weight:60
 .bf-cartao p:not(#_){font-size:13px;color:#947C87}
 .bf-bloco+.grupo-botoes,.bf-regulamento+.grupo-botoes{margin-top:20px}
 a.jv-ben-card{text-decoration:none}
+
+/* Cards dos produtos da loja em 9:16 (pedido da Jessica, 13/12/2026) */
+.vitrine-loja .foto:not(#_){aspect-ratio:9/16!important;border-radius:14px!important;background:#FFFFFF!important}
+.vitrine-loja .foto:not(#_) img{object-fit:cover!important;object-position:center!important}
+.vitrine-loja:not(#_){gap:22px 12px!important}
+.vitrine-loja .nome:not(#_){color:#39232E!important;font-size:14px!important;margin:10px 0 4px!important}
+.vitrine-loja .vl-por b{color:#39232E!important;font-size:16px!important;font-weight:600!important}
+.vitrine-loja .vl-por em{color:#A83968!important}
+.vitrine-loja .vl-vip{color:#B08E55!important;font-weight:500!important}
+.vitrine-loja .comprar:not(#_){background:#A83968!important;border-radius:10px!important;font-weight:500!important}
+.vitrine-loja .selo-novo:not(#_){background:#FFFFFF!important;color:#A83968!important}
