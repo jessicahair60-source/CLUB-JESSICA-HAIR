@@ -12,6 +12,13 @@ import { vipAte, cupomVip, cupomApp, codigoIndicacao, usosCupomMes, expirarPonto
 import { saldoDisponivel, chavePix, pedirSaque, SaqueErro, type TipoPix } from '../saque.js';
 import { createTicket, SUPPORT_CATEGORIES, publicTicketView } from '../support.js';
 
+
+/** Link do botão Comprar: checkout direto da Nuvemshop (/comprar/{variante}-1/ cai na tela do e-mail). Sem variante, abre o produto. */
+function linkCompra(loja: string, p: { varianteId: number | null; caminho: string }, cupom: string | null): string {
+  const destino = p.varianteId ? `/comprar/${p.varianteId}-1/` : p.caminho;
+  return cupom ? linkComCupom(loja, cupom, destino) : loja + destino;
+}
+
 export async function countActiveVip(db: AppDeps['db']): Promise<number> {
   // Só conta assinatura com pagamento confirmado e período em vigor.
   const r = await db.query<{ n: string }>(
@@ -188,7 +195,8 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
           precoVipCentavos: Math.max(preco - desconto, 0),
           precoAppCentavos: percentualApp ? Math.round(preco * (100 - percentualApp) / 100) : preco,
           fotos: p.fotos, descricao: p.descricao, video: p.video, varianteId: p.varianteId,
-          link: cupom ? linkComCupom(loja, cupom, p.caminho) : loja + p.caminho,
+          // Comprar abre direto o checkout da Nuvemshop (tela do e-mail) com 1 unidade; o formato precisa terminar em -1/.
+          link: linkCompra(loja, p, cupom),
         };
       }),
     };
