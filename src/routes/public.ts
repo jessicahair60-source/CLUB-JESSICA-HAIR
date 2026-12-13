@@ -278,6 +278,21 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     };
   });
 
+  // ───── Carrossel de banners do início (gerenciado no painel) ─────
+  app.get('/api/banners', logada, async (req) => {
+    const vip = !!(await vipAte(db, req.user!.id));
+    const r = await db.query<any>(
+      `select id, title, media_id, image_path, link, link_vip from banners
+        where active and (starts_at is null or starts_at <= now()) and (ends_at is null or ends_at > now())
+          and (audience = 'todas' or audience = $1)
+        order by position, created_at limit 12`, [vip ? 'vip' : 'gratuitas']);
+    return {
+      banners: r.rows
+        .map((b) => ({ id: b.id, titulo: b.title, imagem: b.media_id ? mediaUrl(b.media_id) : b.image_path, link: (vip && b.link_vip) || b.link }))
+        .filter((b) => b.imagem),
+    };
+  });
+
   // ───── Indique e ganhe (painel da cliente) ─────
   app.get('/api/indicacao', logada, async (req) => {
     const id = req.user!.id;

@@ -209,7 +209,11 @@ async function paginaInicio() {
     api('/api/clube/meu').catch(() => ({ vip: false })),
   ]);
   const vip = !!meu.vip;
-  const ind = vip ? await api('/api/indicacao').catch(() => null) : null;
+  const [ind, ban] = await Promise.all([
+    vip ? api('/api/indicacao').catch(() => null) : null,
+    api('/api/banners').catch(() => ({ banners: [] })),
+  ]);
+  const carrossel = carrosselHtml(ban.banners || []);
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
@@ -234,6 +238,7 @@ async function paginaInicio() {
   const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
 
   const corpo = vip ? `
+    ${carrossel}
     <section class="pm-painel">
       <div class="pm-painel-topo"><span class="pm-selo">${coroaCheia} Membro VIP</span><a href="/beneficios">Meus benefícios ${I.seta}</a></div>
       <div class="pm-painel-dados">
@@ -252,19 +257,11 @@ async function paginaInicio() {
         ${item(I.etiqueta, 'Cupons disponíveis', 'Seus cupons exclusivos de assinante.', '/cupons')}
         ${item(I.pessoas, 'Minhas indicações', 'Seu link e as comissões das amigas.', '/indicar')}
         ${item(I.coroa, 'Ofertas exclusivas', 'Preços e promoções do clube.', '/promocao')}
-        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/beneficios', '<em class="pm-breve">Em breve</em>')}
+        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
     ${rapido}` : `
-    <section class="pm-banner">
-      <div class="pm-banner-txt">
-        <span class="pm-banner-kicker">${coroaCheia} Clube VIP Jessica Hair</span>
-        <h2>Seu cabelo novo com muito mais vantagens!</h2>
-        <p>Economize nas compras, acumule benefícios e ganhe dinheiro com suas indicações.</p>
-        <div class="pm-banner-acao"><b>${preco}<small>/mês</small></b><a class="pm-btn-ouro" href="/vip">Quero ser VIP</a></div>
-      </div>
-      <span class="ap-avatar pm-mascote" role="img" aria-label="Mascote Jessica Hair"></span>
-    </section>
+    ${carrossel}
     ${rapido}
     <section class="pm-bloco">
       <h2 class="pm-h2">Conheça as vantagens de ser VIP</h2>
@@ -276,7 +273,7 @@ async function paginaInicio() {
         ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/vip')}
         ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/vip')}
         ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/promocao')}
-        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/vip', '<em class="pm-breve">Em breve</em>')}
+        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
       <a class="pm-btn" href="/vip">Quero ser VIP por ${preco}/mês</a>
     </section>`;
@@ -294,6 +291,54 @@ async function paginaInicio() {
     ${corpo}
     ${instalar}
     <footer class="h-rodape"><p>Jessica Hair Club © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
+  iniciarCarrossel($('.cr'));
+}
+
+// ───── Carrossel de banners (imagens e links vêm do painel, em "Banners") ─────
+function carrosselHtml(banners) {
+  if (!banners.length) return '';
+  const externo = (l) => /^https:/.test(l);
+  return `
+    <section class="cr" aria-roledescription="carrossel" aria-label="Destaques">
+      <div class="cr-trilho">
+        ${banners.map((b, i) => `<a class="cr-slide" href="${h(b.link)}" ${externo(b.link) ? 'target="_blank" rel="noopener"' : ''} aria-label="${h(b.titulo)} (${i + 1} de ${banners.length})"><img src="${h(b.imagem)}" alt="${h(b.titulo)}" width="1200" height="600" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></a>`).join('')}
+      </div>
+      ${banners.length > 1 ? `<div class="cr-pontos" aria-hidden="true">${banners.map((_, i) => `<span class="${i ? '' : 'ativo'}"></span>`).join('')}</div>` : ''}
+    </section>`;
+}
+
+function iniciarCarrossel(cr) {
+  if (!cr) return;
+  const trilho = $('.cr-trilho', cr);
+  const pontos = [...cr.querySelectorAll('.cr-pontos span')];
+  const total = trilho.children.length;
+  if (total < 2) return;
+  let atual = 0, pausadoAte = 0;
+  const marcar = () => { pontos.forEach((p, i) => p.classList.toggle('ativo', i === atual)); };
+  trilho.addEventListener('scroll', () => {
+    const i = Math.round(trilho.scrollLeft / trilho.clientWidth);
+    if (i !== atual) { atual = i; marcar(); }
+  }, { passive: true });
+  const pausar = () => { pausadoAte = Date.now() + 8000; };
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach((ev) => trilho.addEventListener(ev, pausar, { passive: true }));
+  const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timer = setInterval(() => {
+    if (!cr.isConnected) { clearInterval(timer); return; }
+    if (document.hidden || Date.now() < pausadoAte) return;
+    atual = (atual + 1) % total;
+    trilho.scrollTo({ left: atual * trilho.clientWidth, behavior: reduzir ? 'auto' : 'smooth' });
+    marcar();
+  }, 5000);
+}
+
+// ───── Sorteios: apresentação enquanto não estão ativos ─────
+async function paginaSorteios() {
+  const vip = await souVip();
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Sorteios exclusivos</h1>
+    <img class="pd-banner-arte" src="/inicio/banners/sorteios.webp" alt="Sorteios exclusivos: concorra a cabelos e prêmios especiais, todo mês para nossas VIPs" width="1200" height="600">
+    <div class="aviso" role="note" style="margin-top:16px">${I.relogio}<span><strong>Em breve.</strong> Os sorteios mensais para as assinantes VIP ainda não começaram. Avisaremos você aqui no app quando estiverem disponíveis. Campanhas sujeitas a autorização e regulamento.</span></div>
+    ${vip ? '' : `<div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP</a></div>`}`;
 }
 
 async function paginaPedidos() {
@@ -1490,6 +1535,7 @@ const MENU = [
 const ROTAS = [
   [/^\/$/, paginaInicio, 'Jessica Hair Club'],
   [/^\/promocao\/?$/, paginaPromocao, 'Promoção'],
+  [/^\/sorteios\/?$/, paginaSorteios, 'Sorteios exclusivos'],
   [/^\/manual\/?$/, paginaManual, 'Manual de cuidados'],
   [/^\/manual\/([\w-]+)\/?$/, paginaCategoria],
   [/^\/manual\/([\w-]+)\/([\w-]+)\/?$/, paginaArtigo],

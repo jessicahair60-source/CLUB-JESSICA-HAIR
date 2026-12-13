@@ -446,6 +446,76 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     return { ok: true };
   });
 
+  // ───── Banners do carrossel do início ─────
+  // Link: caminho do app (ex.: /vip) ou endereço https. Período e público decidem quem vê.
+  const linkBanner = z.string().trim().max(300).refine((v) => /^\/[\w\-/?=&.#]*$/.test(v) || /^https:\/\/[^\s"'<>]+$/.test(v), 'Link inválido. Use um caminho do app (ex.: /vip) ou um endereço https.');
+  const bannerBody = z.object({
+    titulo: z.string().trim().min(1, 'Dê um nome ao banner.').max(120),
+    midiaId: uuidOrNull,
+    link: linkBanner,
+    linkVip: z.union([linkBanner, z.literal('')]).nullable().optional(),
+    publico: z.enum(['todas', 'gratuitas', 'vip']),
+    posicao: z.coerce.number().int().min(0).max(999),
+    ativo: z.boolean(),
+    inicio: z.string().datetime({ offset: true }).nullable().optional().or(z.literal('')),
+    fim: z.string().datetime({ offset: true }).nullable().optional().or(z.literal('')),
+  });
+  const bannerView = (b: any) => ({
+    id: b.id, titulo: b.title, midiaId: b.media_id, imagem: b.media_id ? mediaUrl(b.media_id) : b.image_path, link: b.link, linkVip: b.link_vip,
+    publico: b.audience, posicao: b.position, ativo: b.active, inicio: b.starts_at, fim: b.ends_at,
+  });
+  const bannerValores = (d: z.infer<typeof bannerBody>) => [d.titulo, d.midiaId ?? null, d.link, d.linkVip || null, d.publico, d.posicao, d.ativo, d.inicio || null, d.fim || null];
+
+  app.get('/api/admin/banners', soAdmin, async () => {
+    const r = await db.query('select * from banners order by position, created_at');
+    return { banners: r.rows.map(bannerView) };
+  });
+
+  app.post('/api/admin/banners', soAdmin, async (req, reply) => {
+    const p = bannerBody.safeParse(req.body);
+    if (!p.success) return reply.code(400).send({ erro: p.error.issues[0]!.message });
+    if (!p.data.midiaId) return reply.code(400).send({ erro: 'Envie a imagem do banner.' });
+    const id = await db.tx(async (t) => {
+      const b = (await t.query<any>(
+        `insert into banners (title, media_id, link, link_vip, audience, position, active, starts_at, ends_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning *`, bannerValores(p.data))).rows[0];
+      await audit(t, { ...actor(req), action: 'banner.criar', entity: 'banners', entityId: b.id, after: b });
+      return b.id as string;
+    });
+    return reply.code(201).send({ id });
+  });
+
+  app.put<{ Params: { id: string } }>('/api/admin/banners/:id', soAdmin, async (req, reply) => {
+    const p = bannerBody.safeParse(req.body);
+    if (!p.success || !isUuid(req.params.id)) return reply.code(400).send({ erro: p.success ? 'Banner não encontrado.' : p.error.issues[0]!.message });
+    const ok = await db.tx(async (t) => {
+      const before = (await t.query<any>('select * from banners where id = $1 for update', [req.params.id])).rows[0];
+      if (!before) return false;
+      // Sem imagem nova, mantém a atual (envio anterior ou arquivo do app).
+      const v = bannerValores(p.data); if (!p.data.midiaId) v[1] = before.media_id;
+      const after = (await t.query<any>(
+        `update banners set title = $2, media_id = $3, link = $4, link_vip = $5, audience = $6, position = $7, active = $8, starts_at = $9, ends_at = $10,
+                image_path = case when $3::uuid is not null and $3::uuid is distinct from media_id then null else image_path end, updated_at = now()
+          where id = $1 returning *`, [req.params.id, ...v])).rows[0];
+      await audit(t, { ...actor(req), action: 'banner.editar', entity: 'banners', entityId: req.params.id, before, after });
+      return true;
+    });
+    if (!ok) return reply.code(404).send({ erro: 'Banner não encontrado.' });
+    return { ok: true };
+  });
+
+  app.delete<{ Params: { id: string } }>('/api/admin/banners/:id', soAdmin, async (req, reply) => {
+    if (!isUuid(req.params.id)) return reply.code(404).send({ erro: 'Banner não encontrado.' });
+    const ok = await db.tx(async (t) => {
+      const before = (await t.query<any>('delete from banners where id = $1 returning *', [req.params.id])).rows[0];
+      if (!before) return false;
+      await audit(t, { ...actor(req), action: 'banner.excluir', entity: 'banners', entityId: req.params.id, before });
+      return true;
+    });
+    if (!ok) return reply.code(404).send({ erro: 'Banner não encontrado.' });
+    return { ok: true };
+  });
+
   // ───── Clientes ─────
   app.get<{ Querystring: { busca?: string } }>('/api/admin/clientes', equipe, async (req) => {
     const busca = String(req.query.busca ?? '').trim().slice(0, 80);
