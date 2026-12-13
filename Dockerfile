@@ -14,6 +14,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY db ./db
 COPY public ./public
+COPY tools/gerar-icone.mjs ./tools/gerar-icone.mjs
+RUN node tools/gerar-icone.mjs
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000
