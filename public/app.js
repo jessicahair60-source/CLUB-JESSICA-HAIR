@@ -996,7 +996,7 @@ function vitrine(cat, lista, novos = false) {
   return `<div class="vitrine">${lista.map((p) => `
       <div class="produto-loja">
         <a class="produto-link" href="${h(p.link)}" target="_blank" rel="noopener">
-          <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}</span>
+          <span class="foto">${p.foto ? `<img src="${h(p.foto)}" alt="" loading="lazy">` : I.sacola}${novos ? '<span class="selo-novo">NOVO</span>' : ''}${p.precoVipCentavos && p.precoVipCentavos < p.precoCentavos ? `<span class="selo-economia">${I.coroa} VIP -${h(brl(p.precoCentavos - p.precoVipCentavos))}</span>` : ''}</span>
           <strong class="nome">${h(p.nome)}</strong>
           <span class="preco ${cat.vip ? 'riscado' : ''}">${p.precoAntigoCentavos ? `<s>${h(brl(p.precoAntigoCentavos))}</s> ` : ''}${h(brl(p.precoCentavos))}</span>
           ${cat.vip
@@ -1004,6 +1004,7 @@ function vitrine(cat, lista, novos = false) {
             : cat.cupomPercentual
               ? `<span class="preco-vip">${I.presente} no app ${h(brl(p.precoAppCentavos))} <small>(-${cat.cupomPercentual}%)</small></span>`
               : `<span class="preco-vip">${I.coroa} VIP ${h(brl(p.precoVipCentavos))}</span>`}
+          <span class="comprar">Comprar</span>
         </a>
         ${p.id ? `<button type="button" class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}">${coracao}</button>` : ''}
       </div>`).join('')}</div>`;
