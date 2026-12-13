@@ -1461,7 +1461,8 @@ const cartaoInstalarRastreio = () => {
 // instalado, sobe uma folhinha simples com UM botão. Tocar nele é o gesto que o
 // aparelho exige pra mostrar o "Permitir" uma única vez; depois assina sozinho.
 function pedirAvisos() {
-  if (!pushSuportado() || Notification.permission !== 'default') return;
+  if (!pushSuportado() || Notification.permission === 'granted') return;
+  const negou = Notification.permission === 'denied';
   if (ehIphone() && !instalado()) return; // iPhone só recebe com o app na tela inicial
   if (document.querySelector('.inst-fundo')) return;
   const fundo = document.createElement('div');
@@ -1471,8 +1472,8 @@ function pedirAvisos() {
       <button type="button" class="inst-fechar" aria-label="Fechar">×</button>
       <img src="/icones/icone-512.png" alt="" class="inst-icone">
       <strong>Quer receber nossos avisos? 💕</strong>
-      <p>A gente te avisa quando seu pedido andar e quando tiver promoção.</p>
-      <button type="button" class="botao botao-rosa" id="btn-permitir-avisos" style="width:100%;margin-top:12px">Permitir avisos</button>
+      <p>${negou ? 'Os avisos estão desligados neste aparelho. Pra ligar: Ajustes do iPhone → Notificações → Jessica Hair → Permitir.' : 'A gente te avisa quando seu pedido andar e quando tiver promoção.'}</p>
+      ${negou ? '' : '<button type="button" class="botao botao-rosa" id="btn-permitir-avisos" style="width:100%;margin-top:12px">Permitir avisos</button>'}
     </div>`;
   fundo.addEventListener('click', async (e) => {
     if (e.target === fundo || e.target.closest('.inst-fechar')) { fundo.remove(); return; }
@@ -1484,7 +1485,37 @@ function pedirAvisos() {
   });
   document.body.appendChild(fundo);
 }
-setTimeout(pedirAvisos, 1200);
+// Assim que abre, toda vez (pedido da Jessica): quem ainda não colocou na tela
+// inicial vê a folhinha de instalar (com × pra fechar); quem já colocou vê a de avisos.
+function mostrarInstalarAndroid() {
+  if (document.querySelector('.inst-fundo')) return;
+  const fundo = document.createElement('div');
+  fundo.className = 'inst-fundo';
+  fundo.innerHTML = `
+    <div class="inst-folha" role="dialog" aria-label="Instalar aplicativo">
+      <button type="button" class="inst-fechar" aria-label="Fechar">×</button>
+      <img src="/icones/icone-512.png" alt="" class="inst-icone">
+      <strong>Coloque a Jessica Hair na sua tela</strong>
+      <p>Um toque e o aplicativo fica na sua tela inicial, com avisos do seu pedido.</p>
+      <button type="button" class="botao botao-rosa" id="btn-instalar-agora" style="width:100%;margin-top:12px">Instalar aplicativo</button>
+    </div>`;
+  fundo.addEventListener('click', async (e) => {
+    if (e.target === fundo || e.target.closest('.inst-fechar')) { fundo.remove(); return; }
+    if (e.target.closest('#btn-instalar-agora') && pedidoInstalacao) {
+      fundo.remove();
+      pedidoInstalacao.prompt();
+      const r = await pedidoInstalacao.userChoice.catch(() => null);
+      pedidoInstalacao = null;
+      if (r?.outcome === 'accepted') toast('Instalando! O ícone aparece na sua tela inicial.');
+    }
+  });
+  document.body.appendChild(fundo);
+}
+setTimeout(() => {
+  if (!instalado() && ehIphone()) mostrarInstalarIphone();
+  else if (!instalado() && pedidoInstalacao) mostrarInstalarAndroid();
+  else pedirAvisos();
+}, 900);
 // Quem abre pelo ícone da tela inicial fica registrado pra Jessica ver na gestão.
 const registrarInstalado = () => {
   if (!instalado()) return;
