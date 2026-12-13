@@ -34,7 +34,7 @@ function telaLogin() {
   main.innerHTML = `
     <form class="form" id="login" style="max-width:420px;margin:40px auto 0" novalidate>
       <h1 style="margin:0;font-size:22px">Entrar no painel</h1>
-      <div class="campo"><label for="l-email">E-mail</label><input id="l-email" name="email" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="l-zap">Seu celular (WhatsApp)</label><input id="l-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(37) 99999-9999" required></div>
       <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" name="senha" type="password" autocomplete="current-password" required></div>
       <p class="erro-form" role="alert"></p>
       <button class="botao botao-rosa" type="submit">ENTRAR</button>
@@ -44,7 +44,7 @@ function telaLogin() {
     e.preventDefault();
     const btn = $('button', f); btn.disabled = true;
     try {
-      await api('/api/auth/entrar', { method: 'POST', body: { email: f.email.value, senha: f.senha.value } });
+      await api('/api/auth/entrar', { method: 'POST', body: { whatsapp: f.whatsapp.value, senha: f.senha.value } });
       await iniciar();
     } catch (err) { $('.erro-form', f).textContent = err.message; btn.disabled = false; }
   });
