@@ -2418,3 +2418,7 @@ input:focus,select:focus,textarea:focus{border-color:#D81B6A!important;box-shado
 .cr-pontos span{width:6px;height:6px;border-radius:999px;background:#EBC3D6;transition:width .25s,background .25s}
 .cr-pontos span.ativo{width:18px;background:#C2106A}
 .pd-banner-arte{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:18px;margin-top:14px;object-fit:contain;background:#FCE4EF}
+/* Carrossel de ponta a ponta da tela */
+.cr{margin-left:-16px!important;margin-right:-16px!important}
+.cr-trilho{border-radius:0!important;box-shadow:none!important}
+@media (min-width:600px){.cr{margin-left:0!important;margin-right:0!important}.cr-trilho{border-radius:18px!important}}
