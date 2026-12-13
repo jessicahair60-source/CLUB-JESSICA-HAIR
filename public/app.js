@@ -213,15 +213,16 @@ async function paginaInicio() {
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
   const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
   const pct = c.loyaltyDiscountPercent || 50;
-  const topicos = [
-    [icoPorcento, 'Descontos exclusivos nos cabelos.'],
-    [I.selo, `Cartão fidelidade com ${pct}% de desconto após ${n} kits participantes.`],
-    [I.presente, 'Sorteios mensais <em>(em breve)</em>.'],
-    [I.pessoas, 'Seja influencer Jessica Hair e ganhe comissões.'],
-    [I.carteira, 'Carteira digital com resgate via Pix.'],
-    [I.etiqueta, 'Cupons exclusivos.'],
-    [I.coroa, 'Ofertas especiais para assinantes.'],
+  const ganha = [
+    [I.presente, 'Sorteios mensais', 'Concorra a cabelos exclusivos (em breve).', '/beneficios'],
+    [I.pessoas, 'Seja influencer Jessica Hair', 'Indique e ganhe comissões pelas vendas.', '/indicar'],
+    [icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/promocao'],
+    [I.selo, 'Cartão fidelidade', `${pct}% de desconto após ${n} kits participantes.`, '/conta'],
+    [I.carteira, 'Carteira digital', 'Acompanhe comissões e resgate via Pix.', '/indicar'],
+    [I.etiqueta, 'Cupons exclusivos', 'Condições especiais para assinantes.', '/cupons'],
+    [I.coroa, 'Ofertas VIP', 'Preços e promoções só do clube.', '/promocao'],
   ];
+  const gratis = [['/rastreio', 'Rastreio', I.caminhao], ['/manual', 'Manual', I.livro], ['/suporte', 'Suporte', I.suporte]];
   app.innerHTML = `
     <header class="rx-topo">
       <a class="rx-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
@@ -229,51 +230,33 @@ async function paginaInicio() {
       <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
     </header>
 
-    <section class="ji-ola">
-      <div>
-        <h1>Olá, ${primeiroNome}!</h1>
-        <p>Tudo o que você precisa para comprar, cuidar e acompanhar seu cabelo em um só lugar.</p>
+    <section class="pd-ola">
+      <h1>Olá, ${primeiroNome}!</h1>
+      <p>Seja bem-vinda ao nosso clube.</p>
+    </section>
+
+    <a class="pd-banner" href="${vip ? '/beneficios' : '/vip'}" aria-label="Clube VIP Jessica Hair por ${preco} por mês">
+      <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
+    </a>
+
+    <section class="pd-bloco">
+      <h2 class="pd-h2">Quem é VIP ganha:</h2>
+      <p class="pd-sub">${vip ? 'Você é VIP. Toque para usar cada vantagem.' : 'Toque para conhecer cada vantagem.'}</p>
+      <div class="pd-lista">
+        ${ganha.map(([ic, t, d, href]) => `<a class="pd-item" href="${vip ? href : '/vip'}"><span class="pd-ic">${ic}</span><span class="pd-txt"><strong>${t}</strong><small>${d}</small></span><span class="pd-seta">${I.seta}</span></a>`).join('')}
       </div>
+      <a class="pd-btn" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Acessar área VIP' : `Quero ser VIP por ${preco}/mês`}</a>
     </section>
 
-    <section class="jc-bloco ji-card ji-rastreio">
-      <h2 class="jc-h2"><span class="ji-h-ic">${I.caminhao}</span> Rastreamento de pedidos</h2>
-      <p class="jc-desc">Informe seu código de rastreio e acompanhe cada etapa da sua entrega.</p>
-      <form id="lx-form-rastreio">
-        <input id="lx-codigo" autocomplete="off" placeholder="Digite seu código de rastreio" aria-label="Código de rastreio">
-        <button type="submit">Rastrear pedido</button>
-      </form>
-    </section>
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Para todas as clientes</h2>
-      <p class="jc-desc">Clique na opção desejada.</p>
-      <nav class="ji-gratis" aria-label="Para todas as clientes">
-        <a href="/manual"><span class="ji-g-ic">${I.livro}</span><strong>Manual de cuidados</strong><small>Aprenda a cuidar do seu cabelo e prolongar sua durabilidade.</small></a>
-        <a href="/suporte"><span class="ji-g-ic">${I.suporte}</span><strong>Suporte ao cliente</strong><small>Precisa de ajuda? Fale com nossa equipe.</small></a>
+    <section class="pd-bloco">
+      <h2 class="pd-h2">Acesso grátis</h2>
+      <p class="pd-sub">Para todas as clientes. Clique na opção desejada.</p>
+      <nav class="pd-gratis" aria-label="Acesso grátis">
+        ${gratis.map(([href, t, ic]) => `<a href="${href}"><span class="pd-ic">${ic}</span><strong>${t}</strong><small>Grátis</small></a>`).join('')}
       </nav>
     </section>
 
-    <section class="jc-bloco ji-vip">
-      <div class="ji-vip-topo">
-        <span class="ji-vip-coroa">${coroaCheia}</span>
-        <div><span class="ji-vip-kicker">Clube VIP</span><h2>${vip ? 'Você é VIP' : 'Vantagens exclusivas'}</h2></div>
-      </div>
-      <ul class="ji-vip-lista">
-        ${topicos.map(([ic, t]) => `<li><span class="ji-vip-ic">${ic}</span><span>${t}</span></li>`).join('')}
-      </ul>
-      ${vip ? '' : `<p class="ji-vip-preco"><b>${preco}</b><span>/mês</span></p>`}
-      <a class="ji-vip-btn" href="${vip ? '/beneficios' : '/vip'}">${vip ? 'Acessar área VIP' : 'Conhecer o Clube VIP'}</a>
-    </section>
-
-    <a class="jc-bloco ji-card ji-instalar" href="/instalar">
-      <span class="ji-g-ic">${icoCelular}</span>
-      <span class="ji-instalar-txt"><strong>Instalação gratuita</strong><small>Tenha a Jessica Hair sempre à mão, direto pelo celular.</small></span>
-      <span class="ji-instalar-btn">Instalar</span>
-    </a>
-
     <footer class="h-rodape"><p>Jessica Hair Club © ${new Date().getFullYear()}</p>${rodape()}</footer>`;
-  document.querySelector('#lx-form-rastreio')?.addEventListener('submit', (e) => { e.preventDefault(); const cod = document.querySelector('#lx-codigo').value.replace(/\s+/g, '').toUpperCase(); try { if (cod) localStorage.setItem('jh-ultimo-rastreio', cod); } catch {} ir('/rastreio'); });
 }
 
 async function paginaPedidos() {
@@ -671,16 +654,36 @@ async function paginaSuporte() {
   const [c, vip] = await Promise.all([config(), souVip()]);
   const zap = c.whatsapp || '';
   app.innerHTML = `
-    <h1 class="pagina-titulo">${vip ? 'Suporte VIP' : 'Suporte ao cliente'}</h1>
-    <p class="pagina-sub">${vip ? 'Você é VIP: sua mensagem já chega identificada como cliente VIP.' : 'Fale com a nossa equipe pelo WhatsApp.'}</p>
+    <h1 class="pagina-titulo">Suporte</h1>
+    <section class="pd-sup-banner">
+      <div>
+        <span class="pd-sup-selo">${vip ? `${I.coroa} Suporte VIP` : 'Atendimento humano'}</span>
+        <h2>Estamos aqui para ajudar você</h2>
+        <p>Conte o que aconteceu e nossa equipe responde no seu WhatsApp.</p>
+      </div>
+      <img src="/inicio/jessica.webp" alt="" width="540" height="720" loading="lazy">
+    </section>
+    <h2 class="pd-h2" style="margin-top:26px">Abrir um chamado</h2>
+    <p class="pd-sub">Área para a cliente abrir o seu chamado.</p>
     ${zap ? `
-    <a class="sucesso" href="${h(linkZap(zap, vip ? `Olá! Sou cliente VIP (${USUARIO?.name || ''}) e preciso de ajuda.` : ''))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${vip ? `<span class="selo-vip">${I.coroa} VIP</span>` : ''}
-      <span class="ok">${I.suporte}</span>
-      <strong style="font-size:20px">WhatsApp do suporte</strong>
-      <span class="protocolo">${h(fone(zap))}</span>
-      <span class="botao botao-rosa">Chamar no WhatsApp</span>
-    </a>` : '<div class="vazio">O WhatsApp do suporte ainda não foi cadastrado.</div>'}
+    <form class="pd-chamado" id="form-chamado" novalidate>
+      <label for="ch-msg">Escreva o que você precisa</label>
+      <textarea id="ch-msg" rows="6" maxlength="1500" placeholder="Ex.: Meu pedido ainda não chegou, código AB123456789BR."></textarea>
+      <p class="erro-form" role="alert"></p>
+      <button class="pd-btn" type="submit">${I.whatsapp || I.suporte} Enviar no Zap</button>
+      <small>Abre o WhatsApp da Jessica Hair com a sua mensagem pronta.</small>
+    </form>` : '<div class="vazio">O WhatsApp do suporte ainda não foi cadastrado.</div>'}
     <div class="aviso" role="note" style="margin-top:18px">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>`;
+  const f = $('#form-chamado');
+  f?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = f['ch-msg'].value.trim();
+    const erro = $('.erro-form', f);
+    if (!msg) { erro.textContent = 'Escreva o que você precisa antes de enviar.'; f['ch-msg'].focus(); return; }
+    erro.textContent = '';
+    const quem = `${vip ? 'Sou cliente VIP' : 'Sou cliente'} (${USUARIO?.name || ''}).`;
+    window.open(linkZap(zap, `Olá! ${quem}\n\n${msg}`), '_blank', 'noopener');
+  });
 }
 
 const linkZap = (zap, texto) => `https://wa.me/55${zap}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
@@ -1348,23 +1351,71 @@ async function paginaCadastro() {
 }
 
 async function paginaConta() {
+  const [ind, meu] = await Promise.all([
+    api('/api/indicacao').catch(() => ({ vip: false })),
+    api('/api/clube/meu').catch(() => ({ vip: false, selos: 0, selosNecessarios: 10 })),
+  ]);
+  const vip = !!(meu.vip || ind.vip);
+  const n = meu.selosNecessarios || 10;
+  const selos = vip ? Math.min(meu.selos || 0, n) : 0;
+  const inicial = h(((USUARIO.name || '?').trim()[0] || '?').toUpperCase());
   app.innerHTML = `
-    <h1 class="pagina-titulo">Minha conta</h1>
-    <div class="cartao conta-dados" style="margin-top:18px">
-      <strong>${h(USUARIO.name)}</strong>
-      <small>WhatsApp: ${h(fone(USUARIO.whatsapp || '')) || '—'}</small>
+    <h1 class="pagina-titulo">Perfil</h1>
+    <div class="pd-perfil">
+      <span class="pd-avatar" aria-hidden="true">${inicial}</span>
+      <div><strong>${h(USUARIO.name)}</strong><small>${h(fone(USUARIO.whatsapp || '')) || '—'}${vip ? ' · Cliente VIP' : ''}</small></div>
     </div>
-    <div class="grupo-botoes">
-      <a class="botao botao-claro" href="/indicar">${I.presente} Indique e ganhe</a>
-      <a class="botao botao-claro" href="/conta/senha">Trocar minha senha</a>
-      <button class="botao botao-rosa" type="button" id="sair">Sair da conta</button>
+    <div class="pd-duo">
+      <a class="pd-card" href="/indicar">
+        <span class="pd-ic">${I.carteira}</span>
+        <strong>Carteira</strong>
+        ${vip ? `<span class="pd-valor">${h(brl(ind.saldoCentavos || 0))}</span><small>Resgate via Pix</small>` : `<small>${I.coroa} Exclusivo para VIP</small>`}
+      </a>
+      ${vip && ind.link
+        ? `<button class="pd-card" type="button" id="copiar-link"><span class="pd-ic">${I.link || I.pessoas}</span><strong>Link de indicação</strong><small>Compartilhe com as amigas e ganhe comissão.</small><span class="pd-pilula">Copiar link</span></button>`
+        : `<a class="pd-card" href="/vip"><span class="pd-ic">${I.pessoas}</span><strong>Link de indicação</strong><small>Liberado para clientes VIP.</small><span class="pd-pilula">Ser VIP</span></a>`}
     </div>
-    <p style="color:var(--texto-suave);font-size:14px;margin-top:18px">Para mudar seu nome ou WhatsApp, fale com o <a href="/suporte">suporte</a>.</p>`;
+    <a class="pd-fid" href="${vip ? '/beneficios' : '/vip'}">
+      <div class="pd-fid-topo"><strong>Cartão fidelidade</strong><span>${vip ? `${selos} de ${n}` : 'Exclusivo VIP'}</span></div>
+      <div class="pd-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
+      <p>${vip ? (selos >= n ? 'Cartão completo! Seu próximo kit sai pela metade do preço.' : `Faltam ${n - selos} kits para o próximo sair pela metade do preço.`) : 'Assine o VIP e ganhe um selo a cada compra participante.'}</p>
+    </a>
+    <div class="pd-acoes">
+      <a class="pd-acao" href="/conta/senha"><span class="pd-ic">${I.cadeado || I.info}</span><span>Trocar senha</span>${I.seta}</a>
+      <a class="pd-acao pd-acao-rosa" href="/indicar"><span class="pd-ic">${I.pessoas}</span><span>Indique e ganhe</span>${I.seta}</a>
+      <a class="pd-acao" href="/pedidos"><span class="pd-ic">${I.caixa}</span><span>Meus pedidos</span>${I.seta}</a>
+    </div>
+    <button class="botao botao-claro" type="button" id="sair" style="margin-top:16px;width:100%">Sair da conta</button>
+    <p style="color:var(--texto-suave);font-size:14px;margin-top:14px">Para mudar seu nome ou WhatsApp, fale com o <a href="/suporte">suporte</a>.</p>`;
+  $('#copiar-link')?.addEventListener('click', () => copiar(ind.link));
   $('#sair').addEventListener('click', async () => {
     await api('/api/auth/sair', { method: 'POST', body: {} }).catch(() => {});
     USUARIO = null;
     ir('/entrar');
   });
+}
+
+// ───── Promoção: banner do VIP e todos os cabelos da loja ─────
+async function paginaPromocao() {
+  const [c, cat] = await Promise.all([config(), catalogo()]);
+  const vip = !!cat.vip;
+  const banner = vip ? '' : `
+    <a class="pd-promo" href="/vip">
+      <div><h2>Vem ser VIP e ganhe <span>+ desconto</span> e benefícios</h2><span class="pd-promo-btn">Clique aqui ${I.seta}</span></div>
+      <img src="/inicio/cabelo-vip.webp" alt="" width="540" height="676" loading="lazy">
+    </a>`;
+  if (!cat.conectada || !cat.produtos.length) {
+    app.innerHTML = `<h1 class="pagina-titulo">Promoção</h1>${banner}
+      <div class="vazio" style="margin-top:18px">${I.sacola}<p style="margin:0"><strong>Os cabelos aparecem aqui em breve</strong><br>Enquanto isso, veja tudo na loja.</p>${c.storeUrl ? `<div class="grupo-botoes"><a class="botao botao-rosa" href="${h(c.storeUrl)}" target="_blank" rel="noopener">Ver a loja</a></div>` : ''}</div>`;
+    return;
+  }
+  app.innerHTML = `
+    <h1 class="pagina-titulo">Promoção</h1>
+    ${banner}
+    <h2 class="pd-h2" style="margin-top:24px">Todos os cabelos do site</h2>
+    <p class="pd-sub">${vip ? 'Seu preço VIP já aparece em cada cabelo.' : 'Preço normal e preço para assinantes VIP.'}</p>
+    ${vitrine(cat, cat.produtos)}
+    ${cat.lojaComDesconto || c.storeUrl ? `<div class="grupo-botoes"><a class="botao botao-claro" href="${h(cat.lojaComDesconto || c.storeUrl)}" target="_blank" rel="noopener">Ver todos na loja</a></div>` : ''}`;
 }
 
 async function paginaTrocarSenha() {
@@ -1397,12 +1448,13 @@ async function paginaTrocarSenha() {
 
 // ───────────── Navegação ─────────────
 const MENU = [
-  ['/', 'Início', I.inicio], ['/pedidos', 'Pedidos', I.sacola], ['/vip', 'Clube VIP', I.coroa],
+  ['/', 'Início', I.inicio], ['/promocao', 'Promoção', I.etiqueta], ['/vip', 'Clube VIP', I.coroa],
   ['/suporte', 'Suporte', I.suporte], ['/conta', 'Perfil', I.pessoa],
 ];
 
 const ROTAS = [
   [/^\/$/, paginaInicio, 'Jessica Hair Club'],
+  [/^\/promocao\/?$/, paginaPromocao, 'Promoção'],
   [/^\/manual\/?$/, paginaManual, 'Manual de cuidados'],
   [/^\/manual\/([\w-]+)\/?$/, paginaCategoria],
   [/^\/manual\/([\w-]+)\/([\w-]+)\/?$/, paginaArtigo],
@@ -1548,11 +1600,5 @@ if ('serviceWorker' in navigator) {
     .catch(() => {}));
 }
 
-// Tela de abertura (coroa dourada): some quando a primeira tela fica pronta.
-const inicioAbertura = Date.now();
-rotear().then(() => {
-  prepararRevelar();
-  const ab = document.getElementById('abertura');
-  if (!ab) return;
-  setTimeout(() => { ab.classList.add('saindo'); setTimeout(() => ab.remove(), 450); }, Math.max(0, 900 - (Date.now() - inicioAbertura)));
-});
+// Sem tela de abertura: o app abre direto na primeira página.
+rotear().then(() => prepararRevelar());
