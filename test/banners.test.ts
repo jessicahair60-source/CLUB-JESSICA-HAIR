@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { setup, createStaff, login, cliente, multipart, PNG } from './helpers.js';
 
 describe('carrossel de banners', () => {
-  it('mostra os 4 banners iniciais na ordem e respeita o público', async () => {
+  it('mostra os banners iniciais na ordem e respeita o público', async () => {
     const { app, db } = await setup();
     const gratuita = await cliente(app, '37911112222');
     const r = (await app.inject({ url: '/api/banners', headers: gratuita })).json();
-    expect(r.banners.map((b: any) => b.titulo)).toEqual(['Clube VIP Jessica Hair', 'Seja Influencer Jessica Hair', 'Descontos exclusivos', 'Sorteios exclusivos']);
+    expect(r.banners.map((b: any) => b.titulo)).toEqual(['Clube VIP Jessica Hair', 'Seja Influencer Jessica Hair', 'Descontos exclusivos', 'Sorteios mensais', 'Cartão fidelidade']);
+    expect(r.banners[0].imagem).toBe('/inicio/banners/bem-vinda-clube-vip.webp');
     expect(r.banners[0].link).toBe('/vip');
 
     const vip = await cliente(app, '37933334444');
@@ -41,6 +42,6 @@ describe('carrossel de banners', () => {
     expect((await app.inject({ url: '/api/admin/banners', headers: admin })).json().banners.find((b: any) => b.id === id).imagem).toBe(`/midia/${up.id}`);
 
     expect((await app.inject({ method: 'DELETE', url: `/api/admin/banners/${id}`, headers: admin })).statusCode).toBe(200);
-    expect((await app.inject({ url: '/api/admin/banners', headers: admin })).json().banners).toHaveLength(4);
+    expect((await app.inject({ url: '/api/admin/banners', headers: admin })).json().banners).toHaveLength(5);
   });
 });

@@ -30,7 +30,9 @@ describe('páginas dos benefícios', () => {
 
     // Banners do carrossel abrem as mesmas páginas.
     const ban = (await app.inject({ url: '/api/banners', headers: cli })).json().banners;
-    expect(ban.map((b: any) => b.link)).toEqual(['/vip', '/beneficios/influencer', '/beneficios/descontos', '/beneficios/sorteios']);
+    expect(ban.map((b: any) => b.link)).toEqual(['/vip', '/beneficios/influencer', '/beneficios/descontos', '/beneficios/sorteios', '/beneficios/fidelidade']);
+    expect((await app.inject({ url: '/api/beneficios/fidelidade', headers: cli })).json().beneficio.banner.imagem).toBe('/inicio/banners/cartao-fidelidade.webp');
+    expect((await app.inject({ url: '/api/beneficios/descontos', headers: cli })).json().beneficio.banner.imagem).toBe('/inicio/banners/descontos-exclusivos.webp');
     expect((await app.inject({ url: '/api/beneficios/nao-existe', headers: cli })).statusCode).toBe(404);
   });
 
