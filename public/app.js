@@ -1435,40 +1435,38 @@ async function assinarPush() {
   await api('/api/push/assinar', { method: 'POST', body: { endpoint: j.endpoint, keys: j.keys, aparelho: ehIphone() ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'Computador' } });
   return sub;
 }
-async function ativarNotificacoes() {
+async function ativarNotificacoes(silencioso = false) {
   if (!pushSuportado()) {
     if (ehIphone() && !instalado()) { mostrarInstalarIphone(); toast('Instale o app na tela inicial pra receber os avisos.'); }
     else toast('Este aparelho não recebe notificações do app.');
     return false;
   }
   const permissao = await Notification.requestPermission();
-  if (permissao !== 'granted') { toast('Sem permissão, não conseguimos te avisar. Você pode ativar depois nas configurações do aparelho.'); return false; }
-  try { await assinarPush(); toast('Notificações ativadas! Avisamos quando seu pedido andar. 💕'); return true; }
-  catch { toast('Não foi possível ativar agora. Tente de novo.'); return false; }
+  if (permissao !== 'granted') { if (!silencioso) toast('Sem permissão, não conseguimos te avisar. Você pode ativar depois nas configurações do aparelho.'); return false; }
+  try { await assinarPush(); if (!silencioso) toast('Notificações ativadas! Avisamos quando seu pedido andar. 💕'); return true; }
+  catch { if (!silencioso) toast('Não foi possível ativar agora. Tente de novo.'); return false; }
 }
-const cartaoNotificacoes = () => {
-  if (!pushSuportado() || Notification.permission === 'granted' || Notification.permission === 'denied') return '';
-  return `<button type="button" class="pm-instalar" id="btn-notificacoes" style="width:100%;text-align:left;cursor:pointer">
-      <span class="pm-ic">${I.sino}</span>
-      <span class="pm-instalar-txt"><strong>Ativar notificações</strong><small>Avisamos quando seu pedido andar e quando tiver promoção.</small></span>
-      <span class="pm-instalar-btn">Ativar</span>
-    </button>`;
-};
+const cartaoNotificacoes = () => '';
 
 const cartaoInstalarRastreio = () => {
-  if (instalado()) return cartaoNotificacoes();
+  if (instalado()) return '';
   return `<a class="pm-instalar" href="/instalar" id="pm-instalar" style="text-decoration:none">
       <span class="pm-ic">${I.sino}</span>
       <span class="pm-instalar-txt"><strong>Instale o aplicativo</strong><small>Para receber notificações sobre o seu pedido.</small></span>
       <span class="pm-instalar-btn">Instalar</span>
     </a>`;
 };
-document.addEventListener('click', async (e) => {
-  const b = e.target.closest('#btn-notificacoes');
-  if (!b) return;
-  b.disabled = true;
-  if (await ativarNotificacoes()) b.remove(); else b.disabled = false;
-});
+
+// Notificações ativadas pra tudo (pedido da Jessica): sem botão nem cartão.
+// O aparelho ainda exige um toque da cliente pra mostrar o "Permitir" uma única vez;
+// no primeiro toque em qualquer lugar do app a gente pede e já assina sozinho.
+let pediuPush = false;
+document.addEventListener('pointerdown', () => {
+  if (pediuPush || !pushSuportado() || Notification.permission !== 'default') return;
+  if (ehIphone() && !instalado()) return; // iPhone só recebe com o app na tela inicial
+  pediuPush = true;
+  ativarNotificacoes(true).catch(() => {});
+}, { passive: true });
 // Quem abre pelo ícone da tela inicial fica registrado pra Jessica ver na gestão.
 const registrarInstalado = () => {
   if (!instalado()) return;
