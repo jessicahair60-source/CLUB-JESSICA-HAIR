@@ -2407,3 +2407,18 @@ input:focus,select:focus,textarea:focus{border-color:#D81B6A!important;box-shado
 /* o menu fixo nunca cobre o fim da página */
 #app{padding-bottom:calc(var(--nav-h,68px) + 36px + env(safe-area-inset-bottom))!important}
 .pm-painel a,.pm-painel-dados a,.pm-painel-dados b{color:#fff!important}.pm-painel-topo a{color:#F3C97A!important}.pm-painel-dados small{color:#FFDDEB!important}
+
+/* ═════ Carrossel de banners do início (13/12/2026) ═════ */
+.cr{margin-top:16px}
+.cr-trilho{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;-webkit-overflow-scrolling:touch;box-shadow:0 12px 26px -20px rgba(184,40,110,.7)}
+.cr-trilho::-webkit-scrollbar{display:none}
+.cr-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;aspect-ratio:2/1;background:#FCE4EF;display:block}
+.cr-slide img{display:block;width:100%;height:100%;object-fit:contain}
+.cr-pontos{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.cr-pontos span{width:6px;height:6px;border-radius:999px;background:#EBC3D6;transition:width .25s,background .25s}
+.cr-pontos span.ativo{width:18px;background:#C2106A}
+.pd-banner-arte{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:18px;margin-top:14px;object-fit:contain;background:#FCE4EF}
+/* Carrossel de ponta a ponta da tela */
+.cr{margin-left:-16px!important;margin-right:-16px!important}
+.cr-trilho{border-radius:0!important;box-shadow:none!important}
+@media (min-width:600px){.cr{margin-left:0!important;margin-right:0!important}.cr-trilho{border-radius:18px!important}}

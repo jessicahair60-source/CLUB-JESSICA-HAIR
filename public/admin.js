@@ -56,6 +56,7 @@ const ABAS = [
   ['chamados', 'Chamados', ['admin', 'atendente']],
   ['manual', 'Manual', ['admin']],
   ['perguntas', 'Perguntas', ['admin']],
+  ['banners', 'Banners', ['admin']],
   ['clientes', 'Clientes', ['admin', 'atendente']],
   ['interesse', 'Lista VIP', ['admin']],
   ['config', 'Configurações', ['admin']],
@@ -79,6 +80,7 @@ async function rotear() {
     else if (permitida === 'chamados') resto[0] ? await telaChamado(resto[0]) : await telaChamados();
     else if (permitida === 'manual') resto[0] === 'artigo' ? await telaArtigo(resto[1]) : resto[0] === 'categoria' ? await telaCategoria(resto[1]) : await telaManual();
     else if (permitida === 'perguntas') await telaPerguntas();
+    else if (permitida === 'banners') await telaBanners();
     else if (permitida === 'clientes') await telaClientes();
     else if (permitida === 'interesse') await telaInteresse();
     else if (permitida === 'config') await telaConfig();
@@ -437,11 +439,118 @@ async function telaConfig() {
   });
 }
 
+// ───── Gerenciar banners (carrossel do início do app) ─────
+const DESTINOS = [
+  ['/vip', 'Clube VIP (assinatura)'], ['/indicar', 'Indique e ganhe'], ['/promocao', 'Ofertas (descontos)'], ['/sorteios', 'Sorteios'],
+  ['/cupons', 'Cupons'], ['/manual', 'Manual de cuidados'], ['/suporte', 'Suporte'], ['/rastreio', 'Rastreio'],
+];
+const PUBLICOS = { todas: 'Todas as clientes', gratuitas: 'Só clientes gratuitas', vip: 'Só assinantes VIP' };
+const paraCampoData = (iso) => { if (!iso) return ''; const d = new Date(iso); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const deCampoData = (v) => (v ? new Date(v).toISOString() : null);
+
+async function telaBanners() {
+  const { banners } = await api('/api/admin/banners');
+  const agora = Date.now();
+  const noAr = (b) => b.ativo && (!b.inicio || new Date(b.inicio) <= agora) && (!b.fim || new Date(b.fim) > agora);
+  const opcoesLink = (atual) => {
+    const conhecido = DESTINOS.some(([v]) => v === atual);
+    return DESTINOS.map(([v, n]) => `<option value="${v}" ${v === atual ? 'selected' : ''}>${n}</option>`).join('')
+      + `<option value="outro" ${atual && !conhecido ? 'selected' : ''}>Outro endereço…</option>`;
+  };
+  const form = (b, i) => `
+    <form class="form banner-form" data-banner="${b ? b.id : ''}" style="margin-bottom:16px" novalidate>
+      <strong>${b ? `${i + 1}. ${h(b.titulo)}` : 'Novo banner'} ${b ? (noAr(b) ? '<span class="tag">no ar</span>' : `<span class="tag cinza">${b.ativo ? 'fora do período' : 'desativado'}</span>`) : ''}</strong>
+      <div class="banner-previa" data-previa>${b && b.imagem ? `<img src="${h(b.imagem)}" alt="">` : '<span>Prévia do banner (formato 2:1)</span>'}</div>
+      <input type="hidden" name="midia" value="">
+      <div class="campo"><label>${b ? 'Trocar imagem' : 'Imagem do banner'} <span class="dica">(JPG, PNG ou WEBP, de preferência 1200×600)</span></label><input type="file" name="arquivo" accept="image/jpeg,image/png,image/webp"></div>
+      <div class="campo"><label>Nome do banner</label><input name="titulo" type="text" maxlength="120" value="${h(b ? b.titulo : '')}" placeholder="Ex.: Promoção de Natal"></div>
+      <div class="campo"><label>Ao tocar, abrir</label><select name="destino">${opcoesLink(b ? b.link : '/vip')}</select></div>
+      <div class="campo" data-outro ${b && !DESTINOS.some(([v]) => v === b.link) ? '' : 'hidden'}><label>Endereço <span class="dica">(caminho do app, ex.: /vip, ou link https)</span></label><input name="link" type="text" maxlength="300" value="${h(b ? b.link : '')}"></div>
+      <div class="campo"><label>Para assinantes VIP, abrir <span class="dica">(opcional; vazio = o mesmo destino)</span></label><select name="linkVip"><option value="">O mesmo destino</option>${DESTINOS.map(([v, n]) => `<option value="${v}" ${b && b.linkVip === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="campo"><label>Quem vê</label><select name="publico">${Object.entries(PUBLICOS).map(([v, n]) => `<option value="${v}" ${(b ? b.publico : 'todas') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="grade-2">
+        <div class="campo"><label>Começa em <span class="dica">(opcional)</span></label><input name="inicio" type="datetime-local" value="${paraCampoData(b && b.inicio)}"></div>
+        <div class="campo"><label>Termina em <span class="dica">(opcional)</span></label><input name="fim" type="datetime-local" value="${paraCampoData(b && b.fim)}"></div>
+      </div>
+      <div class="campo"><label>Ordem</label><input name="posicao" type="text" inputmode="numeric" value="${h(b ? b.posicao : banners.length + 1)}"></div>
+      <label class="aceite"><input type="checkbox" name="ativo" ${!b || b.ativo ? 'checked' : ''}> <span>Banner ativo</span></label>
+      <p class="erro-form" role="alert"></p>
+      <div class="linha-acoes">
+        <button class="botao botao-rosa pequeno" type="submit">${b ? 'Salvar' : 'Adicionar banner'}</button>
+        ${b ? `${i > 0 ? '<button class="botao botao-claro pequeno" type="button" data-subir>Subir</button>' : ''}${i < banners.length - 1 ? '<button class="botao botao-claro pequeno" type="button" data-descer>Descer</button>' : ''}<button class="botao botao-claro pequeno" type="button" data-excluir>Excluir</button>` : ''}
+      </div>
+    </form>`;
+  const ativos = banners.filter(noAr);
+  main.innerHTML = `
+    <h1 class="pagina-titulo">Gerenciar banners</h1>
+    <p class="pagina-sub">O carrossel do início do app mostra os banners ativos, nesta ordem, um a cada 5 segundos. O que você salvar aqui aparece no app na hora.</p>
+    <h2 class="secao" style="font-size:18px;margin-top:8px">Prévia do carrossel (no ar agora)</h2>
+    ${ativos.length ? `<div class="banner-carrossel">${ativos.map((b) => `<figure><img src="${h(b.imagem)}" alt=""><figcaption>${h(b.titulo)} · ${PUBLICOS[b.publico]}</figcaption></figure>`).join('')}</div>` : '<div class="vazio">Nenhum banner no ar agora.</div>'}
+    <h2 class="secao" style="font-size:18px;margin-top:22px">Banners</h2>
+    ${form(null)}
+    ${banners.map((b, i) => form(b, i)).join('')}`;
+
+  const corpo = (f, b) => {
+    const destino = f.destino.value === 'outro' ? f.link.value.trim() : f.destino.value;
+    return {
+      titulo: f.titulo.value, midiaId: f.midia.value || null, link: destino, linkVip: f.linkVip.value || null,
+      publico: f.publico.value, posicao: Number(f.posicao.value) || 0, ativo: f.ativo.checked,
+      inicio: deCampoData(f.inicio.value), fim: deCampoData(f.fim.value),
+    };
+  };
+  main.querySelectorAll('form[data-banner]').forEach((f) => {
+    const id = f.dataset.banner;
+    const b = banners.find((x) => x.id === id);
+    const previa = f.querySelector('[data-previa]');
+    f.destino.addEventListener('change', () => { f.querySelector('[data-outro]').hidden = f.destino.value !== 'outro'; });
+    f.arquivo.addEventListener('change', async (e) => {
+      const arq = e.target.files[0];
+      if (!arq) return;
+      previa.innerHTML = `<img src="${URL.createObjectURL(arq)}" alt="">`; // prévia antes de publicar
+      const fd = new FormData(); fd.append('arquivo', arq, arq.name);
+      try {
+        const r = await api('/api/admin/midia', { method: 'POST', form: fd });
+        if (!r.tipo.startsWith('image/')) throw new Error('Envie uma imagem (JPG, PNG ou WEBP).');
+        f.midia.value = r.id;
+        toast('Imagem pronta. Confira a prévia e toque em Salvar para publicar.');
+      } catch (err) { f.arquivo.value = ''; previa.innerHTML = b && b.imagem ? `<img src="${h(b.imagem)}" alt="">` : ''; toast(err.message); }
+    });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+      try {
+        await api(id ? `/api/admin/banners/${id}` : '/api/admin/banners', { method: id ? 'PUT' : 'POST', body: corpo(f, b) });
+        toast('Banner salvo. Já aparece no app.'); rotear();
+      } catch (err) { $('.erro-form', f).textContent = err.message; btn.disabled = false; }
+    });
+    const mover = async (delta) => {
+      const i = banners.findIndex((x) => x.id === id);
+      const outro = banners[i + delta];
+      if (!outro) return;
+      const ordem = banners.map((x) => x.id); [ordem[i], ordem[i + delta]] = [ordem[i + delta], ordem[i]];
+      try {
+        for (const [pos, bid] of ordem.entries()) {
+          const x = banners.find((y) => y.id === bid);
+          if (x.posicao === pos + 1) continue;
+          await api(`/api/admin/banners/${bid}`, { method: 'PUT', body: { titulo: x.titulo, midiaId: null, link: x.link, linkVip: x.linkVip, publico: x.publico, posicao: pos + 1, ativo: x.ativo, inicio: x.inicio, fim: x.fim } });
+        }
+        toast('Ordem alterada.'); rotear();
+      } catch (err) { toast(err.message); }
+    };
+    f.querySelector('[data-subir]')?.addEventListener('click', () => mover(-1));
+    f.querySelector('[data-descer]')?.addEventListener('click', () => mover(1));
+    f.querySelector('[data-excluir]')?.addEventListener('click', async () => {
+      if (!confirm('Excluir este banner? Ele sai do app na hora.')) return;
+      try { await api(`/api/admin/banners/${id}`, { method: 'DELETE' }); toast('Banner excluído.'); rotear(); } catch (err) { toast(err.message); }
+    });
+  });
+}
+
 // ───── Auditoria ─────
 const ACOES = {
   'manual.categoria.criar': 'Criou categoria', 'manual.categoria.editar': 'Editou categoria', 'manual.categoria.excluir': 'Excluiu categoria',
   'manual.artigo.criar': 'Criou conteúdo', 'manual.artigo.editar': 'Editou conteúdo', 'manual.artigo.excluir': 'Excluiu conteúdo',
-  'faq.criar': 'Criou pergunta frequente', 'faq.editar': 'Editou pergunta frequente', 'faq.excluir': 'Excluiu pergunta frequente',
+  'faq.criar': 'Criou pergunta frequente', 'banner.criar': 'Criou banner', 'banner.editar': 'Editou banner', 'banner.excluir': 'Excluiu banner', 'faq.editar': 'Editou pergunta frequente', 'faq.excluir': 'Excluiu pergunta frequente',
   'suporte.responder': 'Respondeu chamado', 'suporte.status': 'Mudou situação do chamado', 'config.alterar': 'Alterou configuração',
 };
 async function telaAuditoria() {
