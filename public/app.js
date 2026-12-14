@@ -398,6 +398,10 @@ async function paginaBeneficio(slug) {
         <details class="faq-item"><summary>Como funciona?</summary><div class="faq-resposta">Cada pedido elegível gera uma coroinha, independentemente da quantidade de kits adquiridos. Ao completar 10 coroinhas, você conquista 50% de desconto, conforme as condições do Clube.</div></details>
       </section>`;
   }
+  if (slug === 'sorteios') {
+    extra = `<section class="fid-card"><p class="fid-coroa">${I.presente}</p><h2>Sorteios VIP</h2><p>Todo mês, uma nova chance de ganhar um cabelo Jessica Hair.</p><p><b>${vip?'Você está participando quando o sorteio estiver ativo!':'Sorteios exclusivos para membros VIP'}</b></p><p>${vip?'Sua participação segue o regulamento publicado.':'Faça parte do Clube VIP e tenha acesso aos nossos sorteios mensais, conforme o regulamento.'}</p>${vip?'':'<a class="botao botao-ouro" href="/vip">Conhecer o Clube VIP</a>'}</section>
+    <section class="fid-card"><h2>Nossas futuras ganhadoras</h2><p>Os resultados dos sorteios realizados aparecerão aqui.</p></section>`;
+  }
   const lista = b.comoFunciona.length > 1
     ? `<ol class="bf-passos">${b.comoFunciona.map((l) => `<li>${h(l)}</li>`).join('')}</ol>`
     : b.comoFunciona.map((l) => `<p>${h(l)}</p>`).join('');
