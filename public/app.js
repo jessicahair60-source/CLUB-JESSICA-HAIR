@@ -684,6 +684,7 @@ const MOTIVOS = [
   ['trocas', 'Trocas e devoluções'], ['produto', 'Dúvidas sobre o produto'], ['outros', 'Outros assuntos'],
 ];
 
+const linkZap=(num,msg)=>`https://wa.me/${String(num).replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
 async function paginaSuporte() {
   const c=await config();
   const cards=[[I.caminhao,'Rastrear pedido','Acompanhe sua entrega.','/rastreio'],[I.caixa,'Meus pedidos','Consulte suas compras.','/pedidos'],[I.livro,'Manual de cuidados','Aprenda a cuidar do seu cabelo.','/manual'],[I.info,'Dúvidas frequentes','Encontre respostas rápidas.','/perguntas']];
