@@ -289,11 +289,6 @@ async function paginaInicio() {
       <h1>Olá, ${primeiroNome}!</h1>
       <p>Que bom ter você por aqui!</p>
     </section>
-    <section class="pm-bloco">
-      <h2 class="pm-h2">Conheça o Clube Jessica Hair</h2>
-      <p class="pm-sub">Assista e descubra tudo que o aplicativo faz por você.</p>
-      <video class="video-boas-vindas" src="/videos/boas-vindas.mp4" controls playsinline preload="metadata"></video>
-    </section>
     ${corpo}
     ${instalar}
     ${cartaoNotificacoes()}
