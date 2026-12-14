@@ -471,11 +471,10 @@ function blocoConversao(c) {
       <p><strong>${h(brl(preco))}/mês</strong><span>indicando 2 amigas, já sobra dinheiro</span></p>
     </div>
     <div class="conv-travado">
-      <p>🔒 Seu cupom VIP, seu cartão fidelidade e sua carteira de comissões estão esperando você virar VIP.</p>
-      ${faltam > 0 ? `<p><strong>Faltam ${faltam} assinantes</strong> para fechar o primeiro sorteio VIP. Quem entrar agora já participa.</p>` : '<p>O sorteio VIP já está valendo para assinantes.</p>'}
-      ${assinantes > 0 ? `<p>Já são <strong>${assinantes} VIP${assinantes > 1 ? 's' : ''}</strong> no Clube.</p>` : ''}
+      <p><strong>Entre hoje por apenas ${h(brl(preco))}/mês.</strong> Indicando 2 amigas você já recebe ${h(brl(com * 2))} — a assinatura se paga e ainda sobra dinheiro.</p>
+      <p>E você fica com <strong>todos os benefícios</strong>: desconto em cada cabelo, cartão fidelidade, sorteios, cupons exclusivos e dinheiro indicando amigas.</p>
     </div>
-    <a class="pm-btn" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">Quero ser VIP por ${h(brl(preco))}/mês</a>
+    <a class="pm-btn" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">Entrar hoje por ${h(brl(preco))}/mês</a>
     <p class="conv-nota">Cancele quando quiser, sem multa. No pagamento, use o <strong>mesmo WhatsApp</strong> do aplicativo para liberar automaticamente.</p>
   </section>`;
 }
