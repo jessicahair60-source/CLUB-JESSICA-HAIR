@@ -2816,3 +2816,6 @@ main#app{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!
 .barra-txt small{display:block;font-size:13px;line-height:18px;color:#75666D}
 .barra-instalar button{min-height:44px;border:0;border-radius:12px;background:#99385F;color:#fff;font-size:14px;font-weight:600;padding:0 18px;flex:none}
 body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px + env(safe-area-inset-bottom))!important}
+
+.pm-ola{padding-top:18px!important}
+.pm-ola h1{font-family:Inter,system-ui,sans-serif;font-size:22px;font-weight:600;color:#38282F}
