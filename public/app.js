@@ -209,9 +209,9 @@ async function paginaInicio() {
     config(),
     api('/api/clube/meu').catch(() => ({ vip: false })),
   ]);
-  const vip = !!meu.vip;
+  const ver=new URLSearchParams(location.search).get('ver'); const vip = ver==='vip'?true:ver==='cliente'||ver==='visitante'?false:!!meu.vip;
   const [ind, ban, ped] = await Promise.all([
-    vip ? api('/api/indicacao').catch(() => null) : null,
+    vip ? api('/api/indicacao').catch(() => ({saldoCentavos:0,pendenteCentavos:0})) : null,
     api('/api/banners').catch(() => ({ banners: [] })),
     api('/api/pedidos').catch(() => ({ pedidos: [] })),
   ]);
@@ -261,7 +261,7 @@ async function paginaInicio() {
     </section>
     ${rapido}<section class="pm-bloco"><a class="pm-item" href="/vip"><span class="pm-ic pm-ic-ouro">${I.coroa}</span><span class="pm-txt"><strong>Central de benefícios VIP</strong><small>Todos os seus benefícios em um só lugar.</small></span><span class="pm-seta">${I.seta}</span></a></section>` : `
     ${carrossel}
-    ${ultima ? `<section class="pm-bloco"><h2 class="pm-h2">Sua última compra</h2><a class="pm-item" href="/pedidos"><span class="pm-ic">${I.caixa}</span><span class="pm-txt"><strong>Pedido #${h(ultima.numero)} · ${h(brl(ultima.totalCentavos))}</strong><small>${h(new Date(ultima.data).toLocaleDateString('pt-BR'))} · toque para acompanhar</small></span><span class="pm-seta">${I.seta}</span></a></section>` : ''}
+    ${ultima && ver!=='visitante' ? `<section class="pm-bloco"><h2 class="pm-h2">Sua última compra</h2><a class="pm-item" href="/pedidos"><span class="pm-ic">${I.caixa}</span><span class="pm-txt"><strong>Pedido #${h(ultima.numero)} · ${h(brl(ultima.totalCentavos))}</strong><small>${h(new Date(ultima.data).toLocaleDateString('pt-BR'))} · toque para acompanhar</small></span><span class="pm-seta">${I.seta}</span></a></section>` : ''}
     ${rapido}
     <section class="pm-bloco">
       <h2 class="pm-h2">Vantagens VIP</h2>
@@ -284,7 +284,7 @@ async function paginaInicio() {
       <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
     </header>
     <section class="pm-ola">
-      <h1>Olá, ${primeiroNome}!</h1>
+      <h1>${ver==='visitante'?'Bem-vinda à Jessica Hair!':`Olá, ${primeiroNome}!`}</h1>${ver?`<nav class="ver-estados"><a href="/?ver=visitante">Visitante</a><a href="/?ver=cliente">Cliente</a><a href="/?ver=vip">VIP</a></nav>`:''}
       
     </section>
     ${corpo}
