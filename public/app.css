@@ -2822,3 +2822,10 @@ body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px +
 
 .ver-estados{display:flex;gap:8px;margin-top:10px}
 .ver-estados a{flex:1;text-align:center;background:#fff;border:1px solid #F0D7E2;border-radius:999px;padding:8px;color:#99385F;font-weight:600;text-decoration:none;font-size:14px}
+
+.pm-fid{background:linear-gradient(135deg,#FFF7E8,#FFF0F4);border:2px solid #B99A55;border-radius:16px;padding:16px!important;margin-top:16px;box-shadow:0 8px 22px rgba(185,154,85,.25)}
+.pm-fid-topo{font-size:17px!important;font-weight:600;color:#38282F!important}
+.pm-fid-topo b{color:#B99A55}
+.pm-coroas span{width:34px!important;height:34px!important}
+.pm-coroas svg{width:20px!important;height:20px!important}
+.pm-fid p{font-size:15px;font-weight:600;color:#99385F}
