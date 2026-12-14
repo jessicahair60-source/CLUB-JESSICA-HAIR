@@ -95,6 +95,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return reply.code(500).send({ erro: 'Algo deu errado do nosso lado. Tente de novo em instantes.' });
   });
 
+  // Vídeo de boas-vindas da página inicial (guardado em base64 no repositório).
+  let videoBoasVindas: Buffer | null = null;
+  app.get('/videos/boas-vindas.mp4', async (req, reply) => {
+    if (!videoBoasVindas) {
+      const { readFile } = await import('node:fs/promises');
+      const { join } = await import('node:path');
+      const b64 = await readFile(join(PUBLIC_DIR, 'videos', 'boas-vindas.b64'), 'utf8');
+      videoBoasVindas = Buffer.from(b64.replace(/\s/g, ''), 'base64');
+    }
+    const total = videoBoasVindas.length;
+    const range = req.headers.range;
+    reply.header('accept-ranges', 'bytes').header('content-type', 'video/mp4').header('cache-control', 'public, max-age=86400');
+    const m = range ? /bytes=(\d+)-(\d*)/.exec(range) : null;
+    if (m) {
+      const ini = Number(m[1]); const fim = m[2] ? Math.min(Number(m[2]), total - 1) : total - 1;
+      return reply.code(206).header('content-range', `bytes ${ini}-${fim}/${total}`).header('content-length', String(fim - ini + 1)).send(videoBoasVindas.subarray(ini, fim + 1));
+    }
+    return reply.header('content-length', String(total)).send(videoBoasVindas);
+  });
+
   app.get('/saude', async () => {
     await db.query('select 1');
     return { ok: true };

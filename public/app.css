@@ -2699,3 +2699,4 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .primeira-vez strong{font-size:18px}
 .primeira-vez span{margin-top:6px;line-height:1.55;font-size:14.5px}
 .primeira-vez em{text-align:center;margin-top:16px;font-size:15px;letter-spacing:0}
+.video-boas-vindas{width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;border:1px solid #F3E4EB;box-shadow:0 6px 18px -12px rgba(150,20,80,.35);background:#000}
