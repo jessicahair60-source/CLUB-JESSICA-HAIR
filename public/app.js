@@ -236,29 +236,30 @@ async function paginaInicio() {
   const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
 
   const corpo = vip ? `
-    <section class="pm-painel">
-      <div class="pm-painel-topo"><span class="pm-selo">${coroaCheia} Membro VIP</span><a href="/beneficios">Meus benefícios ${I.seta}</a></div>
-      <div class="pm-painel-dados">
-        <a href="/indicar"><small>Saldo na carteira</small><b>${h(brl(ind?.saldoCentavos || 0))}</b></a>
-        <a href="/indicar"><small>Comissões pendentes</small><b>${h(brl(ind?.pendenteCentavos || 0))}</b></a>
-      </div>
-      <div class="pm-fid">
-        <div class="pm-fid-topo"><span>Cartão fidelidade</span>${fidBreve(c) || `<b>${selos} de ${n} kits</b>`}</div>
-        <div class="pm-coroas" aria-label="${selos} de ${n} kits">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-        ${c.fidelidadeAtiva === false ? '' : `<p>${selos >= n ? `Cartão completo! ${pct}% de desconto liberado.` : `Faltam ${n - selos} pra ganhar ${pct}% de desconto.`}</p>`}
+    <p class="vip-selo">${coroaCheia} Membro VIP</p>
+    <section class="vip-card">
+      <h2>Carteira digital</h2>
+      <div class="vip-saldos">
+        <a href="/beneficios/carteira"><small>Saldo disponível</small><b class="vip-saldo">${h(brl(ind?.saldoCentavos || 0))}</b></a>
+        <a href="/beneficios/carteira"><small>Comissões pendentes</small><b class="vip-pendente">${h(brl(ind?.pendenteCentavos || 0))}</b></a>
       </div>
     </section>
+    <section class="vip-card vip-fid">
+      <div class="pm-fid-topo"><span>Cartão fidelidade</span><b>${selos} de ${n} coroinhas</b></div>
+      <div class="pm-coroas" aria-label="${selos} de ${n} coroinhas">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
+      <div class="vip-progresso"><i style="width:${Math.round(selos/n*100)}%"></i></div>
+      <p>${selos >= n ? 'Cartão completo! ' + pct + '% de desconto liberado.' : 'Faltam ' + (n - selos) + ' coroinhas pra ganhar ' + pct + '% de desconto.'}</p>
+    </section>
+    <section class="pm-bloco"><a class="pm-item" href="/vip"><span class="pm-ic pm-ic-ouro">${I.coroa}</span><span class="pm-txt"><strong>Meus benefícios VIP</strong><small>Todos os seus benefícios em um só lugar.</small></span><span class="pm-seta">${I.seta}</span></a></section>
     <section class="pm-bloco">
-      <h2 class="pm-h2">Minhas vantagens</h2>
-      <div class="pm-lista">
-        ${item(I.pessoas, 'Indique e ganhe dinheiro', 'Receba R$ 10 por cada amiga que comprar.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/beneficios/carteira')}
-        ${item(I.etiqueta, 'Cupons', 'Seus cupons VIP.', '/beneficios/cupons')}
-        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços diferenciados e promoções exclusivas para assinantes.', '/beneficios/descontos')}
-        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
-      </div>
-    </section>
-    ${rapido}<section class="pm-bloco"><a class="pm-item" href="/vip"><span class="pm-ic pm-ic-ouro">${I.coroa}</span><span class="pm-txt"><strong>Central de benefícios VIP</strong><small>Todos os seus benefícios em um só lugar.</small></span><span class="pm-seta">${I.seta}</span></a></section>` : `
+      <h2 class="pm-h2">Acesso rápido</h2>
+      <nav class="pm-rapido vip-rapido" aria-label="Acesso rápido">
+        <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
+        <a href="/manual"><span class="pm-ic">${I.livro}</span><strong>Manual de cuidados</strong></a>
+        <a href="/beneficios/influencer"><span class="pm-ic pm-ic-ouro">${I.pessoas}</span><strong>Seja Influencer</strong></a>
+        <a href="/beneficios/sorteios"><span class="pm-ic pm-ic-ouro">${I.presente}</span><strong>Sorteio mensal</strong></a>
+      </nav>
+    </section>` : `
     ${carrossel}
     ${ultima && ver!=='visitante' ? `<section class="pm-bloco"><h2 class="pm-h2">Sua última compra</h2><a class="pm-item" href="/pedidos"><span class="pm-ic">${I.caixa}</span><span class="pm-txt"><strong>Pedido #${h(ultima.numero)} · ${h(brl(ultima.totalCentavos))}</strong><small>${h(new Date(ultima.data).toLocaleDateString('pt-BR'))} · toque para acompanhar</small></span><span class="pm-seta">${I.seta}</span></a></section>` : ''}
     ${rapido}

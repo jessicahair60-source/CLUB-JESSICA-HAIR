@@ -2836,3 +2836,24 @@ body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px +
 .pm-coroas span{width:42px!important;height:42px!important}
 .pm-coroas svg{width:26px!important;height:26px!important}
 .pm-fid p{font-size:18px}
+
+.pm-ola h1{font-size:24px!important;font-weight:600}
+.vip-selo{color:#B99A55;font-size:14px;font-weight:600;margin:4px 16px 12px;display:flex;align-items:center;gap:6px}
+.vip-selo svg{width:18px;height:18px}
+.vip-card{background:#fff;border-radius:16px;padding:16px;margin:0 16px 10px;box-shadow:0 2px 10px rgba(56,40,47,.05);font-family:Inter,system-ui,sans-serif}
+.vip-card h2{font-size:17px;font-weight:600;color:#38282F;margin:0 0 12px}
+.vip-saldos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vip-saldos a{text-decoration:none;color:#38282F}
+.vip-saldos small{display:block;font-size:14px;color:#75666D}
+.vip-saldo{font-size:26px;font-weight:700}
+.vip-pendente{font-size:22px;font-weight:600}
+.vip-fid .pm-fid-topo{font-size:17px!important}
+.vip-fid .pm-coroas{display:grid!important;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
+.vip-fid .pm-coroas span{width:44px!important;height:44px!important}
+.vip-fid .pm-coroas svg{width:22px!important;height:22px!important}
+.vip-progresso{height:8px;background:#FCF3F7;border-radius:999px;overflow:hidden;margin:12px 0}
+.vip-progresso i{display:block;height:100%;background:#B99A55;border-radius:999px}
+.vip-fid p{font-size:14px!important;font-weight:400!important;color:#75666D!important;margin:0}
+.vip-rapido{grid-template-columns:1fr 1fr!important}
+.barra-instalar{padding:8px 12px}
+.barra-ic{width:36px;height:36px}
