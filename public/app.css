@@ -2767,3 +2767,21 @@ main#app{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!
 .pm-instalar strong{font-size:17px!important;font-weight:600!important;color:#38282F!important}
 .pm-instalar small{font-size:15px!important;color:#75666D!important}
 .h-rodape{font-size:12px}
+
+.central-vip{font-family:Inter,system-ui,sans-serif;padding:20px 16px;text-align:center}
+.central-coroa{color:#B99A55}.central-coroa svg{width:32px;height:32px;stroke-width:1.5}
+.central-vip h1{font-size:22px;font-weight:600;color:#38282F;margin:12px 0 4px}
+.central-vip>p{font-size:15px;color:#75666D;margin:0}
+.central-status{color:#B99A55!important;font-weight:600;margin-top:8px!important}
+.central-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;text-align:left}
+.central-card{position:relative;background:#fff;border:0;border-radius:16px;padding:14px;min-height:120px;display:flex;flex-direction:column;gap:6px;text-decoration:none;box-shadow:0 2px 10px rgba(56,40,47,.05);font:inherit}
+.central-ic{color:#B99A55}.central-ic svg{width:28px;height:28px;stroke-width:1.5}
+.central-card strong{font-size:16px;font-weight:600;color:#38282F}
+.central-card small{font-size:14px;color:#75666D}
+.central-cadeado{position:absolute;top:12px;right:12px;font-size:14px;color:#C8BFC3}
+.central-cadeado svg{width:14px;height:14px}
+.central-modal{position:fixed;inset:0;background:rgba(56,40,47,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+.central-modal[hidden]{display:none}
+.central-janela{background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;position:relative;text-align:center}
+.central-janela h2{color:#38282F}.central-janela p{color:#75666D}
+.central-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:24px;color:#75666D}

@@ -551,177 +551,35 @@ function blocosVip(c, vip, meu, assinar, produto) {
 }
 
 async function paginaVip() {
-  const [c, vip, meu, vitrineVip, regra] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({ selos: 0, selosNecessarios: 10 })), api('/api/vitrine-vip').catch(() => ({ produto: null })),
-    api('/api/beneficios/assinatura').then((r) => r.beneficio).catch(() => null)]);
-  const preco = h(brl(c.vipPriceCents || 1490));
-  const desc = c.vipDiscountCents || 1000, kits = c.vipKitsPorMes ?? 2, com = c.referralCommissionCents || 1000;
-  const normal = 17999, comVip = normal - desc;
-  const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
-  const pct = c.loyaltyDiscountPercent || 50;
-  const selos = vip ? Math.min(meu.selos || 0, n) : 3;
-  const umaPaga = desc > (c.vipPriceCents || 1490);
-  const destaque = umaPaga
-    ? 'Com apenas uma compra com esse desconto, você já economiza mais do que o valor da mensalidade.'
-    : desc * kits > (c.vipPriceCents || 1490)
-      ? `Comprando ${kits} kits no mês com esse desconto, você já economiza mais do que o valor da mensalidade.`
-      : '';
-  const BEN = VANTAGENS_VIP(pct);
-  const B = blocosVip(c, vip, meu, '#vip-assinar', vitrineVip.produto);
-  const GRATIS = GRATUITOS;
-  // Permissões reais: cupom do app vale para todas; comissão por indicação, carteira e selos só para VIP.
-  const COMPARA = [
-    ['Suporte ao cliente', true], ['Manual de cuidados', true], ['Rastreamento de pedidos', true],
-    ...BEN.map(([, t]) => [t + (t === 'Sorteios mensais' ? ' (em breve)' : ''), false]),
+  const [c, vip, meu] = await Promise.all([config(), souVip(), api('/api/clube/meu').catch(() => ({}))]);
+  const nome=(USUARIO?.name||'').split(' ')[0];
+  const saldo=meu.carteira?.saldoCentavos ?? meu.saldoCentavos;
+  const cupons=meu.cupons?.length;
+  const cards=[
+   [I.pessoas,'Seja Influencer','Minhas indicações','/indicar','Ganhe R$ 10 por cada amiga que comprar pelo seu link.'],
+   [I.carteira,'Carteira digital',vip&&saldo!=null?brl(saldo):'Saldo e comissões','/beneficios/carteira','Acompanhe suas comissões e saque via Pix, sem valor mínimo.'],
+   [I.selo,'Cartão fidelidade',vip?`${meu.selos||0} de ${meu.selosNecessarios||10} coroinhas`:'Minhas coroinhas','/beneficios/fidelidade','Cada pedido vale uma coroinha. Complete 10 e ganhe 50% de desconto.'],
+   [I.presente,'Sorteios mensais','Minhas participações','/beneficios/sorteios','Concorra a um cabelo todo mês sendo VIP.'],
+   [icoPorcento,'Meus descontos','Economize nas compras','/catalogo','R$ 10 de desconto em cada pedido de cabelo.'],
+   [I.etiqueta,'Meus cupons',vip&&cupons!=null?`${cupons} disponíveis`:'Cupons disponíveis','/cupons','Cupons exclusivos liberados para você.'],
+   [I.coroa,'Ofertas VIP','Promoções exclusivas','/catalogo','Ofertas especiais só para assinantes.'],
+   [I.engrenagem||I.coroa,'Minha assinatura','Gerenciar meu plano','/conta','Veja e gerencie sua assinatura VIP.'],
   ];
-
-  // Já é VIP: nada de vender de novo. Mostra "Você é VIP" e as missões pra aproveitar.
-  if (vip) {
-    const nome = (USUARIO?.name || '').split(' ')[0];
-    const missoes = [
-      [I.pessoas, 'Compartilhe e ganhe', `Mande seu link pras amigas e ganhe ${h(brl(com))} por cada cabelo que elas comprarem.`, '/indicar'],
-      [icoPorcento, 'Compre com seu desconto', `Seu desconto VIP de ${h(brl(desc))} já entra sozinho no catálogo.`, '/catalogo'],
-      [I.selo, 'Complete seu cartão fidelidade', `Você tem ${selos} de ${n} selos. Completando, o próximo cabelo sai com ${pct}% OFF.`, '/beneficios/fidelidade'],
-      [I.etiqueta, 'Use seus cupons', 'Veja os cupons que estão esperando por você.', '/cupons'],
-      [I.carteira, 'Confira sua carteira', 'Veja seu saldo de comissões e saque por Pix.', '/beneficios/carteira'],
-      [I.presente, 'Sorteios mensais', 'Em breve: concorra a cabelos da Jessica Hair todo mês.', '/beneficios/sorteios'],
-      [I.caminhao, 'Acompanhe seu pedido', 'Coloque o código e a gente te avisa quando andar.', '/rastreio'],
-      [I.livro, 'Cuide do seu cabelo', 'Manual completo pra seu cabelo durar muito mais.', '/manual'],
-    ];
-    app.innerHTML = `
-    <section class="jc-bloco" style="text-align:center">
-      <span class="jv-ben-ic" style="margin:0 auto">${I.coroa}</span>
-      <h1 class="jc-h2" style="margin-top:10px">Você é VIP${nome ? ', ' + h(nome) : ''}! 👑</h1>
-      <p class="jc-desc">Aproveite tudo que o Clube preparou pra você. É só tocar e fazer:</p>
-    </section>
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Suas missões no Clube</h2>
-      <nav class="jv-gratis" aria-label="Missões VIP">
-        ${missoes.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
-      </nav>
-    </section>
-    ${B.fidelidade}`;
-    return;
-  }
-  const sim = `<span class="jv-sim" aria-label="Incluído">${I.check}</span>`;
-  const nao = '<span class="jv-nao" aria-label="Não incluído">—</span>';
-  app.innerHTML = `
-    <section class="jv-hero">
-      <a class="jv-banner" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. Quero ser VIP">
-        <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
-      </a>
-    </section>
-
-    ${blocoConversao(c)}
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Tudo que você ganha sendo VIP</h2>
-      <nav class="jv-gratis" aria-label="Benefícios VIP">
-        ${BEN.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
-      </nav>
-    </section>
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Dúvidas sobre o clube</h2>
-    <div class="faq">
-      <details class="faq-item"><summary>Posso cancelar quando quiser?</summary><div class="faq-resposta"><p>Pode. Você cancela quando quiser e as vantagens valem até o fim do mês já pago.</p></div></details>
-      <details class="faq-item"><summary>Como uso o desconto?</summary><div class="faq-resposta"><p>No catálogo do app, toque no produto. Ele abre na loja já com o seu desconto VIP de ${h(brl(desc))}${kits ? `, em até ${kits} kits por mês` : ''}.</p></div></details>
-      <details class="faq-item"><summary>Como recebo o dinheiro das indicações?</summary><div class="faq-resposta"><p>Você manda seu link para as amigas. A cada cabelo que elas comprarem, você ganha ${h(brl(com))}. Depois do prazo de troca, o valor fica disponível e você saca por Pix.</p></div></details>
+  app.innerHTML=`
+   <section class="central-vip">
+    <span class="central-coroa">${I.coroa}</span>
+    <h1>${vip?`Olá, ${h(nome)}!`:'Clube VIP Jessica Hair'}</h1>
+    <p>${vip?'Aproveite todas as suas vantagens VIP.':'Seus benefícios em um só lugar.'}</p>
+    ${vip?'<p class="central-status">Assinatura ativa</p>':''}
+    <div class="central-grade">
+     ${cards.map(([ic,t,d,href,desc])=>vip?`<a class="central-card" href="${href}"><span class="central-ic">${ic}</span><strong>${t}</strong><small>${d}</small></a>`:`<button class="central-card" data-t="${t}" data-d="${desc}"><span class="central-cadeado">${I.cadeado||'🔒'}</span><span class="central-ic">${ic}</span><strong>${t}</strong><small>${d}</small></button>`).join('')}
     </div>
-    </section>
-    ${regra ? `
-    <section class="jc-bloco">
-      <details class="bf-regulamento"><summary>${h(regra.titulo)} ${I.seta}</summary>
-        <ul>${regra.regulamento.map((l) => `<li>${h(l)}</li>`).join('')}</ul>
-        ${regra.descricao.length ? `<div class="bf-cancelar">${regra.descricao.map((p) => `<p>${h(p)}</p>`).join('')}</div>` : ''}
-      </details>
-    </section>` : ''}`;
-  const alvo = $('#vip-acao');
-  if (!alvo) return;
-  if (vip) {
-    alvo.innerHTML = `<a class="jc-btn jc-btn-vip" href="/catalogo">Comprar com desconto</a>`;
-    return;
-  }
-  if (c.subscriptionsOpen) {
-    alvo.innerHTML = `<a class="jc-btn jc-btn-vip" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">Quero fazer parte do clube</a><p style="text-align:center;color:#8C3A68;margin:10px 0 0">Na hora de finalizar o pagamento da sua assinatura, coloque o <b>mesmo WhatsApp</b> que você usa para entrar no aplicativo. É por ele que seu VIP libera automaticamente.</p>`;
-    return;
-  }
-  alvo.innerHTML = `
-    <form class="form jv-form" id="form-interesse" novalidate>
-      <p class="jv-form-aviso"><strong>As assinaturas abrem em breve.</strong> Deixe seu WhatsApp e avisamos você assim que o clube abrir.</p>
-      <div class="campo"><label for="i-nome">Seu nome</label><input id="i-nome" name="nome" type="text" autocomplete="name" required maxlength="120" value="${h(USUARIO?.name || '')}"></div>
-      <div class="campo"><label for="i-zap">WhatsApp com DDD</label><input id="i-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 98765-4321" required value="${h(fone(USUARIO?.whatsapp || ''))}"></div>
-      <label class="aceite"><input type="checkbox" name="aceite" required> <span>Aceito receber o aviso da Jessica Hair no WhatsApp. Veja a <a href="/privacidade">política de privacidade</a>.</span></label>
-      <p class="erro-form" role="alert"></p>
-      <button class="jc-btn jc-btn-vip" type="submit">Quero fazer parte do clube</button>
-    </form>`;
-  const f = $('#form-interesse');
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const erro = $('.erro-form', f);
-    erro.textContent = '';
-    if (!f.aceite.checked) { erro.textContent = 'Marque a caixa para aceitar o aviso.'; return; }
-    const btn = $('button[type=submit]', f); btn.disabled = true;
-    try {
-      await api('/api/vip/interesse', { method: 'POST', body: { nome: f.nome.value, whatsapp: f.whatsapp.value, consentimento: true } });
-      alvo.innerHTML = `<div class="sucesso" style="margin-top:20px"><div class="ok">${I.check}</div><strong>Prontinho!</strong><p style="margin:0">Você será avisada no WhatsApp assim que as assinaturas abrirem.</p></div>`;
-    } catch (err) { erro.textContent = err.message; btn.disabled = false; }
-  });
+    ${vip?'':`<section class="assinatura-vip"><h2>Desbloqueie todas as vantagens</h2><p>Faça parte do Clube VIP e aproveite todos os benefícios exclusivos.</p><p class="assinatura-preco">${h(brl(c.vipPriceCents||1490))}<small>/mês</small></p><a class="assinatura-btn" href="${h(c.checkoutUrl||'https://pay.kiwify.com.br/fg5tGb3')}" target="_blank" rel="noopener">Quero ser VIP</a><p class="assinatura-nota">Sem fidelidade. Cancele quando quiser.</p></section>`}
+   </section>
+   <div class="central-modal" hidden><div class="central-janela"><button class="central-x" aria-label="Fechar">×</button><h2></h2><p></p><a class="assinatura-btn" href="${h(c.checkoutUrl||'https://pay.kiwify.com.br/fg5tGb3')}" target="_blank" rel="noopener">Quero ser VIP</a></div></div>`;
+  app.querySelectorAll('button.central-card').forEach(b=>b.onclick=()=>{const m=app.querySelector('.central-modal');m.querySelector('h2').textContent=b.dataset.t;m.querySelector('p').textContent=b.dataset.d;m.hidden=false;});
+  const x=app.querySelector('.central-x'); if(x)x.onclick=()=>app.querySelector('.central-modal').hidden=true;
 }
-
-// ───── Manual ─────
-// ───── Desenhos do passo a passo do manual ─────
-const desenho = (d) => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const R = 'fill="#FBD3E4"', O = 'fill="#F6DFA4"';
-const ILUSTRA = {
-  shampoo: desenho(`<path d="M20 8h8M24 8v5M21 13h6v4h-6z" ${O}/><path d="M17 17h14a2 2 0 0 1 2 2v19a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V19a2 2 0 0 1 2-2z" ${R}/><path d="M19 26h10M19 31h7"/><circle cx="36" cy="11" r="2.5"/><circle cx="40" cy="18" r="1.8"/>`),
-  condicionador: desenho(`<path d="M18 6h12v6H18z" ${O}/><path d="M16 12h16l-2 28a3 3 0 0 1-3 2h-6a3 3 0 0 1-3-2z" ${R}/><path d="M20 22h8M21 27h6"/>`),
-  toalha: desenho(`<path d="M8 14h32v20H8z" ${R}/><path d="M8 20h32M8 28h32"/><path d="M14 34v6M22 34v6M30 34v6M36 34v6" stroke-width="1.6"/>`),
-  escova: desenho(`<rect x="13" y="5" width="22" height="24" rx="11" ${R}/><path d="M24 29v14"/><path d="M21 33h6v10h-6z" ${O}/><g stroke-width="2.4"><path d="M19 12v.1M24 10v.1M29 12v.1M18 17v.1M24 16v.1M30 17v.1M19 22v.1M24 22v.1M29 22v.1"/></g>`),
-  pente: desenho(`<path d="M6 16h36v8H6z" ${O}/><path d="M10 24v14M15 24v14M20 24v14M25 24v14M30 24v14M35 24v10M39 24v8"/>`),
-  chapinha: desenho(`<path d="M8 38 30 10l4 3-20 28z" ${R}/><path d="M14 41 36 14l4 3-20 27z" ${O}/><path d="M33 9l3-4M39 16l4-2"/>`),
-  babyliss: desenho(`<path d="M10 38l6-6" stroke-width="4"/><rect x="17" y="12" width="9" height="22" rx="4.5" transform="rotate(45 21.5 23)" ${R}/><path d="M28 8c4 0 6 3 4 6s-6 3-4 7 6 3 4 7" stroke-width="1.8"/>`),
-  secador: desenho(`<path d="M8 16a10 10 0 0 1 10-8h14v16H18A10 10 0 0 1 8 16z" ${R}/><circle cx="18" cy="16" r="4"/><path d="M32 10l6-2v16l-6-2"/><path d="M22 24l-2 16h6l2-16" ${O}/><path d="M42 12h3M42 16h4M42 20h3"/>`),
-  creme: desenho(`<path d="M10 22h28v14a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" ${R}/><path d="M9 18h30v4H9z" ${O}/><path d="M18 18c0-5 3-8 6-8s4 2 3 4-4 1-3 4"/><path d="M17 30h14"/>`),
-  borrifador: desenho(`<path d="M16 20h14v18a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4z" ${R}/><path d="M19 12h9l4 4h-6v4h-6z" ${O}/><path d="M36 10l4-2M36 15h5M36 20l4 2" stroke-width="1.8"/>`),
-  lua: desenho(`<path d="M30 8a14 14 0 1 0 10 22A12 12 0 0 1 30 8z" ${O}/><path d="M12 10v4M10 12h4M38 6v3M36.5 7.5h3" stroke-width="1.8"/>`),
-  dedos: desenho(`<path d="M16 26V12a3 3 0 0 1 6 0v10M22 20v-6a3 3 0 0 1 6 0v8M28 20a3 3 0 0 1 6 0v8c0 8-5 14-12 14-5 0-8-3-10-7l-4-7a3 3 0 0 1 5-3l3 4" ${R}/>`),
-  termometro: desenho(`<path d="M20 30V10a4 4 0 0 1 8 0v20a8 8 0 1 1-8 0z" ${R}/><circle cx="24" cy="36" r="4" fill="#B5005A" stroke="none"/><path d="M24 34V18"/><path d="M32 12h6M32 18h4M32 24h6"/>`),
-  tesoura: desenho(`<circle cx="14" cy="34" r="5" ${R}/><circle cx="26" cy="38" r="5" ${R}/><path d="M17 30 32 8M23 34 36 14"/><path d="M34 26l10 10M44 26 34 36" stroke="#B5005A" stroke-width="3"/>`),
-  chuveiro: desenho(`<path d="M10 40V14a8 8 0 0 1 16 0" /><path d="M20 14h12l2 6H18z" ${O}/><path d="M22 26l-1 4M27 26v5M32 26l1 4M24 34l-1 4M30 34l1 4" stroke="#B5005A"/>`),
-  relogio: desenho(`<circle cx="24" cy="26" r="15" ${R}/><path d="M24 17v9l6 4"/><path d="M20 6h8M24 6v5"/>`),
-  oleo: desenho(`<path d="M20 6h8v6h-8z" ${O}/><path d="M18 12h12l2 6v18a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V18z" ${O}/><path d="M24 22c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" fill="#fff"/>`),
-  proibido: desenho(`<circle cx="24" cy="24" r="16" ${R}/><path d="M13 13l22 22" stroke="#B5005A" stroke-width="3"/>`),
-  presilha: desenho(`<circle cx="24" cy="24" r="15" ${R}/><path d="M24 9v30M9 24h30" stroke-dasharray="3 3"/><path d="M14 12l4 4M34 12l-4 4" stroke="#B5005A" stroke-width="3"/>`),
-  coque: desenho(`<circle cx="24" cy="14" r="8" ${O}/><path d="M14 46c0-12 4-22 10-22s10 10 10 22" ${R}/><path d="M18 20c2 2 4 3 6 3s4-1 6-3"/><path d="M20 10c2 2 6 2 8 0M18 15c3 2 9 2 12 0" stroke-width="1.6"/>`),
-  coracao: desenho(`<path d="M24 40S8 30 8 18a8 8 0 0 1 16-2 8 8 0 0 1 16 2c0 12-16 22-16 22z" ${R}/>`),
-  check: desenho(`<circle cx="24" cy="24" r="16" ${O}/><path d="M16 24l6 6 11-12" stroke-width="3"/>`),
-  onda: desenho(`<path d="M4 30c4-4 8-4 12 0s8 4 12 0 8-4 12 0 4 2 4 2v10H4z" ${R}/><path d="M4 20c4-4 8-4 12 0s8 4 12 0 8-4 12 0"/><circle cx="36" cy="9" r="4" ${O}/>`),
-};
-const passoComDesenho = (e) => `<li>${ILUSTRA[e.desenho] ? `<span class="desenho">${ILUSTRA[e.desenho]}</span>` : '<span class="desenho"></span>'}<span>${h(e.texto)}</span></li>`;
-// Agrupa "## Etapa" + passos em blocos com título.
-function guiaEmEtapas(lista) {
-  const blocos = [];
-  for (const e of lista) {
-    if (e.secao) blocos.push({ titulo: e.secao, itens: [] });
-    else { if (!blocos.length) blocos.push({ titulo: '', itens: [] }); blocos.at(-1).itens.push(e); }
-  }
-  return blocos.map((b, i) => `${b.titulo ? `<h3 class="etapa-titulo"><span>${i + 1}</span>${h(b.titulo)}</h3>` : ''}<ul class="etapas">${b.itens.map((e) => (e.desenho === 'nota' ? `<li class="nota">${h(e.texto)}</li>` : passoComDesenho(e))).join('')}</ul>`).join('');
-}
-
-function produtosSugeridos(v) {
-  if (!v.produtos?.length) return '';
-  const grupos = [...new Set(v.produtos.map((p) => p.grupo))];
-  return `<h2>Sugestões de produtos</h2>
-    ${grupos.map((g) => { const nota = v.produtos.find((p) => p.grupo === g && p.notaGrupo)?.notaGrupo; return `<p class="grupo-produto">${h(g)}</p>${nota ? `<p class="nota-grupo">${h(nota)}</p>` : ''}<div class="produtos">${v.produtos.filter((p) => p.grupo === g).map((p) => `
-      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"></figure>`).join('')}</div>`; }).join('')}
-    ${v.avisoProdutos ? `<p class="aviso-produtos">${h(v.avisoProdutos)}</p>` : ''}`;
-}
-
-const PASSOS_VIDEO = {
-  1: ['Comece por aqui', 'Assista na ordem, do primeiro ao último.'],
-  2: ['Cuidados com a sua fibra no dia a dia', 'Assista só o vídeo da fibra que você comprou.'],
-};
-
 async function paginaManual() {
   const [{ videos = [], produtos = [] }, { perguntas = [] }] = await Promise.all([api('/api/manual'), api('/api/faq').catch(() => ({ perguntas: [] }))]);
   const passos = [...new Set(videos.map((v) => v.passo))];
