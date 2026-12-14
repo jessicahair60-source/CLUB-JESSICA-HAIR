@@ -138,7 +138,8 @@ export async function cupomIndicacao(db: Db, ns: Nuvemshop, userId: string): Pro
   if (u?.referral_coupon_code) return u.referral_coupon_code;
   const nome=(await db.query<{name:string}>('select name from users where id=$1',[userId])).rows[0]?.name||'';
   const primeiro=nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,12);
-  const codigo = 'INDICACAO' + (primeiro || await codigoIndicacao(db, userId));
+  let codigo = 'INDICACAO' + (primeiro || await codigoIndicacao(db, userId));
+  for (let i=2; (await db.query('select 1 from users where referral_coupon_code=$1',[codigo])).rows.length; i++) codigo='INDICACAO'+primeiro+i;
   let id: string;
   try {
     id = await ns.criarCupom(codigo, 0, null);
