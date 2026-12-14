@@ -175,6 +175,10 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
     }).safeParse(req.body);
     if (!p.success) return reply.code(400).send({ erro: 'Título até 45 letras e texto até 110, pra não cortar no celular da cliente.' });
     const url = p.data.url && (p.data.url.startsWith('/') || p.data.url.startsWith('https://')) ? p.data.url : '/';
+    const publico = (req.body as any)?.publico;
+    const filtro = publico==='vip' ? `and exists(select 1 from subscriptions s where s.user_id=u.id and s.status='ativa' and s.current_period_end>now())` : publico==='gratis' ? `and not exists(select 1 from subscriptions s where s.user_id=u.id and s.status='ativa' and s.current_period_end>now())` : '';
+    const clientes = await db.query<{id:string}>(`select u.id from users u where u.role='cliente' and u.deleted_at is null ${filtro}`);
+    for (const cl of clientes.rows) await db.query(`insert into notificacoes(user_id,categoria,titulo,texto,url) values($1,'ofertas',$2,$3,$4)`,[cl.id,p.data.titulo,p.data.texto,url]);
     const enviados = await avisarTodos(db, deps.env, { titulo: p.data.titulo, texto: p.data.texto, url });
     await audit(db, { ...actor(req), action: 'notificacao.enviar', entity: 'push_assinaturas', after: { titulo: p.data.titulo, enviados } });
     return { ok: true, enviados };

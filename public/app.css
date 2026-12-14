@@ -2857,3 +2857,19 @@ body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px +
 .vip-rapido{grid-template-columns:1fr 1fr!important}
 .barra-instalar{padding:8px 12px}
 .barra-ic{width:36px;height:36px}
+
+.notif-filtros{display:flex;gap:8px;margin:16px 0 8px;flex-wrap:wrap}
+.notif-filtros button{border:1px solid #F0D7E2;background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;color:#75666D}
+.notif-filtros button.ativo{background:#99385F;color:#fff;border-color:#99385F}
+.notif-ler{border:0;background:none;color:#99385F;font-weight:600;padding:8px 0}
+.notif-grupo{font-size:16px;color:#38282F;margin:18px 0 8px;text-align:left!important}
+.notif-card{display:flex;gap:12px;background:#fff;border-radius:16px;padding:14px;margin-bottom:8px;text-decoration:none;position:relative}
+.notif-ic{width:44px;height:44px;border-radius:12px;background:#FCF3F7;color:#99385F;display:flex;align-items:center;justify-content:center;flex:none}
+.notif-ic.ouro{color:#B99A55}.notif-ic svg{width:24px;height:24px}
+.notif-txt strong{display:block;font-size:16px;font-weight:600;color:#38282F}
+.notif-txt small{display:block;font-size:14px;line-height:20px;color:#75666D}
+.notif-txt time{font-size:12px;color:#C8BFC3}
+.notif-ponto{width:10px;height:10px;border-radius:50%;background:#E83E8C;position:absolute;top:14px;right:14px}
+.notif-vazio{text-align:center;padding:48px 20px;color:#75666D}
+.notif-vazio span{color:#E8B4C8}.notif-vazio svg{width:56px;height:56px}
+.notif-vazio strong{display:block;font-size:18px;color:#38282F;margin:12px 0 6px}

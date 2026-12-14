@@ -281,7 +281,7 @@ async function paginaInicio() {
     <header class="rx-topo pm-topo">
       <a class="rx-ic" href="/conta" aria-label="Meu perfil">${I.pessoa}</a>
       <a class="logo" href="/" aria-label="Jessica Hair Club, início"><span class="nome">Jessica Hair</span><span class="club">CLUB</span></a>
-      <a class="rx-ic" href="/pedidos" aria-label="Notificações">${I.sino}</a>
+      <a class="rx-ic" href="/notificacoes" aria-label="Notificações">${I.sino}</a>
     </header>
     <section class="pm-ola">
       <h1>${ver==='visitante'?'Bem-vinda à Jessica Hair!':`Olá, ${primeiroNome}!`}</h1>${ver?`<nav class="ver-estados"><a href="/?ver=visitante">Visitante</a><a href="/?ver=cliente">Cliente</a><a href="/?ver=vip">VIP</a></nav>`:''}
@@ -409,6 +409,27 @@ async function paginaBeneficio(slug) {
     ${b.comoFunciona.length ? `<section class="bf-bloco">${extra ? '' : '<h2>Como funciona?</h2>'}${lista}</section>` : ''}
     ${b.regulamento.length ? `<details class="bf-regulamento"><summary>Regulamento ${I.seta}</summary><ul>${b.regulamento.map((l) => `<li>${h(l)}</li>`).join('')}</ul></details>` : ''}
     ${botao ? `<div class="grupo-botoes">${botao}</div>` : ''}`;
+}
+
+
+async function paginaNotificacoes(){
+  const r=await api('/api/notificacoes').catch(()=>({notificacoes:[],naoLidas:0}));
+  const filtros=[['todas','Todas'],['pedidos','Pedidos'],['vip','Clube VIP'],['ofertas','Ofertas']];
+  const icone={pedidos:I.caminhao,vip:I.coroa,ofertas:I.etiqueta};
+  const grupo=(d)=>{const hoje=new Date();const dia=new Date(d);const z=(x)=>new Date(x.getFullYear(),x.getMonth(),x.getDate());const dif=(z(hoje)-z(dia))/86400000;return dif===0?'Hoje':dif===1?'Ontem':'Anteriores';};
+  const render=(f)=>{
+    const lista=r.notificacoes.filter(n=>f==='todas'||n.categoria===f);
+    if(!lista.length) return `<div class="notif-vazio"><span>${I.sino}</span><strong>Tudo em dia por aqui!</strong><p>Quando houver novidades, você poderá acompanhá-las nesta área.</p></div>`;
+    let atual='';return lista.map(n=>{const g=grupo(n.created_at);const cab=g!==atual?`<h2 class="notif-grupo">${atual=g}</h2>`:'';return cab+`<a class="notif-card ${n.lida_em?'':'nao-lida'}" href="${h(n.url)}" data-id="${n.id}"><span class="notif-ic ${n.categoria==='vip'?'ouro':''}">${icone[n.categoria]||I.sino}</span><span class="notif-txt"><strong>${h(n.titulo)}</strong><small>${h(n.texto)}</small><time>${new Date(n.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</time></span>${n.lida_em?'':'<i class="notif-ponto"></i>'}</a>`;}).join('');
+  };
+  app.innerHTML=`<section class="ps-pagina"><h1>Notificações</h1><p>Fique por dentro de tudo.</p>
+   <div class="notif-filtros">${filtros.map(([v,t],i)=>`<button data-f="${v}" class="${i===0?'ativo':''}">${t}</button>`).join('')}</div>
+   <button class="notif-ler" id="ler-todas">Marcar todas como lidas</button>
+   <div id="notif-lista">${render('todas')}</div></section>`;
+  app.querySelectorAll('.notif-filtros button').forEach(b=>b.onclick=()=>{app.querySelectorAll('.notif-filtros button').forEach(x=>x.classList.remove('ativo'));b.classList.add('ativo');$('#notif-lista').innerHTML=render(b.dataset.f);ligar();});
+  const ligar=()=>app.querySelectorAll('.notif-card').forEach(a=>a.onclick=()=>api(`/api/notificacoes/${a.dataset.id}/ler`,{method:'POST',body:{}}).catch(()=>{}));
+  ligar();
+  $('#ler-todas').onclick=async()=>{await api('/api/notificacoes/ler-todas',{method:'POST',body:{}}).catch(()=>{});r.notificacoes.forEach(n=>n.lida_em=new Date().toISOString());$('#notif-lista').innerHTML=render('todas');};
 }
 
 async function paginaPedidos() {
@@ -1505,6 +1526,7 @@ const ROTAS = [
   [/^\/indicar\/?$/, paginaIndicar, 'Indique e ganhe'],
   [/^\/produto\/\d+\/?$/, paginaProduto, 'Produto'],
   [/^\/pedidos\/?$/, paginaPedidos, 'Meus pedidos'],
+  [/^\/notificacoes\/?$/, paginaNotificacoes, 'Notificações'],
   [/^\/perguntas\/?$/, paginaPerguntas, 'Perguntas frequentes'],
   [/^\/beneficios\/?$/, paginaBeneficios, 'Benefícios VIP'],
   [/^\/beneficios\/([a-z0-9-]+)\/?$/, paginaBeneficio, 'Benefícios VIP'],

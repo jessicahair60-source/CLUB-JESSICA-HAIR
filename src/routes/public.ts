@@ -302,6 +302,19 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Páginas dos benefícios do Clube VIP (textos editáveis no painel) ─────
+  app.get('/api/notificacoes', logada, async (req) => {
+    const r = await db.query(`select id,categoria,titulo,texto,url,lida_em,created_at from notificacoes where user_id=$1 order by created_at desc limit 100`, [req.user!.id]);
+    const naoLidas = r.rows.filter((n:any)=>!n.lida_em).length;
+    return { notificacoes: r.rows, naoLidas };
+  });
+  app.post('/api/notificacoes/ler-todas', logada, async (req) => {
+    await db.query(`update notificacoes set lida_em=now() where user_id=$1 and lida_em is null`, [req.user!.id]);
+    return { ok: true };
+  });
+  app.post<{ Params: { id: string } }>('/api/notificacoes/:id/ler', logada, async (req) => {
+    await db.query(`update notificacoes set lida_em=now() where id=$1 and user_id=$2`, [req.params.id, req.user!.id]);
+    return { ok: true };
+  });
   app.get('/api/beneficios', logada, async (req) => {
     const v = await valoresBeneficios(db);
     const r = await db.query<LinhaBeneficio>(`${SELECT_BENEFICIO} where x.visivel and x.status <> 'inativo' order by x.posicao, x.slug`);
