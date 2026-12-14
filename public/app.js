@@ -240,8 +240,8 @@ async function paginaInicio() {
     <section class="vip-card">
       <h2>Carteira digital</h2>
       <div class="vip-saldos">
-        <a href="/beneficios/carteira"><small>Saldo disponível</small><b class="vip-saldo">${h(brl(ind?.saldoCentavos || 0))}</b></a>
-        <a href="/beneficios/carteira"><small>Comissões pendentes</small><b class="vip-pendente">${h(brl(ind?.pendenteCentavos || 0))}</b></a>
+        <a href="/indicar"><small>Saldo disponível</small><b class="vip-saldo">${h(brl(ind?.saldoCentavos || 0))}</b></a>
+        <a href="/indicar"><small>Comissões pendentes</small><b class="vip-pendente">${h(brl(ind?.pendenteCentavos || 0))}</b></a>
       </div>
     </section>
     <section class="vip-card vip-fid">
@@ -576,7 +576,7 @@ async function paginaVip() {
   const cupons=meu.cupons?.length;
   const cards=[
    [I.pessoas,'Seja Influencer','Minhas indicações','/indicar','Ganhe R$ 10 por cada amiga que comprar pelo seu link.'],
-   [I.carteira,'Carteira digital',vip&&saldo!=null?brl(saldo):'Saldo e comissões','/beneficios/carteira','Acompanhe suas comissões e saque via Pix, sem valor mínimo.'],
+   [I.carteira,'Carteira digital',vip&&saldo!=null?brl(saldo):'Saldo e comissões','/indicar','Acompanhe suas comissões e saque via Pix, sem valor mínimo.'],
    [I.selo,'Cartão fidelidade',vip?`${meu.selos||0} de ${meu.selosNecessarios||10} coroinhas`:'Minhas coroinhas','/beneficios/fidelidade','Cada pedido vale uma coroinha. Complete 10 e ganhe 50% de desconto.'],
    [I.presente,'Sorteios mensais','Minhas participações','/beneficios/sorteios','Concorra a um cabelo todo mês sendo VIP.'],
    [icoPorcento,'Meus descontos','Economize nas compras','/catalogo','R$ 10 de desconto em cada pedido de cabelo.'],
