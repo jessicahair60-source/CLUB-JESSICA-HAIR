@@ -212,7 +212,7 @@ describe('mensagens humanizadas por categoria', () => {
   it('transportadora genérica volta na resposta quando o serviço não é dos Correios', async () => {
     const falso = (async (_url: string, init: RequestInit) => {
       const corpo = JSON.parse(String(init.body));
-      const eventos = corpo.ShippingServiceCode === 'JADLOG'
+      const eventos = corpo.ShippingServiceCode === 'F_3'
         ? [{ EventDateTime: '10/12/2026 14:30', EventLocation: 'São Paulo - SP', EventDescription: 'Etiqueta emitida' }]
         : [];
       return new Response(JSON.stringify({ TrackingEvents: eventos, ServiceDescrition: 'Expresso' }), { status: 200 });
@@ -226,31 +226,23 @@ describe('mensagens humanizadas por categoria', () => {
   });
 });
 
-describe('rastreio Jadlog (serviço fora do .env)', () => {
-  it('descobre os serviços da loja na Frenet e rastreia pela Jadlog', async () => {
-    const { limparCacheServicosLoja } = await import('../src/frenet.js');
-    limparCacheServicosLoja();
+describe('rastreio Jadlog e Correios (só essas duas por enquanto)', () => {
+  it('só Jadlog e Correios: código numérico não tenta Correios nem serviços descobertos', async () => {
     const tentados: string[] = [];
     const falso = (async (url: string, init: RequestInit) => {
       if (String(url).endsWith('/shipping/info')) {
-        return new Response(JSON.stringify({ ShippingSeviceAvailableArray: [{ ServiceCode: '03298', Carrier: 'Correios' }, { ServiceCode: 'JAD1', Carrier: 'Jadlog' }] }), { status: 200 });
+        return new Response(JSON.stringify({ ShippingSeviceAvailableArray: [{ ServiceCode: 'JAD1', Carrier: 'Jadlog' }, { ServiceCode: 'LOG1', Carrier: 'Loggi' }] }), { status: 200 });
       }
       const corpo = JSON.parse(String(init.body));
       tentados.push(corpo.ShippingServiceCode);
-      const eventos = corpo.ShippingServiceCode === 'JAD1'
-        ? [{ EventDateTime: '10/12/2026 14:30', EventLocation: 'Contagem - MG', EventDescription: 'Em transferência' }]
-        : [];
-      return new Response(JSON.stringify({ TrackingEvents: eventos, ServiceDescrition: 'Jadlog .Package' }), { status: 200 });
+      return new Response(JSON.stringify({ TrackingEvents: [] }), { status: 200 });
     }) as unknown as typeof fetch;
-    const app = await montar('tok', falso, '03298,03220');
-    const r = await app.inject({ url: '/api/rastreio/07565501226784', headers: await cliente(app) });
-    const j = r.json();
-    expect(j.encontrado).toBe(true);
-    expect(j.transportadora).toBe('transportadora');
-    // Código numérico tenta Jadlog (F_3) primeiro e os serviços conhecidos antes dos descobertos.
-    expect(tentados[0]).toBe('F_3');
-    expect(tentados).toContain('JAD1');
-    expect(tentados[tentados.length - 1]).toBe('JAD1');
+    const app = await montar('tok', falso, '03298,03220,04510,04014');
+    const r = await app.inject({ url: '/api/rastreio/641886179', headers: await cliente(app) });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ encontrado: false, eventos: [] });
+    // Só a Jadlog (F_3): nada de Correios, nada de descoberta de outros serviços.
+    expect(tentados).toEqual(['F_3']);
   });
 
   it('código Jadlog de 9 dígitos (o que a loja usa) é reconhecido via F_3, mesmo sem /shipping/info', async () => {

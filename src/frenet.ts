@@ -261,13 +261,15 @@ export function limparCacheServicosLoja() { cacheServicosLoja = null; }
  */
 export const SERVICOS_TRANSPORTADORAS = ['F_3', '04227'] as const;
 
-/** Ordem de tentativa: código numérico (Jadlog 9/14 dígitos) tenta Jadlog primeiro; Correios mantém a ordem do .env. */
+/**
+ * Ordem de tentativa, só Jadlog e Correios:
+ * - código numérico (Jadlog 9/14 dígitos): só Jadlog (F_3), nunca os Correios;
+ * - demais códigos: só os serviços dos Correios do .env (+ 04227).
+ */
 export function ordemServicos(codigo: string, servicosEnv: string[]): string[] {
-  const numerico = /^\d+$/.test(codigo);
-  const lista = numerico
-    ? ['F_3', ...servicosEnv, ...SERVICOS_TRANSPORTADORAS]
-    : [...servicosEnv, ...SERVICOS_TRANSPORTADORAS];
-  return [...new Set(lista.map((s) => s.trim()).filter(Boolean))];
+  if (/^\d+$/.test(codigo)) return ['F_3'];
+  const lista = [...servicosEnv, '04227'].map((s) => s.trim()).filter((s) => SERVICOS_CORREIOS.has(s));
+  return [...new Set(lista)];
 }
 
 
@@ -282,11 +284,23 @@ export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch
     const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '\n')
       .split('\n').map((x) => x.replace(/&amp;/g, '&').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d)).replace(/&amp;/g, '&').trim()).filter(Boolean);
     const eventos: EventoRastreio[] = [];
-    for (let i = 0; i < texto.length - 2; i++) {
+    const jaViu = new Set<string>();
+    const adicionar = (descricao: string, data: string, local: string) => {
+      const chave = `${descricao}|${data}|${local}`;
+      if (!descricao || jaViu.has(chave)) return;
+      jaViu.add(chave);
+      eventos.push({ data, local, descricao, categoria: classificarEventoDetalhado(descricao) ?? 'desconhecido' as CategoriaRastreio });
+    };
+    for (let i = 0; i < texto.length; i++) {
+      const linha = texto[i] || '';
+      // Formato em linhas separadas: descrição / data / "- local".
       if (/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}(:\d{2})?$/.test(texto[i + 1] || '') && /^- /.test(texto[i + 2] || '')) {
-        const descricao = texto[i] || '';
-        eventos.push({ data: texto[i + 1] || '', local: (texto[i + 2] || '').replace(/^- /, ''), descricao, categoria: classificarEventoDetalhado(descricao) ?? 'desconhecido' as CategoriaRastreio });
+        adicionar(linha, texto[i + 1] || '', (texto[i + 2] || '').replace(/^- /, ''));
+        continue;
       }
+      // Formato numa linha só, como a página exibe: "ENTRADA — 11/12/2026 10:23:20 - CO SERRA 01".
+      const junto = linha.match(/^(.+?)\s*[—–-]\s*(\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}(?::\d{2})?)\s*-\s*(.+)$/);
+      if (junto) adicionar((junto[1] || '').trim(), junto[2] || '', (junto[3] || '').trim());
     }
     const uteis = eventos.filter((e, idx) => !(e.descricao.toUpperCase().includes('MOVIMENTAÇÃO INTERNA') && eventos.slice(0, idx).some((a) => a.local === e.local && a.descricao.toUpperCase().includes('MOVIMENTAÇÃO INTERNA'))));
     if (!uteis.length) return null;
@@ -299,22 +313,12 @@ export async function rastrearFrenet(
   codigo: string,
   opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number },
 ): Promise<ResultadoRastreio> {
+  // Código Jadlog: a página pública reconhece o que a API não devolve. Uma vez só,
+  // sem repetir no fim — repetir dobrava o tempo de espera da cliente.
   if (/^\d{9,14}$/.test(codigo)) { const pg = await rastrearPaginaFrenet(codigo, opts); if (pg) return pg; }
-  const principais = ordemServicos(codigo, opts.servicos);
-  let primeira: ResultadoRastreio | null = null;
-  try { primeira = await rastrearComServicos(codigo, principais, opts); } catch { /* tenta os extras antes de desistir */ }
-  if (primeira?.encontrado) return primeira;
-  // Complemento: demais serviços da loja descobertos na Frenet.
-  const extras = (await servicosDaLoja(opts)).filter((s) => !principais.includes(s));
-  if (extras.length) {
-    const segunda = await rastrearComServicos(codigo, extras, opts).catch(() => null);
-    if (segunda?.encontrado) return segunda;
-    if (segunda && !primeira) return segunda;
-  }
-  const pagina = await rastrearPaginaFrenet(codigo, opts);
-  if (pagina) return pagina;
-  if (primeira) return primeira;
-  throw new Error('frenet_indisponivel');
+  // Só Jadlog e Correios por enquanto: nada de descobrir e tentar todos os
+  // serviços da loja um por um (era isso que deixava a busca carregando sem fim).
+  return rastrearComServicos(codigo, ordemServicos(codigo, opts.servicos), opts);
 }
 
 async function rastrearComServicos(
