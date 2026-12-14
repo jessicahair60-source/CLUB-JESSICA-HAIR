@@ -213,8 +213,8 @@ async function registrarPedido(t: Db, p: PedidoLoja, comissao: number, dias: num
   // Só conta compra a partir de 13/12/2026 (decisão da Jessica em 13/12/2026, no lançamento do Clube):
   // pedido pago antes dessa data NÃO marca coroinha, mesmo se o sync trouxer depois.
   const FIDELIDADE_DESDE = new Date('2026-12-13T00:00:00-03:00');
-  const pagoEm = p.pagoEm ? new Date(p.pagoEm) : new Date();
-  if (status === 'pago' && dona && pagoEm >= FIDELIDADE_DESDE) {
+  const pagoEmFidelidade = p.pagoEm ? new Date(p.pagoEm) : new Date();
+  if (status === 'pago' && dona && pagoEmFidelidade >= FIDELIDADE_DESDE) {
     const vipDona = await t.query(`select 1 from subscriptions where user_id=$1 and status in ('ativa','cancelada') and current_period_end > now()`, [dona.id]);
     if (vipDona.rows.length) {
       let ciclo = (await t.query<{ id: string }>(`select id from loyalty_cycles where user_id=$1 and completed_at is null`, [dona.id])).rows[0];
