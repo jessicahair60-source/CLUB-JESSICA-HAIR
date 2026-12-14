@@ -223,7 +223,7 @@ async function paginaInicio() {
   const rapido = `
     <section class="pm-bloco">
       <h2 class="pm-h2">Acesso rápido</h2>
-      <p class="pm-sub">Disponível para todas as clientes.</p>
+      
       <nav class="pm-rapido" aria-label="Acesso rápido">
         <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
         <a href="/manual"><span class="pm-ic">${I.livro}</span><strong>Manual de cuidados</strong></a>
@@ -233,7 +233,7 @@ async function paginaInicio() {
   const instalar = instalado() ? '' : `
     <a class="pm-instalar" href="/instalar" id="pm-instalar">
       <span class="pm-ic">${icoCelular}</span>
-      <span class="pm-instalar-txt"><strong>Tenha a Jessica Hair sempre com você</strong><small>Instale nosso aplicativo e acesse suas vantagens com facilidade.</small></span>
+      <span class="pm-instalar-txt"><strong>Instale o aplicativo</strong><small>Pra receber nossos avisos.</small></span>
       <span class="pm-instalar-btn">Instalar aplicativo</span>
     </a>`;
   const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
@@ -249,32 +249,31 @@ async function paginaInicio() {
       <div class="pm-fid">
         <div class="pm-fid-topo"><span>Cartão fidelidade</span>${fidBreve(c) || `<b>${selos} de ${n} kits</b>`}</div>
         <div class="pm-coroas" aria-label="${selos} de ${n} kits">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-        ${c.fidelidadeAtiva === false ? '' : `<p>${selos >= n ? `Cartão completo! Seu próximo kit sai com ${pct}% de desconto.` : `Faltam ${n - selos} kits para ganhar ${pct}% de desconto.`}</p>`}
+        ${c.fidelidadeAtiva === false ? '' : `<p>${selos >= n ? `Cartão completo! ${pct}% de desconto liberado.` : `Faltam ${n - selos} pra ganhar ${pct}% de desconto.`}</p>`}
       </div>
     </section>
     <section class="pm-bloco">
       <h2 class="pm-h2">Minhas vantagens</h2>
       <div class="pm-lista">
-        ${item(I.etiqueta, 'Cupons disponíveis', 'Seus cupons exclusivos de assinante.', '/beneficios/cupons')}
-        ${item(I.pessoas, 'Minhas indicações', 'Seu link e as comissões das amigas.', '/beneficios/influencer')}
-        ${item(I.coroa, 'Ofertas exclusivas', 'Preços e promoções do clube.', '/beneficios/descontos')}
-        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(I.etiqueta, 'Cupons', 'Seus cupons VIP.', '/beneficios/cupons')}
+        ${item(I.pessoas, 'Indique e ganhe', 'R$ 10 por amiga.', '/beneficios/influencer')}
+        ${item(I.coroa, 'Ofertas VIP', 'Preços só pra VIP.', '/beneficios/descontos')}
+        ${item(I.presente, 'Sorteios', 'Prêmios do Clube.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
     ${rapido}` : `
     ${carrossel}
     ${rapido}
     <section class="pm-bloco">
-      <h2 class="pm-h2">Conheça as vantagens de ser VIP</h2>
-      <p class="pm-sub">Benefícios exclusivos para nossas assinantes.</p>
+      <h2 class="pm-h2">Vantagens VIP</h2>
       <div class="pm-lista">
-        ${item(icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos.', '/beneficios/descontos')}
-        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} kits participantes e ganhe ${pct}% de desconto, conforme as regras do programa.`, '/beneficios/fidelidade', fidBreve(c))}
-        ${item(I.pessoas, 'Indique e ganhe', 'Seja uma influencer Jessica Hair e receba comissões pelas suas indicações.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/beneficios/carteira')}
-        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/beneficios/cupons')}
-        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/beneficios/descontos')}
-        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(icoPorcento, 'Desconto em todo pedido', 'R$ 10 a menos em cada cabelo.', '/beneficios/descontos')}
+        ${item(I.selo, 'Cartão fidelidade', `${n} pedidos = ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
+        ${item(I.pessoas, 'Indique e ganhe', 'R$ 10 por amiga que comprar.', '/beneficios/influencer')}
+        ${item(I.carteira, 'Carteira digital', 'Seu dinheiro, saque no Pix.', '/beneficios/carteira')}
+        ${item(I.etiqueta, 'Cupons exclusivos', 'Só pra VIP.', '/beneficios/cupons')}
+        ${item(I.coroa, 'Ofertas VIP', 'Preços só pra VIP.', '/beneficios/descontos')}
+        ${item(I.presente, 'Sorteios', 'Prêmios do Clube.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
       ${blocoConversao(c)}
     </section>`;
@@ -287,7 +286,7 @@ async function paginaInicio() {
     </header>
     <section class="pm-ola">
       <h1>Olá, ${primeiroNome}!</h1>
-      <p>Que bom ter você por aqui!</p>
+      
     </section>
     ${corpo}
     ${instalar}
@@ -475,10 +474,10 @@ function blocoConversao(c) {
     </div>
     <div class="conv-travado">
       <p><strong>Entre hoje por apenas ${h(brl(preco))}/mês.</strong> Indicando 2 amigas você já recebe ${h(brl(com * 2))} — a assinatura se paga e ainda sobra dinheiro.</p>
-      <p>E você fica com <strong>todos os benefícios</strong>: desconto em cada cabelo, cartão fidelidade, sorteios, cupons exclusivos e dinheiro indicando amigas.</p>
+      <p>Com <strong>todos os benefícios</strong> acima.</p>
     </div>
     <a class="pm-btn" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">Entrar hoje por ${h(brl(preco))}/mês</a>
-    <p class="conv-nota">Cancele quando quiser, sem multa. No pagamento, use o <strong>mesmo WhatsApp</strong> do aplicativo para liberar automaticamente.</p>
+    <p class="conv-nota">Cancele quando quiser. Use o <strong>mesmo WhatsApp</strong> do aplicativo.</p>
   </section>`;
 }
 const CHAMADAS = {
