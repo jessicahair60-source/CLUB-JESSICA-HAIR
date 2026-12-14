@@ -259,20 +259,26 @@ async function paginaInicio() {
         <a href="/beneficios/sorteios"><span class="pm-ic pm-ic-ouro">${I.presente}</span><strong>Sorteio mensal</strong></a>
       </nav>
     </section>` : `
-    ${carrossel}
-    ${ultima && ver!=='visitante' ? `<section class="pm-bloco"><h2 class="pm-h2">Sua última compra</h2><a class="pm-item" href="/pedidos"><span class="pm-ic">${I.caixa}</span><span class="pm-txt"><strong>Pedido #${h(ultima.numero)} · ${h(brl(ultima.totalCentavos))}</strong><small>${h(new Date(ultima.data).toLocaleDateString('pt-BR'))} · toque para acompanhar</small></span><span class="pm-seta">${I.seta}</span></a></section>` : ''}
-    ${rapido}
+    <section class="pm-bloco"><h2 class="pm-h2">SERVIÇOS GRATUITOS</h2><p class="pm-sub">Disponíveis para todas as nossas clientes.</p>
+      <nav class="pm-rapido vip-rapido">
+        <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
+        <a href="/manual"><span class="pm-ic">${I.livro}</span><strong>Manual de cuidados</strong></a>
+        <a href="/suporte"><span class="pm-ic">${I.suporte}</span><strong>Atendimento</strong></a>
+        <a href="/catalogo"><span class="pm-ic">${I.sacola}</span><strong>Comprar cabelos</strong></a>
+      </nav></section>
     <section class="pm-bloco">
-      <h2 class="pm-h2">Vantagens VIP</h2>
+      <p class="vip-selo">${coroaCheia}</p><h2 class="pm-h2">QUER SER VIP?</h2><p class="pm-sub">Faça parte do nosso clube e aproveite várias vantagens exclusivas!</p>
       <div class="pm-lista">
-        ${item(I.pessoas, 'Seja Influencer Jessica Hair', 'Ganhe R$ 10 por pedido realizado através da sua indicação. Com apenas duas indicações que viram compras, você já paga sua assinatura e ainda ganha dinheiro.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/indicar')}
-        ${item(I.selo, 'Cartão fidelidade', `Cada pedido vale uma coroinha! Complete ${n} coroinhas e ganhe ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
-        ${item(icoPorcento, 'Meu cupom VIP', 'R$ 10 OFF — Ganhe R$ 10 de desconto em cada pedido elegível, sem limite mensal.', '/cupons')}
-        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços diferenciados e promoções exclusivas para assinantes.', '/beneficios/descontos')}
-        ${item(I.presente, 'Sorteios mensais', 'Todo mês, concorra a um cabelo lindo da Jessica Hair. Sorteio exclusivo para membros VIP com assinatura ativa.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(icoPorcento,'Desconto em cada pedido','Economize em suas compras, sem limite mensal.','/cupons')}
+        ${item(I.pessoas,'Indique e ganhe dinheiro','Compartilhe seu link e ganhe dinheiro com as compras das suas amigas.','/indicar')}
+        ${item(I.selo,'Seu último cabelo pela metade do preço','Complete seu cartão fidelidade e ganhe 50% de desconto.','/beneficios/fidelidade')}
+        ${item(I.presente,'Sorteios todos os meses','Concorra a um lindo cabelo Jessica Hair.','/beneficios/sorteios')}
+        ${item(I.carteira,'Dinheiro direto no seu Pix','Saque o dinheiro das suas indicações, sem valor mínimo.','/indicar')}
+        ${item(I.coroa,'Ofertas exclusivas','Aproveite promoções especiais só para quem é VIP.','/catalogo')}
       </div>
-      ${blocoConversao(c)}
+      <section class="assinatura-vip"><p>Tudo isso por apenas</p><p class="assinatura-preco">R$ 14,90<small>/mês</small></p>
+      <a class="assinatura-btn" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">QUERO SER VIP</a>
+      <p><a href="#" id="ver-video">Assista ao vídeo e saiba mais</a></p></section>
     </section>`;
 
   app.innerHTML = `
