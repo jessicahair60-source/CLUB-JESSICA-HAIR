@@ -610,31 +610,18 @@ async function paginaVip() {
   const nao = '<span class="jv-nao" aria-label="Não incluído">—</span>';
   app.innerHTML = `
     <section class="jv-hero">
-      <button type="button" class="jv-banner" data-rolar="vip-assinar" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. Quero ser VIP">
+      <a class="jv-banner" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener" aria-label="Clube VIP Jessica Hair por apenas ${preco} por mês. Quero ser VIP">
         <img src="/inicio/banner-seja-vip.webp" width="1080" height="1182" alt="" fetchpriority="high" decoding="async">
-      </button>
-      
+      </a>
     </section>
-
-    <section class="jc-bloco">
-      <h2 class="jc-h2">Ser VIP tem suas vantagens!</h2>
-      <p class="jc-desc">Por ${preco}/mês você ganha tudo isso:</p>
-      <div class="jv-ben">
-        ${BEN.map(([ic, t, d, href]) => {
-          const miolo = `<span class="jv-ben-ic">${ic}</span><strong>${t}</strong>${t === 'Cartão fidelidade' ? fidBreve(c) : ''}<small>${d}</small>`;
-          return `<a class="jv-ben-card" href="${href}">${miolo}</a>`;
-        }).join('')}
-      </div>
-    </section>
-
-${B.economia}
 
     ${blocoConversao(c)}
-    <section class="jc-bloco jv-assinar" id="vip-assinar">
-      <h2 class="jc-h2">${vip ? 'Você faz parte do Clube VIP' : 'Faça parte do Clube VIP'}</h2>
-      <p class="jv-valor">${preco}<span>/mês</span></p>
-      <p class="jc-desc">Economize nas suas compras e aproveite vantagens exclusivas durante todo o mês.</p>
-      <div id="vip-acao"></div>
+
+    <section class="jc-bloco">
+      <h2 class="jc-h2">Tudo que você ganha sendo VIP</h2>
+      <nav class="jv-gratis" aria-label="Benefícios VIP">
+        ${BEN.map(([ic, t, d, href]) => `<a href="${href}"><span class="jv-g-ic">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="jv-seta">${I.seta}</span></a>`).join('')}
+      </nav>
     </section>
 
     <section class="jc-bloco">
@@ -653,6 +640,7 @@ ${B.economia}
       </details>
     </section>` : ''}`;
   const alvo = $('#vip-acao');
+  if (!alvo) return;
   if (vip) {
     alvo.innerHTML = `<a class="jc-btn jc-btn-vip" href="/catalogo">Comprar com desconto</a>`;
     return;
