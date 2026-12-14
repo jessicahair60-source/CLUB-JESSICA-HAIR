@@ -2700,3 +2700,8 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .primeira-vez span{margin-top:6px;line-height:1.55;font-size:14.5px}
 .primeira-vez em{text-align:center;margin-top:16px;font-size:15px;letter-spacing:0}
 .video-boas-vindas{width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;border:1px solid #F3E4EB;box-shadow:0 6px 18px -12px rgba(150,20,80,.35);background:#000}
+.video-flutuante-fundo{position:fixed;inset:0;z-index:200;background:rgba(40,8,25,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.video-flutuante{position:relative;width:min(92vw,400px);background:#fff;border-radius:22px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.video-flutuante video{width:100%;max-height:62vh;display:block;border-radius:16px;background:#000}
+.video-flutuante-x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border:0;border-radius:50%;background:#A83968;color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);z-index:2}
+.video-flutuante-btn{display:block;text-align:center;margin-top:12px;background:#A83968;color:#fff;font-weight:800;font-size:16px;padding:15px;border-radius:14px;text-decoration:none}
