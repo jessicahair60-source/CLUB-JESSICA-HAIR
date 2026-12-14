@@ -328,8 +328,8 @@ async function rastrearComServicos(
 ): Promise<ResultadoRastreio> {
   const f = opts.fetch ?? fetch;
   const base = (opts.url ?? 'https://api.frenet.com.br').replace(/\/$/, '');
-  let falhas = 0;
-  for (const servico of servicos) {
+  // Serviços consultados ao mesmo tempo: a resposta sai em até 4 s, não na soma de todos.
+  const consultar = async (servico: string): Promise<ResultadoRastreio | null | 'falha'> => {
     let r: Response;
     try {
       r = await f(`${base}/tracking/trackinginfo`, {
@@ -338,8 +338,8 @@ async function rastrearComServicos(
         body: JSON.stringify({ ShippingServiceCode: servico, TrackingNumber: codigo }),
         signal: AbortSignal.timeout(opts.timeoutMs ?? 4000),
       });
-    } catch { falhas++; continue; }
-    if (!r.ok) { falhas++; continue; }
+    } catch { return 'falha'; }
+    if (!r.ok) return 'falha';
     const j = (await r.json().catch(() => ({}))) as TrackingResponse;
     const eventos = ordenarEventos((j.TrackingEvents ?? [])
       .filter((e) => e && (e.EventDescription || e.EventDateTime))
@@ -367,7 +367,12 @@ async function rastrearComServicos(
         ultimaAtualizacao: eventos[0]?.data || undefined,
       };
     }
-  }
+    return null;
+  };
+  const resultados = await Promise.all(servicos.map(consultar));
+  const achado = resultados.find((x): x is ResultadoRastreio => !!x && x !== 'falha');
+  if (achado) return achado;
+  const falhas = resultados.filter((x) => x === 'falha').length;
   if (falhas === servicos.length) throw new Error('frenet_indisponivel');
   return {
     encontrado: false,

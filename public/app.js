@@ -55,7 +55,7 @@ async function api(path, opts = {}) {
   if (opts.form) init.body = opts.form;
   else if (opts.body !== undefined) { init.body = JSON.stringify(opts.body); init.headers['content-type'] = 'application/json'; }
   let res;
-  try { res = await fetch(path, {...init, signal: AbortSignal.timeout(20000)}); } catch (err) {
+  try { res = await fetch(path, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { ...init, signal: AbortSignal.timeout(20000) } : init); } catch (err) {
     // Demorou demais não é falta de internet: avisa como indisponível (status 504),
     // pra tela de rastreio mostrar o aviso certo em vez de culpar a conexão dela.
     if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) { const e = new Error('A busca demorou demais. Tente de novo em alguns minutos.'); e.status = 504; throw e; }
