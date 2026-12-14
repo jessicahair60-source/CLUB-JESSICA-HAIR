@@ -2829,3 +2829,10 @@ body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px +
 .pm-coroas span{width:34px!important;height:34px!important}
 .pm-coroas svg{width:20px!important;height:20px!important}
 .pm-fid p{font-size:15px;font-weight:600;color:#99385F}
+
+.pm-fid{padding:22px!important;border-width:3px}
+.pm-fid-topo{font-size:20px!important}
+.pm-coroas{gap:8px!important;margin:14px 0}
+.pm-coroas span{width:42px!important;height:42px!important}
+.pm-coroas svg{width:26px!important;height:26px!important}
+.pm-fid p{font-size:18px}
