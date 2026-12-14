@@ -98,14 +98,22 @@ function telaResumo(r) {
   if (!r) { main.innerHTML = '<div class="vazio" style="margin-top:24px">Não foi possível carregar o resumo.</div>'; return; }
   main.innerHTML = `
     <h1 class="pagina-titulo">Olá, ${h(EU.name.split(' ')[0])}!</h1>
+    <h2 class="secao-titulo">Clientes do Clube</h2>
+    <div class="numeros">
+      <a class="numero" href="#clientes" style="text-decoration:none"><b>${r.clientes ?? '—'}</b><span>Clientes cadastradas</span></a>
+      <div class="numero"><b>${r.clientesHoje ?? '—'}</b><span>Entraram hoje</span></div>
+      <div class="numero"><b>${r.assinantesAtivas}</b><span>VIP ativas</span></div>
+      <div class="numero"><b>${r.instalaram ?? '—'}</b><span>Instalaram o app</span></div>
+      <div class="numero"><b>${r.comNotificacoes ?? '—'}</b><span>Com notificações</span></div>
+    </div>
+    <h2 class="secao-titulo" style="margin-top:22px">Atendimento e conteúdo</h2>
     <div class="numeros">
       <a class="numero" href="#chamados" style="text-decoration:none"><b>${r.chamadosAbertos}</b><span>Chamados aguardando</span></a>
       <div class="numero"><b>${r.chamadosHoje}</b><span>Chamados nas últimas 24h</span></div>
       <div class="numero"><b>${r.artigosPublicados}</b><span>Conteúdos publicados no manual</span></div>
       <div class="numero"><b>${r.interessadasVip}</b><span>Interessadas no VIP</span></div>
-      <div class="numero"><b>${r.assinantesAtivas}</b><span>Assinantes VIP ativas</span></div>
     </div>
-    <p style="color:var(--texto-suave);font-size:14px;margin-top:20px">Assinaturas, carteiras, indicações e cartões fidelidade aparecem aqui quando o pagamento for ligado (etapas 2 e 3).</p>`;
+    <p style="color:var(--texto-suave);font-size:14px;margin-top:20px">Toque em Clientes cadastradas pra ver quem entrou, quem é VIP e quais telas cada uma acessou.</p>`;
 }
 
 // ───── Chamados ─────

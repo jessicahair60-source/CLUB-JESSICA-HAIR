@@ -125,6 +125,10 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
       interessadasVip: await q('select count(*)::text n from vip_waitlist'),
       artigosPublicados: await q(`select count(*)::text n from manual_articles where status = 'publicado'`),
       assinantesAtivas: await countActiveVip(db),
+      clientes: Number((await db.query(`select count(*)::int n from users where role='cliente' and deleted_at is null`)).rows[0].n),
+      clientesHoje: Number((await db.query(`select count(*)::int n from users where role='cliente' and deleted_at is null and created_at >= date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'`)).rows[0].n),
+      instalaram: Number((await db.query(`select count(*)::int n from users where role='cliente' and deleted_at is null and app_instalado_em is not null`)).rows[0].n),
+      comNotificacoes: Number((await db.query(`select count(distinct user_id)::int n from push_subscriptions`)).rows[0].n),
     };
   });
 
