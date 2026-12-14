@@ -63,6 +63,7 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
       // A assinatura só abre quando um provedor de pagamento estiver configurado (etapa 2).
       subscriptionsOpen: Boolean(env.KIWIFY_CHECKOUT_URL),
       checkoutUrl: env.KIWIFY_CHECKOUT_URL || null,
+      vipAssinantes: Number((await db.query<{ n: string }>(`select count(distinct user_id)::text n from subscriptions where status='ativa' and current_period_end > now()`)).rows[0]?.n || 0),
     };
   });
 

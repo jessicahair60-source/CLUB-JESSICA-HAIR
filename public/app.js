@@ -276,7 +276,7 @@ async function paginaInicio() {
         ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/beneficios/descontos')}
         ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
-      <a class="pm-btn" href="/vip">Quero ser VIP por ${preco}/mês</a>
+      ${blocoConversao(c)}
     </section>`;
 
   app.innerHTML = `
@@ -460,12 +460,34 @@ function chamadaVip(c, titulo, texto) {
       <span class="cv-btn">Ser VIP ${I.seta}</span>
     </a>`;
 }
+function blocoConversao(c) {
+  const preco = c.vipPriceCents || 1490, desc = c.vipDiscountCents || 1000, com = c.referralCommissionCents || 1000;
+  const meta = c.raffleGoal || 50, assinantes = c.vipAssinantes || 0, faltam = Math.max(meta - assinantes, 0);
+  return `<section class="pm-bloco conv-bloco">
+    <h2 class="pm-h2">A assinatura que se paga</h2>
+    <div class="conv-conta">
+      <p><strong>${h(brl(desc))}</strong><span>de desconto em cada cabelo</span></p>
+      <p><strong>${h(brl(com))}</strong><span>por amiga que comprar pelo seu link</span></p>
+      <p><strong>${h(brl(preco))}/mês</strong><span>indicando 2 amigas, já sobra dinheiro</span></p>
+    </div>
+    <div class="conv-travado">
+      <p>🔒 Seu cupom VIP, seu cartão fidelidade e sua carteira de comissões estão esperando você virar VIP.</p>
+      ${faltam > 0 ? `<p><strong>Faltam ${faltam} assinantes</strong> para fechar o primeiro sorteio VIP. Quem entrar agora já participa.</p>` : '<p>O sorteio VIP já está valendo para assinantes.</p>'}
+      ${assinantes > 0 ? `<p>Já são <strong>${assinantes} VIP${assinantes > 1 ? 's' : ''}</strong> no Clube.</p>` : ''}
+    </div>
+    <a class="pm-btn" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">Quero ser VIP por ${h(brl(preco))}/mês</a>
+    <p class="conv-nota">Cancele quando quiser, sem multa. No pagamento, use o <strong>mesmo WhatsApp</strong> do aplicativo para liberar automaticamente.</p>
+  </section>`;
+}
 const CHAMADAS = {
   '/manual': ['Cuide do cabelo e economize', 'VIP paga menos em cada kit e ganha dinheiro indicando amigas.'],
   '/suporte': ['Já pensou em pagar menos no próximo cabelo?', 'Seja VIP e ganhe desconto todo mês.'],
   '/pedidos': ['Suas próximas compras podem sair mais baratas', 'Com o VIP você ganha desconto e um selo a cada compra.'],
   '/perguntas': ['Quer vantagens exclusivas?', 'Desconto, sorteio mensal e dinheiro por indicação.'],
   '/catalogo': ['Clientes VIP pagam menos aqui', 'Assine e use seu desconto nesses produtos.'],
+  '/rastreio': ['Seu próximo cabelo pode sair mais barato', 'VIP tem desconto, fidelidade e ganha indicando amigas.'],
+  '/cupons': ['Seu cupom VIP está travado', 'Assine e libere seu desconto em todo pedido.'],
+  '/indicar': ['Ganhe dinheiro indicando amigas', 'VIP recebe comissão por cada compra pelo seu link.'],
 };
 
 // Blocos do Clube VIP usados no início e na página do clube (mesmos valores do painel).
@@ -608,6 +630,7 @@ async function paginaVip() {
 
 ${B.economia}
 
+    ${blocoConversao(c)}
     <section class="jc-bloco jv-assinar" id="vip-assinar">
       <h2 class="jc-h2">${vip ? 'Você faz parte do Clube VIP' : 'Faça parte do Clube VIP'}</h2>
       <p class="jv-valor">${preco}<span>/mês</span></p>

@@ -2705,3 +2705,11 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .video-flutuante video{width:100%;max-height:62vh;display:block;border-radius:16px;background:#000}
 .video-flutuante-x{position:absolute;top:-14px;right:-14px;width:40px;height:40px;border:0;border-radius:50%;background:#A83968;color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);z-index:2}
 .video-flutuante-btn{display:block;text-align:center;margin-top:12px;background:#A83968;color:#fff;font-weight:800;font-size:16px;padding:15px;border-radius:14px;text-decoration:none}
+.conv-conta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.conv-conta p{background:#FFF0F4;border:1px solid #F3D9E4;border-radius:14px;padding:12px 8px;text-align:center;margin:0}
+.conv-conta strong{display:block;color:#8A0E45;font-size:16px}
+.conv-conta span{font-size:12px;color:#8C5A72;line-height:1.35;display:block;margin-top:4px}
+.conv-travado{background:#fff;border:1px dashed #D98FA8;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.conv-travado p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.conv-travado p:last-child{margin-bottom:0}
+.conv-nota{text-align:center;color:#8C5A72;font-size:13px;line-height:1.5;margin:10px 0 0}
