@@ -236,7 +236,6 @@ async function paginaInicio() {
   const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
 
   const corpo = vip ? `
-    ${carrossel}
     <section class="pm-painel">
       <div class="pm-painel-topo"><span class="pm-selo">${coroaCheia} Membro VIP</span><a href="/beneficios">Meus benefícios ${I.seta}</a></div>
       <div class="pm-painel-dados">
