@@ -233,7 +233,7 @@ async function paginaInicio() {
   const instalar = instalado() ? '' : `
     <a class="pm-instalar" href="/instalar" id="pm-instalar">
       <span class="pm-ic">${icoCelular}</span>
-      <span class="pm-instalar-txt"><strong>Instale o aplicativo</strong><small>Pra receber nossos avisos.</small></span>
+      <span class="pm-instalar-txt"><strong>Instale o aplicativo grátis</strong><small>Acesse direto pela tela do seu celular e receba nossos avisos.</small></span>
       <span class="pm-instalar-btn">Instalar aplicativo</span>
     </a>`;
   const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
@@ -464,21 +464,14 @@ function chamadaVip(c, titulo, texto) {
     </a>`;
 }
 function blocoConversao(c) {
-  const preco = c.vipPriceCents || 1490, desc = c.vipDiscountCents || 1000, com = c.referralCommissionCents || 1000;
-  const meta = c.raffleGoal || 50, assinantes = c.vipAssinantes || 0, faltam = Math.max(meta - assinantes, 0);
-  return `<section class="pm-bloco conv-bloco">
-    <h2 class="pm-h2">A assinatura que se paga</h2>
-    <div class="conv-conta">
-      <p><strong>${h(brl(desc))}</strong><span>de desconto em cada cabelo</span></p>
-      <p><strong>${h(brl(com))}</strong><span>por amiga que comprar pelo seu link</span></p>
-      <p><strong>${h(brl(preco))}/mês</strong><span>indicando 2 amigas, já sobra dinheiro</span></p>
-    </div>
-    <div class="conv-travado">
-      <p><strong>Entre hoje por apenas ${h(brl(preco))}/mês.</strong> Indicando 2 amigas você já recebe ${h(brl(com * 2))} — a assinatura se paga e ainda sobra dinheiro.</p>
-      <p>Com <strong>todos os benefícios</strong> acima.</p>
-    </div>
-    <a class="pm-btn" href="${h(c.checkoutUrl || '/vip')}" target="_blank" rel="noopener">Entrar hoje por ${h(brl(preco))}/mês</a>
-    <p class="conv-nota">Cancele quando quiser. Use o <strong>mesmo WhatsApp</strong> do aplicativo.</p>
+  const preco = c.vipPriceCents || 1490;
+  return `<section class="assinatura-vip">
+    <span class="assinatura-coroa">${I.coroa}</span>
+    <h2>Faça parte do Clube VIP</h2>
+    <p>Economize nas suas compras, ganhe dinheiro com indicações e aproveite todos os benefícios exclusivos.</p>
+    <p class="assinatura-preco">${h(brl(preco))}<small>/mês</small></p>
+    <a class="assinatura-btn" href="${h(c.checkoutUrl || 'https://pay.kiwify.com.br/fg5tGb3')}" target="_blank" rel="noopener">Quero ser VIP</a>
+    <p class="assinatura-nota">Sem fidelidade. Cancele quando quiser.</p>
   </section>`;
 }
 const CHAMADAS = {

@@ -2753,3 +2753,17 @@ body{background:#FCF3F7!important}
 .menu svg{width:24px!important;height:24px!important}
 .pm-topo{padding-top:env(safe-area-inset-top)!important}
 main#app{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!important}
+
+.assinatura-vip{margin:24px 16px;text-align:center;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px}
+.assinatura-coroa{color:#B99A55}
+.assinatura-coroa svg{width:32px;height:32px;stroke-width:1.5}
+.assinatura-vip h2{margin:0;font-size:22px;font-weight:600;color:#38282F}
+.assinatura-vip p{margin:0;font-size:15px;line-height:22px;color:#75666D;max-width:340px}
+.assinatura-preco{font-size:30px!important;font-weight:700;color:#38282F!important}
+.assinatura-preco small{font-size:15px;font-weight:400;color:#75666D}
+.assinatura-btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:340px;height:52px;border-radius:14px;background:#BFA16B;color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.assinatura-nota{font-size:13px!important}
+.pm-instalar{background:#fff!important;border-radius:16px!important;padding:14px!important}
+.pm-instalar strong{font-size:17px!important;font-weight:600!important;color:#38282F!important}
+.pm-instalar small{font-size:15px!important;color:#75666D!important}
+.h-rodape{font-size:12px}
