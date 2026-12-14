@@ -383,13 +383,19 @@ async function paginaBeneficio(slug) {
     const n = meu.selosNecessarios || c.loyaltyStampsRequired || 10;
     const pts = Math.min(meu.selos || 0, n);
     extra = `
-      <section class="bf-bloco">
-        <h2>Como funciona?</h2>
-        <div class="bf-cartao" aria-label="${pts} de ${n} pontos">
-          <div class="bf-cartao-topo"><span>Cartão fidelidade</span>${emBreve ? '<em class="bf-breve">Em breve</em>' : `<b>${pts} de ${n} pontos</b>`}</div>
-          <div class="bf-coroas">${Array.from({ length: n }, (_, i) => `<span class="${i < pts ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-          ${emBreve ? '' : `<p>${pts >= n ? 'Cartão completo!' : `Faltam ${n - pts} ${n - pts === 1 ? 'ponto' : 'pontos'}.`}</p>`}
+      <section class="fid-card">
+        <p class="fid-coroa">${coroaCheia}</p>
+        <h2>Cartão fidelidade VIP</h2>
+        <p class="fid-off">50% OFF</p>
+        <div class="fid-coroas">${Array.from({ length: n }, (_, i) => `<span class="${i < pts ? 'cheio' : ''}"><i>${coroaCheia}</i><small>${i+1}</small></span>`).join('')}</div>
+        <div class="vip-progresso"><i style="width:${Math.round(pts/n*100)}%"></i></div>
+        <p><b>${pts} de ${n} coroinhas</b></p>
+        <p>${pts>=n?'Parabéns, você conseguiu! Você completou seu cartão fidelidade. Sua recompensa está disponível! 50% DE DESCONTO':`Faltam apenas ${n-pts} coroinhas para conquistar sua recompensa!`}</p>
+        <div class="grupo-botoes">
+          <a class="botao botao-rosa" href="/catalogo">Comprar e acumular coroinhas</a>
+          ${pts>=n?'<a class="botao botao-ouro" href="/cupons">Resgatar minha recompensa</a>':'<button class="botao botao-claro" disabled>Resgatar minha recompensa</button>'}
         </div>
+        <details class="faq-item"><summary>Como funciona?</summary><div class="faq-resposta">Cada pedido elegível gera uma coroinha, independentemente da quantidade de kits adquiridos. Ao completar 10 coroinhas, você conquista 50% de desconto, conforme as condições do Clube.</div></details>
       </section>`;
   }
   const lista = b.comoFunciona.length > 1

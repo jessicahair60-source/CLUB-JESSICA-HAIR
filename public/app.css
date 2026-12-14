@@ -2876,3 +2876,14 @@ body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px +
 
 .numeros-cliente b{font-size:22px;font-weight:600;color:#38282F}
 .cartao.saque{border-radius:16px;padding:14px}
+
+.fid-card{background:#fff;border:1px solid #E8D9B8;border-radius:16px;padding:18px;margin:16px;text-align:center}
+.fid-coroa{color:#B99A55}.fid-coroa svg{width:36px;height:36px}
+.fid-card h2{font-size:18px;font-weight:600;color:#38282F}
+.fid-off{font-size:30px;font-weight:700;color:#B99A55;margin:6px 0 14px}
+.fid-coroas{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
+.fid-coroas span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fid-coroas i{width:44px;height:44px;border-radius:50%;background:#FCF3F7;color:#D8C49A;display:flex;align-items:center;justify-content:center;font-style:normal}
+.fid-coroas .cheio i{background:#B99A55;color:#fff}
+.fid-coroas svg{width:24px;height:24px}
+.fid-coroas small{font-size:12px;color:#75666D}

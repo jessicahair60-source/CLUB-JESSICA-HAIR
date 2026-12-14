@@ -3,7 +3,7 @@
  * - Dados (/api): sempre buscados na hora; nunca guardados (nada de informação velha ou pessoal no aparelho).
  * - Manual: o último conteúdo visto fica disponível sem internet.
  */
-const VERSAO = 'jh-v155';
+const VERSAO = 'jh-v156';
 const ESSENCIAIS = ['/', '/app.css', '/fontes.css', '/app.js', '/manifest.webmanifest', '/icones/icone-512.png',
   '/fontes/montserrat-latin-400-normal.woff2', '/fontes/montserrat-latin-600-normal.woff2', '/fontes/montserrat-latin-700-normal.woff2',
   '/fontes/montserrat-latin-800-normal.woff2', '/fontes/great-vibes-latin-400-normal.woff2', '/fontes/playfair-display-latin-700-normal.woff2'];
