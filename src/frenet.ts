@@ -239,7 +239,7 @@ export async function servicosDaLoja(opts: { token: string; url?: string; fetch?
     const r = await f(`${base}/shipping/info`, {
       method: 'GET',
       headers: { token: opts.token, accept: 'application/json' },
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 8000),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 4000),
     });
     if (!r.ok) return [];
     const j = (await r.json().catch(() => ({}))) as Record<string, unknown>;
@@ -276,7 +276,7 @@ export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch
   if (!/^\d{9,14}$/.test(codigo)) return null;
   const f = opts.fetch ?? fetch;
   try {
-    const r = await f(`https://rastreio.frenet.com.br/JAD/${codigo}`, { signal: AbortSignal.timeout(opts.timeoutMs ?? 10000) });
+    const r = await f(`https://rastreio.frenet.com.br/JAD/${codigo}`, { signal: AbortSignal.timeout(opts.timeoutMs ?? 6000) });
     if (!r.ok) return null;
     const html = await r.text();
     const texto = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '\n')
@@ -299,6 +299,7 @@ export async function rastrearFrenet(
   codigo: string,
   opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number },
 ): Promise<ResultadoRastreio> {
+  if (/^\d{9,14}$/.test(codigo)) { const pg = await rastrearPaginaFrenet(codigo, opts); if (pg) return pg; }
   const principais = ordemServicos(codigo, opts.servicos);
   let primeira: ResultadoRastreio | null = null;
   try { primeira = await rastrearComServicos(codigo, principais, opts); } catch { /* tenta os extras antes de desistir */ }
@@ -331,7 +332,7 @@ async function rastrearComServicos(
         method: 'POST',
         headers: { token: opts.token, 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ ShippingServiceCode: servico, TrackingNumber: codigo }),
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 8000),
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 4000),
       });
     } catch { falhas++; continue; }
     if (!r.ok) { falhas++; continue; }
