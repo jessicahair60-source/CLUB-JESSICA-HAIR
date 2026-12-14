@@ -2730,3 +2730,8 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .pm-h2{font-size:24px!important}
 
 .pm-lista .pm-item:first-child{border:2px solid #D81B6A!important;background:#FFF0F6!important}
+
+.pm-lista .pm-item{gap:16px!important;padding:18px 16px!important}
+.pm-lista .pm-ic{width:64px!important;height:64px!important;border-radius:20px!important;background:linear-gradient(145deg,#FFD6E8,#FFEDF5)!important;color:#C2106A!important;box-shadow:0 10px 22px -12px rgba(216,27,106,.55)!important}
+.pm-lista .pm-ic svg{width:34px!important;height:34px!important}
+.pm-lista .pm-item:first-child .pm-ic{background:linear-gradient(145deg,#D81B6A,#F06292)!important;color:#fff!important}
