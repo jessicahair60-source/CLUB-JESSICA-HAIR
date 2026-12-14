@@ -256,9 +256,9 @@ async function paginaInicio() {
       <h2 class="pm-h2">Minhas vantagens</h2>
       <div class="pm-lista">
         ${item(I.pessoas, 'Indique e ganhe dinheiro', 'Receba R$ 10 por cada amiga que comprar.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Seu dinheiro das indicações cai aqui e você saca no Pix.', '/beneficios/carteira')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix.', '/beneficios/carteira')}
         ${item(I.etiqueta, 'Cupons', 'Seus cupons VIP.', '/beneficios/cupons')}
-        ${item(I.coroa, 'Ofertas VIP', 'Preços e promoções exclusivas do clube.', '/beneficios/descontos')}
+        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços diferenciados e promoções exclusivas para assinantes.', '/beneficios/descontos')}
         ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
@@ -268,13 +268,13 @@ async function paginaInicio() {
     <section class="pm-bloco">
       <h2 class="pm-h2">Vantagens VIP</h2>
       <div class="pm-lista">
-        ${item(I.pessoas, 'Indique e ganhe dinheiro', 'Receba R$ 10 por cada amiga que comprar. Indicando 2, a assinatura se paga e ainda sobra.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Seu dinheiro das indicações cai aqui e você saca no Pix.', '/beneficios/carteira')}
-        ${item(I.selo, 'Cartão fidelidade', `Cada pedido seu marca uma coroinha. Completando ${n}, você ganha ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
-        ${item(icoPorcento, 'Descontos exclusivos', 'R$ 10 de desconto em cada pedido, toda vez que você comprar.', '/beneficios/descontos')}
-        ${item(I.etiqueta, 'Cupons exclusivos', 'Cupons e condições especiais só para assinantes.', '/beneficios/cupons')}
-        ${item(I.coroa, 'Ofertas VIP', 'Preços e promoções exclusivas do clube.', '/beneficios/descontos')}
-        ${item(I.presente, 'Sorteios', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(I.pessoas, 'Seja Influencer Jessica Hair', 'Ganhe R$ 10 por pedido realizado através da sua indicação. Com apenas duas indicações que viram compras, você já paga sua assinatura e ainda ganha dinheiro.', '/beneficios/influencer')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix.', '/beneficios/carteira')}
+        ${item(I.selo, 'Cartão fidelidade', `Cada pedido vale uma coroinha! Complete ${n} coroinhas e ganhe ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
+        ${item(icoPorcento, 'Descontos exclusivos', 'Ganhe R$ 10 de desconto em cada pedido de cabelo, sem limite de compras por mês.', '/beneficios/descontos')}
+        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons especiais para economizar ainda mais nas suas compras.', '/beneficios/cupons')}
+        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços diferenciados e promoções exclusivas para assinantes.', '/beneficios/descontos')}
+        ${item(I.presente, 'Sorteios mensais', 'Todo mês, concorra a um cabelo lindo da Jessica Hair. Sorteio exclusivo para membros VIP com assinatura ativa.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
       ${blocoConversao(c)}
     </section>`;
