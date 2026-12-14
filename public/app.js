@@ -1052,7 +1052,8 @@ async function paginaIndicar() {
   }
   const texto = `Oi! Conheça a Jessica Hair, os cabelos que eu uso e indico. Compre pelo meu link: ${r.link}`;
   app.innerHTML = `
-    <h1 class="pagina-titulo">Indique e ganhe</h1>
+    <h1 class="pagina-titulo">Minha carteira digital</h1>
+    <p class="pagina-sub">Acompanhe seus ganhos e resgate suas comissões.</p>
     <p class="pagina-sub"><strong>Ganhe dinheiro divulgando a nossa loja para suas amigas e nos stories.</strong> Mande seu link para as amigas ou coloque nos seus stories. Quando uma amiga comprar um cabelo pelo seu link, você ganha <strong>${h(brl(r.comissaoCentavos))} por cada cabelo</strong> que ela comprar na loja.</p>
     <div class="cartao" style="display:flex;flex-direction:column;gap:12px">
       <span style="font-size:13px;color:var(--texto-suave)">Seu link de indicação</span>
@@ -1064,7 +1065,7 @@ async function paginaIndicar() {
       <div><b>${h(brl(r.pendenteCentavos))}</b><span>Aguardando (${r.diasLiberacao} dias após a compra)</span></div>
       <div><b>${h(brl(r.saldoCentavos))}</b><span>Disponível para saque</span></div>
     </div>
-    <div class="cartao saque" style="margin-top:12px">
+    <div class="numeros-cliente"><div><b>${h(brl(r.saldoCentavos + r.saques.filter(x=>x.status==='pago').reduce((a,x)=>a+x.valorCentavos,0)))}</b><span>Total de ganhos liberados</span></div><div><b>${h(brl(r.pendenteCentavos))}</b><span>Saldo pendente</span></div></div><details class="faq-item"><summary>Como funcionam meus ganhos?</summary><div class="faq-resposta">Você recebe R$ 10 por pedido elegível realizado através do seu link de divulgação. As comissões ficam pendentes durante o prazo de liberação de 7 dias. Pedidos cancelados, devolvidos ou contestados não geram comissão definitiva. Após a liberação, você poderá solicitar o saque via Pix, sem valor mínimo.</div></details><div class="cartao saque" style="margin-top:12px">
       ${r.saques.some((x) => x.status === 'solicitado' || x.status === 'aprovado')
         ? `<p style="margin:0"><strong>Saque pedido!</strong> Pagamos no seu Pix em até ${r.prazoSaqueDias} dias.</p>`
         : r.saldoCentavos > 0 && r.saldoCentavos >= r.saqueMinimoCentavos
@@ -1079,7 +1080,7 @@ async function paginaIndicar() {
         <div class="aviso" role="note">${I.check}<span>O Pix precisa estar no seu nome: <strong>${h(USUARIO.name)}</strong>. Não pagamos para chave de outra pessoa.</span></div>
         <label class="aceite"><input type="checkbox" name="emMeuNome" required> <span>Confirmo que esta chave Pix está no meu nome.</span></label>
         <p class="erro-form" role="alert"></p>
-        <button class="botao botao-rosa" type="submit">Confirmar saque</button>
+        <button class="botao botao-rosa" type="submit">Confirmar solicitação</button>
       </form>
     </div>
     ${r.saques.length ? `<h2 class="secao">Seus saques</h2><ul class="lista-amigas">${r.saques.map((x) => `<li><strong>${h(brl(x.valorCentavos))}</strong><span>${
