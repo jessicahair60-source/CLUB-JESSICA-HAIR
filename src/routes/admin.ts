@@ -605,6 +605,7 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
     whatsapp_number: z.string().trim().max(20).refine((v) => v === '' || !!normalizePhone(v), 'WhatsApp inválido.'),
     support_response_hours: z.coerce.number().int().min(1).max(240),
     home_hero_media_id: uuidOrNull,
+    video_vip_media_id: uuidOrNull.optional(),
     // Valores dos benefícios (usados nas regras e nos textos das páginas). Mudanças não alteram o que já foi conquistado:
     // cada comissão guarda o próprio valor e a própria data de liberação.
     vip_discount_cents: z.coerce.number().int().min(0).max(100000).optional(),
@@ -630,7 +631,7 @@ export async function adminRoutes(app: FastifyInstance, deps: AppDeps) {
   app.get('/api/admin/config', soAdmin, async () => {
     const r = await db.query<{ key: string; value: unknown }>(`select key, value from settings where key = any($1)`, [Object.keys(configBody.shape)]);
     const c = Object.fromEntries(r.rows.map((x) => [x.key, x.value]));
-    return { config: { ...c, home_hero_url: mediaUrl(c.home_hero_media_id as string | null) } };
+    return { config: { ...c, home_hero_url: mediaUrl(c.home_hero_media_id as string | null), video_vip_url: mediaUrl(c.video_vip_media_id as string | null) } };
   });
 
   app.put('/api/admin/config', soAdmin, async (req, reply) => {

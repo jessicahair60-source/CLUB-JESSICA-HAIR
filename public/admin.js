@@ -440,6 +440,7 @@ async function telaConfig() {
       <div class="campo"><label for="g-zap">WhatsApp da loja</label><input id="g-zap" name="whatsapp_number" type="tel" value="${h(c.whatsapp_number || '')}"></div>
       <div class="campo"><label for="g-prazo">Prazo de resposta do suporte (horas)</label><input id="g-prazo" name="support_response_hours" type="text" inputmode="numeric" value="${h(c.support_response_hours)}"></div>
       ${campoMidia('home_hero_media_id', 'Foto do destaque da página inicial', c.home_hero_media_id, c.home_hero_url, 'foto')}
+      ${campoMidia('video_vip_media_id', 'Vídeo flutuante do Clube VIP (página inicial, qualidade original)', c.video_vip_media_id, c.video_vip_url, 'video')}
       <h2 class="secao-titulo" style="margin-top:22px">Valores dos benefícios</h2>
       <p class="dica">Valem para as regras do app e para os textos das páginas de benefícios. O que a cliente já conquistou não muda.</p>
       <div class="grade-2">
@@ -470,7 +471,7 @@ async function telaConfig() {
         valores[k] = tipo === 'reais' ? Math.round(Number(v.replace(/\./g, '').replace(',', '.')) * 100) : Number(v);
         if (!Number.isFinite(valores[k])) throw new Error('Confira os valores dos benefícios: use só números.');
       }
-      await api('/api/admin/config', { method: 'PUT', body: { store_url: f.store_url.value, whatsapp_number: f.whatsapp_number.value, support_response_hours: f.support_response_hours.value, home_hero_media_id: f.home_hero_media_id.value || null, ...valores,
+      await api('/api/admin/config', { method: 'PUT', body: { store_url: f.store_url.value, whatsapp_number: f.whatsapp_number.value, support_response_hours: f.support_response_hours.value, home_hero_media_id: f.home_hero_media_id.value || null, video_vip_media_id: f.video_vip_media_id.value || null, ...valores,
         push_mensagens: { boasVindasTitulo: f.bv_titulo.value, boasVindasTexto: f.bv_texto.value, conviteTitulo: f.cv_titulo.value, conviteTexto: f.cv_texto.value, conviteHorasDepois: Number(f.cv_horas.value) || 0, conviteDiario: f.cv_diario.checked } } });
       toast('Configurações salvas.');
     } catch (err) { $('.erro-form', f).textContent = err.message; }

@@ -299,7 +299,7 @@ async function paginaInicio() {
     fundo.className = 'video-flutuante-fundo';
     fundo.innerHTML = `<div class="video-flutuante" role="dialog" aria-label="Vídeo do Clube VIP">
       <button type="button" class="video-flutuante-x" aria-label="Fechar">×</button>
-      <video src="/videos/boas-vindas.mp4" controls autoplay playsinline></video>
+      <video src="${h(c.videoVipUrl || '/videos/boas-vindas.mp4')}" controls autoplay playsinline></video>
       <a class="video-flutuante-btn" href="${h(c.checkoutUrl || 'https://pay.kiwify.com.br/fg5tGb3')}" target="_blank" rel="noopener">Clique aqui e seja VIP</a>
     </div>`;
     document.body.appendChild(fundo);
