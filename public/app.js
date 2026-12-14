@@ -210,10 +210,12 @@ async function paginaInicio() {
     api('/api/clube/meu').catch(() => ({ vip: false })),
   ]);
   const vip = !!meu.vip;
-  const [ind, ban] = await Promise.all([
+  const [ind, ban, ped] = await Promise.all([
     vip ? api('/api/indicacao').catch(() => null) : null,
     api('/api/banners').catch(() => ({ banners: [] })),
+    api('/api/pedidos').catch(() => ({ pedidos: [] })),
   ]);
+  const ultima = (ped.pedidos || [])[0];
   const carrossel = carrosselHtml(ban.banners || []);
   const preco = h(brl(c.vipPriceCents || 1490));
   const primeiroNome = h((USUARIO?.name || '').trim().split(/\s+/)[0] || 'linda');
@@ -239,7 +241,7 @@ async function paginaInicio() {
       <div class="pm-painel-topo"><span class="pm-selo">${coroaCheia} Membro VIP</span><a href="/beneficios">Meus benefícios ${I.seta}</a></div>
       <div class="pm-painel-dados">
         <a href="/indicar"><small>Saldo na carteira</small><b>${h(brl(ind?.saldoCentavos || 0))}</b></a>
-        <a href="/indicar"><small>Minhas indicações</small><b>${(ind?.amigas || []).length}</b></a>
+        <a href="/indicar"><small>Comissões pendentes</small><b>${h(brl(ind?.pendenteCentavos || 0))}</b></a>
       </div>
       <div class="pm-fid">
         <div class="pm-fid-topo"><span>Cartão fidelidade</span>${fidBreve(c) || `<b>${selos} de ${n} kits</b>`}</div>
@@ -257,8 +259,9 @@ async function paginaInicio() {
         ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
-    ${rapido}` : `
+    ${rapido}<section class="pm-bloco"><a class="pm-item" href="/vip"><span class="pm-ic pm-ic-ouro">${I.coroa}</span><span class="pm-txt"><strong>Central de benefícios VIP</strong><small>Todos os seus benefícios em um só lugar.</small></span><span class="pm-seta">${I.seta}</span></a></section>` : `
     ${carrossel}
+    ${ultima ? `<section class="pm-bloco"><h2 class="pm-h2">Sua última compra</h2><a class="pm-item" href="/pedidos"><span class="pm-ic">${I.caixa}</span><span class="pm-txt"><strong>Pedido #${h(ultima.numero)} · ${h(brl(ultima.totalCentavos))}</strong><small>${h(new Date(ultima.data).toLocaleDateString('pt-BR'))} · toque para acompanhar</small></span><span class="pm-seta">${I.seta}</span></a></section>` : ''}
     ${rapido}
     <section class="pm-bloco">
       <h2 class="pm-h2">Vantagens VIP</h2>
