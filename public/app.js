@@ -55,7 +55,7 @@ async function api(path, opts = {}) {
   if (opts.form) init.body = opts.form;
   else if (opts.body !== undefined) { init.body = JSON.stringify(opts.body); init.headers['content-type'] = 'application/json'; }
   let res;
-  try { res = await fetch(path, init); } catch { throw new Error('Sem conexão com a internet. Confira e tente de novo.'); }
+  try { res = await fetch(path, {...init, signal: AbortSignal.timeout(20000)}); } catch { throw new Error('Sem conexão com a internet. Confira e tente de novo.'); }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = new Error(data.erro || 'Não foi possível concluir. Tente de novo.'); e.status = res.status;
