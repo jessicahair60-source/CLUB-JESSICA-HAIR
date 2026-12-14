@@ -256,7 +256,7 @@ async function paginaInicio() {
       <h2 class="pm-h2">Minhas vantagens</h2>
       <div class="pm-lista">
         ${item(I.pessoas, 'Indique e ganhe dinheiro', 'Receba R$ 10 por cada amiga que comprar.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix.', '/beneficios/carteira')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/beneficios/carteira')}
         ${item(I.etiqueta, 'Cupons', 'Seus cupons VIP.', '/beneficios/cupons')}
         ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços diferenciados e promoções exclusivas para assinantes.', '/beneficios/descontos')}
         ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
@@ -269,7 +269,7 @@ async function paginaInicio() {
       <h2 class="pm-h2">Vantagens VIP</h2>
       <div class="pm-lista">
         ${item(I.pessoas, 'Seja Influencer Jessica Hair', 'Ganhe R$ 10 por pedido realizado através da sua indicação. Com apenas duas indicações que viram compras, você já paga sua assinatura e ainda ganha dinheiro.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix.', '/beneficios/carteira')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/beneficios/carteira')}
         ${item(I.selo, 'Cartão fidelidade', `Cada pedido vale uma coroinha! Complete ${n} coroinhas e ganhe ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
         ${item(icoPorcento, 'Descontos exclusivos', 'Ganhe R$ 10 de desconto em cada pedido de cabelo, sem limite de compras por mês.', '/beneficios/descontos')}
         ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons especiais para economizar ainda mais nas suas compras.', '/beneficios/cupons')}
