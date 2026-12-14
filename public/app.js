@@ -1454,7 +1454,7 @@ async function paginaConta() {
   const opcoes=[
    [I.pessoa,'Meus dados','Informações da minha conta.','#dados',0],
    [I.caixa,'Meus pedidos','Acompanhe seu histórico de compras.','/pedidos',0],
-   [I.coroa,'Minha assinatura','Consulte e gerencie seu plano VIP.','/vip',1],
+   [I.coroa,'Minha assinatura','Consulte e gerencie seu plano VIP.','#assinatura',1],
    [I.cadeado||I.info,'Alterar senha','Gerencie a segurança da sua conta.','/conta/senha',0],
    [I.sino||I.info,'Notificações','Gerencie suas preferências de avisos.','#notificacoes',0],
    [I.suporte,'Preciso de ajuda','Entre em contato com nossa equipe.','/suporte',0],
@@ -1464,7 +1464,8 @@ async function paginaConta() {
    <div class="ps-lista">${opcoes.map(([ic,t,d,href,v])=>`<a class="ps-opcao" href="${href}"><span class="ps-ic ${v?'ps-ouro':''}">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="ps-seta">${I.seta}</span></a>`).join('')}</div>
    <div id="dados" class="ps-info">Para alterar seu nome ou WhatsApp cadastrado, entre em contato com o <a href="/suporte">suporte</a>.</div>
    <div id="notificacoes" class="ps-info">Os avisos do Clube ficam ativados para você receber novidades e atualizações dos seus pedidos.</div>
-   <button class="ps-sair" id="sair">Sair da conta</button></section>`;
+   <section class="fid-card" id="assinatura"><h2>Minha assinatura</h2><p><b>Clube VIP Jessica Hair</b> · R$ 14,90/mês</p><p id="assinatura-status">Carregando…</p><div class="grupo-botoes"><a class="botao botao-rosa" href="/vip">Meus benefícios VIP</a><a class="botao botao-claro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">${vip?'Gerenciar na Kiwify':'Conhecer e assinar o Clube VIP'}</a></div></section><button class="ps-sair" id="sair">Sair da conta</button></section>`;
+  api('/api/minha-assinatura').then(r=>{const a=r.assinaturas[0];const el=$('#assinatura-status');if(el)el.textContent=a?`Status: ${a.status} · adesão ${new Date(a.created_at).toLocaleDateString('pt-BR')} · renovação/vencimento ${a.current_period_end?new Date(a.current_period_end).toLocaleDateString('pt-BR'):'—'}`:'Você ainda não é VIP.';}).catch(()=>{});
   $('#sair').onclick=async()=>{await api('/api/auth/sair',{method:'POST',body:{}}).catch(()=>{});USUARIO=null;ir('/entrar');};
 }
 async function paginaPromocao() {

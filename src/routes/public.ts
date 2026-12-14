@@ -302,6 +302,10 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
   });
 
   // ───── Páginas dos benefícios do Clube VIP (textos editáveis no painel) ─────
+  app.get('/api/minha-assinatura', logada, async (req) => {
+    const r = await db.query(`select status, amount_cents, created_at, current_period_end, next_charge_at, provider from subscriptions where user_id=$1 order by created_at desc limit 10`, [req.user!.id]);
+    return { assinaturas: r.rows };
+  });
   app.get('/api/notificacoes', logada, async (req) => {
     const r = await db.query(`select id,categoria,titulo,texto,url,lida_em,created_at from notificacoes where user_id=$1 order by created_at desc limit 100`, [req.user!.id]);
     const naoLidas = r.rows.filter((n:any)=>!n.lida_em).length;
