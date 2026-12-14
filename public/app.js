@@ -193,7 +193,7 @@ const VANTAGENS_VIP = (pct) => [
   [I.selo, 'Cartão fidelidade', `Acumule selos nas suas compras e ganhe ${pct}% de desconto ao completar seu cartão.`, '/beneficios/fidelidade'],
   [I.presente, 'Sorteios mensais', 'Tenha a chance de ganhar cabelos incríveis nas campanhas do Clube VIP.', '/beneficios/sorteios'],
   [I.pessoas, 'Seja influencer Jessica Hair', 'Indique nossos cabelos e ganhe comissões pelas vendas confirmadas através das suas indicações.', '/beneficios/influencer'],
-  [I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite seu resgate via Pix.', '/beneficios/carteira'],
+  [I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite seu resgate via Pix.', '/indicar'],
   [I.etiqueta, 'Cupons exclusivos', 'Receba cupons e condições especiais para assinantes.', '/beneficios/cupons'],
   [I.coroa, 'Ofertas VIP', 'Aproveite preços e promoções exclusivas do clube.', '/beneficios/descontos'],
 ];
@@ -267,7 +267,7 @@ async function paginaInicio() {
       <h2 class="pm-h2">Vantagens VIP</h2>
       <div class="pm-lista">
         ${item(I.pessoas, 'Seja Influencer Jessica Hair', 'Ganhe R$ 10 por pedido realizado através da sua indicação. Com apenas duas indicações que viram compras, você já paga sua assinatura e ainda ganha dinheiro.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/beneficios/carteira')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/indicar')}
         ${item(I.selo, 'Cartão fidelidade', `Cada pedido vale uma coroinha! Complete ${n} coroinhas e ganhe ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
         ${item(icoPorcento, 'Descontos exclusivos', 'Ganhe R$ 10 de desconto em cada pedido de cabelo, sem limite de compras por mês.', '/beneficios/descontos')}
         ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons especiais para economizar ainda mais nas suas compras.', '/beneficios/cupons')}
