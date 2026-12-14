@@ -2728,3 +2728,5 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .pm-txt strong{font-size:21px!important}
 .pm-txt small{font-size:19px!important}
 .pm-h2{font-size:24px!important}
+
+.pm-lista .pm-item:first-child{border:2px solid #D81B6A!important;background:#FFF0F6!important}
