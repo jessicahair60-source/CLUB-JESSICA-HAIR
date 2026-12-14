@@ -131,6 +131,7 @@ async function telaClientes() {
   main.querySelectorAll('[data-desativar]').forEach((b) => b.addEventListener('click', () => janelaDesativar(porId[b.dataset.desativar])));
   main.querySelectorAll('[data-indic]').forEach((b) => b.addEventListener('click', () => janelaIndicacoes(porId[b.dataset.indic])));
   main.querySelectorAll('[data-excluir]').forEach((b) => b.addEventListener('click', () => janelaExcluir(porId[b.dataset.excluir])));
+  main.querySelectorAll('[data-acessos]').forEach((b) => b.addEventListener('click', () => janelaAcessos(porId[b.dataset.acessos])));
   $('#adicionar-cliente')?.addEventListener('click', janelaAdicionar);
 }
 
@@ -221,11 +222,13 @@ function cartao(c) {
           <span>Desde ${h(data(c.desde))}</span>
           <button type="button" class="link-indic" data-indic="${h(c.id)}">Indicou ${c.indicou}</button>
           ${c.indicadaPor ? `<span>Indicada por ${h(c.indicadaPor)}</span>` : ''}
+          ${c.ultimaTela ? `<span>Última tela: <strong style="color:var(--texto)">${h(c.ultimaTela)}</strong> · ${h(new Date(c.ultimoAcesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</span>` : '<span>Ainda sem telas registradas</span>'}
         </div>
       </div>
       <div class="acoes">
         ${c.vip ? `<button class="botao botao-claro" type="button" data-desativar="${h(c.id)}">Desativar VIP</button>`
           : `<button class="botao botao-rosa" type="button" data-ativar="${h(c.id)}">Ativar VIP</button>`}
+        <button class="botao botao-claro" type="button" data-acessos="${h(c.id)}">Telas acessadas</button>
         <button class="botao botao-claro" type="button" data-excluir="${h(c.id)}" style="color:#B00020">Excluir cliente</button>
       </div>
     </div>`;
@@ -271,6 +274,19 @@ function janelaExcluir(c) {
       janela.close(); toast('Cliente excluída.'); await telaClientes();
     } catch (err) { e.target.disabled = false; toast(err.message); }
   });
+}
+
+async function janelaAcessos(c) {
+  abrir('<div class="carregando"></div>');
+  try {
+    const r = await api(`/api/gestao/clientes/${c.id}/acessos`);
+    janela.innerHTML = `
+      <h2>Telas que ${h(r.nome)} acessou</h2>
+      ${r.acessos.length ? `<ul>${r.acessos.map((a) => `<li><strong>${h(a.tela)}</strong> <small style="color:var(--texto-suave)">${h(new Date(a.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</small></li>`).join('')}</ul>`
+        : '<p style="margin:0">Nenhuma tela registrada ainda. O registro começa a partir de agora.</p>'}
+      <div class="linha-acoes"><button class="botao botao-claro pequeno" type="button" data-fechar>Fechar</button></div>`;
+    janela.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', () => janela.close()));
+  } catch (err) { janela.close(); toast(err.message); }
 }
 
 function janelaAtivar(c) {

@@ -31,7 +31,9 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
               exists (select 1 from push_assinaturas pa where pa.user_id = u.id) as notificacoes,
               s.status as vip_status, s.provider as vip_origem, s.current_period_end as vip_ate,
               (select count(*)::int from users x where x.referred_by = u.id and x.deleted_at is null) as indicou,
-              ind.name as indicada_por
+              ind.name as indicada_por,
+              (select a.tela from acessos a where a.user_id = u.id order by a.created_at desc limit 1) as ultima_tela,
+              (select a.created_at from acessos a where a.user_id = u.id order by a.created_at desc limit 1) as ultimo_acesso
          from users u
          left join lateral (
            select status, provider, current_period_end from subscriptions
@@ -72,6 +74,8 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
         notificacoes: !!c.notificacoes,
         indicou: c.indicou,
         indicadaPor: c.indicada_por ?? null,
+        ultimaTela: c.ultima_tela ?? null,
+        ultimoAcesso: c.ultimo_acesso ?? null,
       })),
     };
   });
@@ -106,6 +110,15 @@ export async function gestaoRoutes(app: FastifyInstance, deps: AppDeps) {
     });
     if (!r) return reply.code(404).send({ erro: 'Cliente não encontrada.' });
     return { ok: true, nome: r };
+  });
+
+  app.get<{ Params: { id: string } }>('/api/gestao/clientes/:id/acessos', soAdmin, async (req, reply) => {
+    if (!isUuid(req.params.id)) return reply.code(404).send({ erro: 'Cliente não encontrada.' });
+    const u = await db.query<{ name: string }>('select name from users where id = $1', [req.params.id]);
+    if (!u.rows.length) return reply.code(404).send({ erro: 'Cliente não encontrada.' });
+    const r = await db.query<{ tela: string; caminho: string; created_at: string }>(
+      'select tela, caminho, created_at from acessos where user_id = $1 order by created_at desc limit 50', [req.params.id]);
+    return { nome: u.rows[0]!.name, acessos: r.rows.map((a) => ({ tela: a.tela, caminho: a.caminho, em: a.created_at })) };
   });
 
   const ativarBody = z.object({ meses: z.coerce.number().int().min(1).max(12) });

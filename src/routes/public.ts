@@ -456,6 +456,16 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     return { ok: true };
   });
 
+  // Registro de tela acessada (pra Jessica ver na gestão quais telas cada cliente abriu).
+  app.post('/api/app/acesso', logada, async (req) => {
+    const tela = String((req.body as any)?.tela ?? '').slice(0, 80);
+    const caminho = String((req.body as any)?.caminho ?? '').slice(0, 200);
+    if (tela && caminho.startsWith('/')) {
+      await db.query('insert into acessos (user_id, tela, caminho) values ($1,$2,$3)', [req.user!.id, tela, caminho]).catch(() => {});
+    }
+    return { ok: true };
+  });
+
   app.get('/api/rastreios-salvos', logada, async (req) => {
     const r = await db.query<any>(
       `select codigo, ultimo_status, entregue, created_at from rastreios_salvos

@@ -1872,6 +1872,7 @@ async function rotear() {
     const [re, fn, titulo] = rota;
     const m = re.exec(path);
     document.title = titulo ? (titulo === 'Jessica Hair Club' ? titulo : `${titulo} · Jessica Hair Club`) : 'Jessica Hair Club';
+    if (USUARIO && titulo) api('/api/app/acesso', { method: 'POST', body: { tela: titulo, caminho: path } }).catch(() => {});
     app.innerHTML = '<div class="esqueleto" role="status" aria-label="Carregando"><i class="sk sk-titulo"></i><i class="sk sk-linha"></i><i class="sk sk-linha curta"></i><i class="sk sk-cartao"></i><div class="sk-dupla"><i class="sk sk-quadro"></i><i class="sk sk-quadro"></i></div><i class="sk sk-cartao"></i></div>';
     try {
       await fn(...m.slice(1).map(decodeURIComponent));
