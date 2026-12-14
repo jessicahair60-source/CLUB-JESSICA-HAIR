@@ -2807,3 +2807,12 @@ main#app{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!
 .ps-seta{margin-left:auto;color:#C8BFC3}.ps-seta svg{width:18px;height:18px}
 .ps-info{background:#fff;border-radius:16px;padding:14px;margin-top:10px;color:#75666D;font-size:15px;line-height:21px}
 .ps-sair{width:100%;margin-top:20px;border:0;background:none;color:#99385F;font-size:16px;font-weight:600;padding:12px}
+
+.barra-instalar{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h,72px) + env(safe-area-inset-bottom) + 8px);z-index:65;background:#fff;border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(56,40,47,.14);font-family:Inter,system-ui,sans-serif}
+.barra-ic{width:40px;height:40px;border-radius:12px;background:#FCF3F7;color:#99385F;display:flex;align-items:center;justify-content:center;flex:none}
+.barra-ic svg{width:24px;height:24px;stroke-width:1.5}
+.barra-txt{flex:1;min-width:0}
+.barra-txt strong{display:block;font-size:15px;font-weight:600;color:#38282F}
+.barra-txt small{display:block;font-size:13px;line-height:18px;color:#75666D}
+.barra-instalar button{min-height:44px;border:0;border-radius:12px;background:#99385F;color:#fff;font-size:14px;font-weight:600;padding:0 18px;flex:none}
+body.com-barra-instalar main#app{padding-bottom:calc(var(--nav-h,72px) + 110px + env(safe-area-inset-bottom))!important}

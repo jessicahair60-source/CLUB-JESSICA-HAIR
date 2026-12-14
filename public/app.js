@@ -230,12 +230,7 @@ async function paginaInicio() {
         <a href="/suporte"><span class="pm-ic">${I.suporte}</span><strong>Suporte</strong></a>
       </nav>
     </section>`;
-  const instalar = instalado() ? '' : `
-    <a class="pm-instalar" href="/instalar" id="pm-instalar">
-      <span class="pm-ic">${icoCelular}</span>
-      <span class="pm-instalar-txt"><strong>Instale o aplicativo grátis</strong><small>Acesse direto pela tela do seu celular e receba nossos avisos.</small></span>
-      <span class="pm-instalar-btn">Instalar aplicativo</span>
-    </a>`;
+  const instalar = instalado() ? '' : ``;
   const item = (ic, t, d, href, extra = '') => `<a class="pm-item" href="${href}"><span class="pm-ic pm-ic-ouro">${ic}</span><span class="pm-txt"><strong>${t}</strong><small>${d}</small></span>${extra}<span class="pm-seta">${I.seta}</span></a>`;
 
   const corpo = vip ? `
@@ -1171,7 +1166,7 @@ async function ativarNotificacoes(silencioso = false) {
 }
 const cartaoNotificacoes = () => '';
 
-const cartaoInstalarRastreio = () => {
+const cartaoInstalarRastreio = () => ''; const _cartaoAntigo = () => {
   if (instalado()) return '';
   return `<a class="pm-instalar" href="/instalar" id="pm-instalar" style="text-decoration:none">
       <span class="pm-ic">${I.sino}</span>
@@ -1527,6 +1522,32 @@ function desenharMenu(path) {
   }).join('');
 }
 
+
+function barraInstalar(path){
+ document.querySelector('.barra-instalar')?.remove();
+ document.body.classList.remove('com-barra-instalar');
+ if(!['/','/promocao','/vip','/suporte','/rastreio'].includes(path)) return;
+ let jaBaixou=false; try{jaBaixou=!!localStorage.getItem('jh-baixou');}catch{}
+ const notifOk=('Notification' in window)&&Notification.permission==='granted';
+ let titulo,desc,botao,icone,acao;
+ if(!instalado()&&!jaBaixou){
+   if(path==='/rastreio'){titulo='Receba avisos do seu pedido';desc='Instale o app grátis e ative as notificações para acompanhar sua entrega.';icone=I.sino;}
+   else{titulo='Instale nosso app grátis';desc='Tenha a Jessica Hair sempre à mão.';icone=I.celular||I.sino;}
+   botao='Instalar';acao='instalar';
+ } else if(!notifOk){
+   titulo='Ative suas notificações';desc='Receba avisos sobre seus pedidos e novidades da Jessica Hair.';botao='Ativar';icone=I.sino;acao='ativar';
+ } else return;
+ const el=document.createElement('div');el.className='barra-instalar';
+ el.innerHTML=`<span class="barra-ic">${icone}</span><span class="barra-txt"><strong>${titulo}</strong><small>${desc}</small></span><button type="button">${botao}</button>`;
+ el.querySelector('button').onclick=async()=>{
+   if(acao==='ativar'){await ativarNotificacoes();barraInstalar(path);return;}
+   if(pedidoInstalacao){pedidoInstalacao.prompt();const r=await pedidoInstalacao.userChoice.catch(()=>null);pedidoInstalacao=null;if(r?.outcome==='accepted')toast('Instalando! Depois abra pelo ícone e ative as notificações.');}
+   else if(ehIphone())mostrarInstalarIphone();
+   else ir('/instalar');
+ };
+ document.body.appendChild(el);document.body.classList.add('com-barra-instalar');
+}
+
 async function rotear() {
   const path = location.pathname.replace(/\/+$/, '') || '/';
   document.querySelectorAll('.gaveta-fundo').forEach((g) => g.remove());
@@ -1549,7 +1570,7 @@ async function rotear() {
   $('#conta').hidden = !USUARIO;
   $('#conta').toggleAttribute('aria-current', path.startsWith('/conta'));
   if (USUARIO) await souVip();
-  desenharMenu(path);
+  desenharMenu(path); barraInstalar(path);
   const voltar = $('#voltar');
   voltar.hidden = path === '/' || (!USUARIO && /^\/(entrar|cadastro)$/.test(path));
   if (rota) {
