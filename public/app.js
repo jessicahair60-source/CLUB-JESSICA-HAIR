@@ -189,12 +189,11 @@ const icoCartao = '<svg viewBox="0 0 48 36" fill="none" stroke="currentColor" st
 // Página inicial: modelo enviado pela Jessica em 12/12/2026 ("quero desse jeito a página após o login").
 const icoCelular = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 18.5v.1"/></svg>';
 const VANTAGENS_VIP = (pct) => [
-  [icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos favoritos pagando menos.', '/beneficios/descontos'],
+  [icoPorcento, 'Meu cupom VIP', 'R$ 10 OFF em cada pedido elegível.', '/beneficios/descontos'],
   [I.selo, 'Cartão fidelidade', `Acumule selos nas suas compras e ganhe ${pct}% de desconto ao completar seu cartão.`, '/beneficios/fidelidade'],
   [I.presente, 'Sorteios mensais', 'Tenha a chance de ganhar cabelos incríveis nas campanhas do Clube VIP.', '/beneficios/sorteios'],
   [I.pessoas, 'Seja influencer Jessica Hair', 'Indique nossos cabelos e ganhe comissões pelas vendas confirmadas através das suas indicações.', '/beneficios/influencer'],
   [I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite seu resgate via Pix.', '/indicar'],
-  [I.etiqueta, 'Cupons exclusivos', 'Receba cupons e condições especiais para assinantes.', '/beneficios/cupons'],
   [I.coroa, 'Ofertas VIP', 'Aproveite preços e promoções exclusivas do clube.', '/beneficios/descontos'],
 ];
 // Gratuito: só suporte, manual e rastreio (pedido da Jessica em 12/12/2026).
@@ -269,8 +268,7 @@ async function paginaInicio() {
         ${item(I.pessoas, 'Seja Influencer Jessica Hair', 'Ganhe R$ 10 por pedido realizado através da sua indicação. Com apenas duas indicações que viram compras, você já paga sua assinatura e ainda ganha dinheiro.', '/beneficios/influencer')}
         ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e resgate seu saldo via Pix, sem valor mínimo de saque.', '/indicar')}
         ${item(I.selo, 'Cartão fidelidade', `Cada pedido vale uma coroinha! Complete ${n} coroinhas e ganhe ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
-        ${item(icoPorcento, 'Descontos exclusivos', 'Ganhe R$ 10 de desconto em cada pedido de cabelo, sem limite de compras por mês.', '/beneficios/descontos')}
-        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons especiais para economizar ainda mais nas suas compras.', '/beneficios/cupons')}
+        ${item(icoPorcento, 'Meu cupom VIP', 'R$ 10 OFF — Ganhe R$ 10 de desconto em cada pedido elegível, sem limite mensal.', '/cupons')}
         ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços diferenciados e promoções exclusivas para assinantes.', '/beneficios/descontos')}
         ${item(I.presente, 'Sorteios mensais', 'Todo mês, concorra a um cabelo lindo da Jessica Hair. Sorteio exclusivo para membros VIP com assinatura ativa.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
@@ -589,8 +587,7 @@ async function paginaVip() {
    [I.carteira,'Carteira digital',vip&&saldo!=null?brl(saldo):'Saldo e comissões','/indicar','Acompanhe suas comissões e saque via Pix, sem valor mínimo.'],
    [I.selo,'Cartão fidelidade',vip?`${meu.selos||0} de ${meu.selosNecessarios||10} coroinhas`:'Minhas coroinhas','/beneficios/fidelidade','Cada pedido vale uma coroinha. Complete 10 e ganhe 50% de desconto.'],
    [I.presente,'Sorteios mensais','Minhas participações','/beneficios/sorteios','Concorra a um cabelo todo mês sendo VIP.'],
-   [icoPorcento,'Meus descontos','Economize nas compras','/catalogo','R$ 10 de desconto em cada pedido de cabelo.'],
-   [I.etiqueta,'Meus cupons',vip&&cupons!=null?`${cupons} disponíveis`:'Cupons disponíveis','/cupons','Cupons exclusivos liberados para você.'],
+   [icoPorcento,'Meu cupom VIP','R$ 10 OFF','/cupons','R$ 10 de desconto em cada pedido de cabelo.'],
    [I.coroa,'Ofertas VIP','Promoções exclusivas','/catalogo','Ofertas especiais só para assinantes.'],
    [I.engrenagem||I.coroa,'Minha assinatura','Gerenciar meu plano','/conta','Veja e gerencie sua assinatura VIP.'],
   ];
