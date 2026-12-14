@@ -255,9 +255,10 @@ async function paginaInicio() {
     <section class="pm-bloco">
       <h2 class="pm-h2">Minhas vantagens</h2>
       <div class="pm-lista">
+        ${item(I.pessoas, 'Indique e ganhe dinheiro', 'Receba R$ 10 por cada amiga que comprar.', '/beneficios/influencer')}
+        ${item(I.carteira, 'Carteira digital', 'Seu dinheiro das indicações cai aqui e você saca no Pix.', '/beneficios/carteira')}
         ${item(I.etiqueta, 'Cupons', 'Seus cupons VIP.', '/beneficios/cupons')}
-        ${item(I.pessoas, 'Indique e ganhe', 'R$ 10 por amiga.', '/beneficios/influencer')}
-        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/beneficios/descontos')}
+        ${item(I.coroa, 'Ofertas VIP', 'Preços e promoções exclusivas do clube.', '/beneficios/descontos')}
         ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
