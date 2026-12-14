@@ -2715,3 +2715,7 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .conv-nota{text-align:center;color:#8C5A72;font-size:13px;line-height:1.5;margin:10px 0 0}
 .video-flutuante{width:min(92vw,380px);padding:10px}
 .video-flutuante video{aspect-ratio:9/16;max-height:66vh;object-fit:cover;border-radius:16px}
+
+.pm-txt strong{font-size:17px!important;line-height:1.35!important}
+.pm-txt small{font-size:15px!important;line-height:1.45!important;color:#6B5462!important}
+.pm-h2{font-size:20px!important}

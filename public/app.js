@@ -257,8 +257,8 @@ async function paginaInicio() {
       <div class="pm-lista">
         ${item(I.etiqueta, 'Cupons', 'Seus cupons VIP.', '/beneficios/cupons')}
         ${item(I.pessoas, 'Indique e ganhe', 'R$ 10 por amiga.', '/beneficios/influencer')}
-        ${item(I.coroa, 'Ofertas VIP', 'Preços só pra VIP.', '/beneficios/descontos')}
-        ${item(I.presente, 'Sorteios', 'Prêmios do Clube.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
+        ${item(I.coroa, 'Ofertas VIP', 'Tenha acesso a preços e promoções exclusivas do clube.', '/beneficios/descontos')}
+        ${item(I.presente, 'Sorteios exclusivos', 'Concorra a cabelos e prêmios especiais.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
     </section>
     ${rapido}` : `
@@ -267,11 +267,11 @@ async function paginaInicio() {
     <section class="pm-bloco">
       <h2 class="pm-h2">Vantagens VIP</h2>
       <div class="pm-lista">
-        ${item(icoPorcento, 'Desconto em todo pedido', 'R$ 10 a menos em cada cabelo.', '/beneficios/descontos')}
-        ${item(I.selo, 'Cartão fidelidade', `${n} pedidos = ${pct}% de desconto.`, '/beneficios/fidelidade', fidBreve(c))}
-        ${item(I.pessoas, 'Indique e ganhe', 'R$ 10 por amiga que comprar.', '/beneficios/influencer')}
-        ${item(I.carteira, 'Carteira digital', 'Seu dinheiro, saque no Pix.', '/beneficios/carteira')}
-        ${item(I.etiqueta, 'Cupons exclusivos', 'Só pra VIP.', '/beneficios/cupons')}
+        ${item(icoPorcento, 'Descontos exclusivos', 'Compre seus cabelos pagando menos, com R$ 10 de desconto em cada pedido.', '/beneficios/descontos')}
+        ${item(I.selo, 'Cartão fidelidade', `Acumule ${n} pedidos e ganhe ${pct}% de desconto ao completar seu cartão.`, '/beneficios/fidelidade', fidBreve(c))}
+        ${item(I.pessoas, 'Indique e ganhe', 'Seja uma influencer Jessica Hair e receba R$ 10 por cada amiga que comprar.', '/beneficios/influencer')}
+        ${item(I.carteira, 'Carteira digital', 'Acompanhe suas comissões e solicite resgates via Pix.', '/beneficios/carteira')}
+        ${item(I.etiqueta, 'Cupons exclusivos', 'Aproveite cupons disponíveis somente para assinantes.', '/beneficios/cupons')}
         ${item(I.coroa, 'Ofertas VIP', 'Preços só pra VIP.', '/beneficios/descontos')}
         ${item(I.presente, 'Sorteios', 'Prêmios do Clube.', '/beneficios/sorteios', '<em class="pm-breve">Em breve</em>')}
       </div>
