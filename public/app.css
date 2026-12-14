@@ -2695,3 +2695,7 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .primeira-vez strong{color:#8A0E45;font-size:17px}
 .primeira-vez span{color:#8C5A72}
 .primeira-vez em{background:#A83968;color:#fff;width:100%;box-sizing:border-box;padding:14px 20px;border-radius:14px}
+.primeira-vez{text-align:left;padding:20px}
+.primeira-vez strong{font-size:18px}
+.primeira-vez span{margin-top:6px;line-height:1.55;font-size:14.5px}
+.primeira-vez em{text-align:center;margin-top:16px;font-size:15px;letter-spacing:0}

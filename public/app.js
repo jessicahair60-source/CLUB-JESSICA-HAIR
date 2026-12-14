@@ -1635,9 +1635,9 @@ async function paginaEntrar() {
       <h1 class="pagina-titulo">Bem-vinda!</h1>
       <p class="pagina-sub">Entre com o seu WhatsApp e a sua senha.</p>
       <a class="primeira-vez" href="/cadastro${h(volta)}">
-        <strong>É a sua primeira vez acessando o aplicativo? 💕</strong>
-        <span>Faça seu cadastro aqui — é rápido e gratuito!</span>
-        <em>FAZER MEU CADASTRO →</em>
+        <strong>Primeira vez no aplicativo?</strong>
+        <span>Faça seu cadastro para acessar o manual de cuidados, acompanhar seu pedido e conhecer os benefícios do Clube. É rápido e gratuito.</span>
+        <em>Fazer meu cadastro</em>
       </a>
       <form class="form" id="form-entrar" novalidate>
         <div class="campo"><label for="e-zap">WhatsApp com DDD</label><input id="e-zap" name="whatsapp" type="tel" inputmode="numeric" autocomplete="username" placeholder="(37) 99999-9999" required></div>
