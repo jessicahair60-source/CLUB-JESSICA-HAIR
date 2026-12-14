@@ -101,7 +101,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (!videoBoasVindas) {
       const { readFile } = await import('node:fs/promises');
       const { join } = await import('node:path');
-      const b64 = await readFile(join(PUBLIC_DIR, 'videos', 'boas-vindas.b64'), 'utf8');
+      const b64 = (await readFile(join(PUBLIC_DIR, 'videos', 'boas-vindas-1.b64'), 'utf8')) + (await readFile(join(PUBLIC_DIR, 'videos', 'boas-vindas-2.b64'), 'utf8'));
       videoBoasVindas = Buffer.from(b64.replace(/\s/g, ''), 'base64');
     }
     const total = videoBoasVindas.length;

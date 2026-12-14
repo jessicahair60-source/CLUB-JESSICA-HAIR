@@ -2713,3 +2713,5 @@ main#app,main#painel,main#gestao{flex:none!important;min-height:0;overflow:visib
 .conv-travado p{margin:0 0 8px;font-size:14px;line-height:1.5}
 .conv-travado p:last-child{margin-bottom:0}
 .conv-nota{text-align:center;color:#8C5A72;font-size:13px;line-height:1.5;margin:10px 0 0}
+.video-flutuante{width:min(92vw,380px);padding:10px}
+.video-flutuante video{aspect-ratio:9/16;max-height:66vh;object-fit:cover;border-radius:16px}

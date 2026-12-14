@@ -124,7 +124,7 @@ async function abrirBeneficio(id) {
       ${b.progresso ? '<div id="gaveta-progresso"></div>' : ''}
       <p class="pilula" style="margin-bottom:16px">${I.cadeado.replace('<svg', '<svg style="width:12px;height:12px;vertical-align:-1px"')} Exclusivo para clientes VIP</p>
       <div class="acoes">
-        <a class="botao botao-ouro" href="/vip" data-fechar>Quero ser VIP ${I.seta}</a>
+        <a class="botao botao-ouro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener" data-fechar>Quero ser VIP ${I.seta}</a>
         <button class="botao botao-claro" type="button" data-fechar>Agora não</button>
       </div>
     </div>`;
@@ -395,7 +395,7 @@ async function paginaBeneficio(slug) {
     ? `<ol class="bf-passos">${b.comoFunciona.map((l) => `<li>${h(l)}</li>`).join('')}</ol>`
     : b.comoFunciona.map((l) => `<p>${h(l)}</p>`).join('');
   let botao = '';
-  if (!vip) botao = `<a class="botao botao-ouro" href="/vip">Quero ser VIP</a>`;
+  if (!vip) botao = `<a class="botao botao-ouro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">Quero ser VIP</a>`;
   else if (!emBreve && b.botao) botao = `<a class="botao botao-rosa" href="${h(b.botao.link)}" ${/^https:/.test(b.botao.link) ? 'target="_blank" rel="noopener"' : ''}>${h(b.botao.texto)}</a>`;
   app.innerHTML = `
     <a class="bf-voltar" href="/vip">${I.voltar}<span>Todos os benefícios</span></a>
@@ -438,7 +438,7 @@ async function paginaBeneficios() {
     <h1 class="pagina-titulo">Benefícios do Clube VIP</h1>
     <p class="pagina-sub">Toque em um benefício para saber como funciona.</p>
     ${gradeBeneficios(c)}
-    ${(await souVip()) ? '' : `<div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP ${I.seta}</a></div>`}`;
+    ${(await souVip()) ? '' : `<div class="grupo-botoes"><a class="botao botao-ouro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">Quero ser VIP ${I.seta}</a></div>`}`;
 }
 
 // Situação VIP da cliente (guardada por 1 minuto para não perguntar ao servidor a cada tela).
@@ -454,7 +454,7 @@ async function souVip() {
 // Chamada para assinar, mostrada só para quem ainda não é VIP.
 function chamadaVip(c, titulo, texto) {
   return `
-    <a class="chamada-vip" href="/vip">
+    <a class="chamada-vip" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">
       <span class="cv-ic">${I.coroa}</span>
       <span class="cv-txt"><strong>${h(titulo)}</strong><small>${h(texto)}</small></span>
       <span class="cv-btn">Ser VIP ${I.seta}</span>
@@ -1281,7 +1281,7 @@ async function paginaCupons() {
         <a class="botao botao-rosa" href="${h(k.link)}" target="_blank" rel="noopener">Usar na loja ${I.seta}</a>
         <a class="botao botao-claro" href="/catalogo">Ver os cabelos</a>
       </div>
-      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP ${I.seta}</a></div>`;
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">Quero ser VIP ${I.seta}</a></div>`;
     return;
   }
   if (!r.vip) {
@@ -1289,7 +1289,7 @@ async function paginaCupons() {
       <h1 class="pagina-titulo">Cupons de desconto</h1>
       <p class="pagina-sub">Clientes VIP ganham um cupom de ${h(valor)} OFF ${(r.kitsPorMes ?? 2) ? `para usar em até ${r.kitsPorMes ?? 2} kits por mês` : 'por pedido'}.</p>
       <div class="cupom bloqueado"><span class="cupom-valor">${h(valor)}<small>OFF</small></span><span class="cupom-txt"><strong>Cupom VIP do mês</strong><small>Disponível para clientes VIP</small></span><span class="cupom-cadeado">${I.cadeado || I.coroa}</span></div>
-      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero meu cupom VIP ${I.seta}</a></div>`;
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">Quero meu cupom VIP ${I.seta}</a></div>`;
     return;
   }
   if (!r.cupons.length) {
@@ -1339,7 +1339,7 @@ async function paginaIndicar() {
         <div><span>Se 10 amigas comprarem</span><b>${h(brl(r.comissaoCentavos * 10))}</b><small>e assim por diante</small></div>
         <p>O link de indicação é liberado para as clientes VIP. Assine e comece a ganhar.</p>
       </div>
-      <div class="grupo-botoes"><a class="botao botao-ouro" href="/vip">Quero ser VIP e ganhar ${I.seta}</a></div>`;
+      <div class="grupo-botoes"><a class="botao botao-ouro" href="https://pay.kiwify.com.br/fg5tGb3" target="_blank" rel="noopener">Quero ser VIP e ganhar ${I.seta}</a></div>`;
     return;
   }
   const texto = `Oi! Conheça a Jessica Hair, os cabelos que eu uso e indico. Compre pelo meu link: ${r.link}`;
