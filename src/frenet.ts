@@ -259,7 +259,7 @@ export function limparCacheServicosLoja() { cacheServicosLoja = null; }
  * sem isso, a Jadlog nunca era consultada — o código de 9 dígitos que a loja usa
  * (ex.: 632744339) só é reconhecido pelo serviço Jadlog.Package (F_3).
  */
-export const SERVICOS_TRANSPORTADORAS = ['F_3', 'LOG_DRPOFF', 'TOT_EXPRSS', 'FR_IMI_STD', 'JTE_INT', '04227'] as const;
+export const SERVICOS_TRANSPORTADORAS = ['F_3', '04227'] as const;
 
 /** Ordem de tentativa: código numérico (Jadlog 9/14 dígitos) tenta Jadlog primeiro; Correios mantém a ordem do .env. */
 export function ordemServicos(codigo: string, servicosEnv: string[]): string[] {
