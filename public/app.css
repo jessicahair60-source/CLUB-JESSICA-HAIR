@@ -2785,3 +2785,25 @@ main#app{padding-bottom:calc(var(--nav-h) + 28px + env(safe-area-inset-bottom))!
 .central-janela{background:#fff;border-radius:16px;padding:22px;max-width:340px;width:100%;position:relative;text-align:center}
 .central-janela h2{color:#38282F}.central-janela p{color:#75666D}
 .central-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:24px;color:#75666D}
+
+.ps-pagina{font-family:Inter,system-ui,sans-serif;padding:20px 16px}
+.ps-pagina h1{font-size:22px;font-weight:600;color:#38282F;margin:0 0 4px}
+.ps-pagina>p{font-size:15px;color:#75666D;margin:0}
+.ps-pagina h2{font-size:20px;color:#38282F;margin:28px 0 6px;text-align:center}
+.ps-pagina h2+p{text-align:center}
+.ps-card strong{font-size:17px}.ps-card small{font-size:15px;line-height:21px}
+.ps-ic{width:44px;height:44px;border-radius:12px;background:#FCF3F7;color:#99385F;display:flex;align-items:center;justify-content:center;flex:none}
+.ps-ic svg{width:26px;height:26px;stroke-width:1.5}
+.ps-ouro{color:#B99A55}
+.ps-btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;background:#99385F;color:#fff;font-size:16px;font-weight:600;text-decoration:none;margin-top:16px}
+.ps-nota{text-align:center;font-size:13px!important;margin-top:10px!important}
+.ps-perfil{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:14px;margin:16px 0}
+.ps-avatar{width:56px;height:56px;border-radius:50%;background:#FCF3F7;color:#99385F;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600}
+.ps-perfil strong{color:#38282F}.ps-perfil small{display:block;color:#75666D;font-size:14px}
+.ps-lista{display:flex;flex-direction:column;gap:10px}
+.ps-opcao{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:14px;text-decoration:none;box-shadow:0 2px 10px rgba(56,40,47,.05)}
+.ps-opcao strong{display:block;font-size:17px;font-weight:600;color:#38282F}
+.ps-opcao small{font-size:15px;line-height:21px;color:#75666D}
+.ps-seta{margin-left:auto;color:#C8BFC3}.ps-seta svg{width:18px;height:18px}
+.ps-info{background:#fff;border-radius:16px;padding:14px;margin-top:10px;color:#75666D;font-size:15px;line-height:21px}
+.ps-sair{width:100%;margin-top:20px;border:0;background:none;color:#99385F;font-size:16px;font-weight:600;padding:12px}

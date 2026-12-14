@@ -685,180 +685,14 @@ const MOTIVOS = [
 ];
 
 async function paginaSuporte() {
-  const [c, vip] = await Promise.all([config(), souVip()]);
-  const zap = c.whatsapp || '';
-  app.innerHTML = `
-    <h1 class="pagina-titulo">Suporte</h1>
-    <img class="bf-banner" src="/inicio/banners/suporte.webp" width="1200" height="600" fetchpriority="high" decoding="async"
-      alt="Suporte Jessica Hair Club. Precisou de ajuda? Fale com a nossa equipe de suporte: tire suas dúvidas, acompanhe seu pedido e receba orientações.">
-    <nav class="pm-rapido sup-rapido" aria-label="Atalhos do suporte">
-      <a href="/perguntas"><span class="pm-ic">${I.info}</span><strong>Dúvidas</strong></a>
-      <a href="/rastreio"><span class="pm-ic">${I.caminhao}</span><strong>Rastrear pedido</strong></a>
-    </nav>
-    <h2 class="pd-h2" style="margin-top:26px">Abrir um chamado</h2>
-    <p class="pd-sub">Área para a cliente abrir o seu chamado.</p>
-    ${zap ? `
-    <form class="pd-chamado" id="form-chamado" novalidate>
-      <label for="ch-msg">Escreva o que você precisa</label>
-      <textarea id="ch-msg" rows="6" maxlength="1500" placeholder="Ex.: Meu pedido ainda não chegou, código AB123456789BR."></textarea>
-      <p class="erro-form" role="alert"></p>
-      <button class="pd-btn" type="submit">${I.whatsapp || I.suporte} Enviar no Zap</button>
-      <small>Abre o WhatsApp da Jessica Hair com a sua mensagem pronta.</small>
-    </form>` : '<div class="vazio">O WhatsApp do suporte ainda não foi cadastrado.</div>'}
-    <div class="aviso" role="note" style="margin-top:18px">${I.relogio}<span>Nosso prazo de resposta para suporte é de até ${h(c.supportResponseHours)} horas. Para agilizar o atendimento, não respondemos mensagens de áudio.</span></div>`;
-  const f = $('#form-chamado');
-  f?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const msg = f['ch-msg'].value.trim();
-    const erro = $('.erro-form', f);
-    if (!msg) { erro.textContent = 'Escreva o que você precisa antes de enviar.'; f['ch-msg'].focus(); return; }
-    erro.textContent = '';
-    const quem = `${vip ? 'Sou cliente VIP' : 'Sou cliente'} (${USUARIO?.name || ''}).`;
-    window.open(linkZap(zap, `Olá! ${quem}\n\n${msg}`), '_blank', 'noopener');
-  });
+  const c=await config();
+  const cards=[[I.caminhao,'Rastrear pedido','Acompanhe sua entrega.','/rastreio'],[I.caixa,'Meus pedidos','Consulte suas compras.','/pedidos'],[I.livro,'Manual de cuidados','Aprenda a cuidar do seu cabelo.','/manual'],[I.info,'Dúvidas frequentes','Encontre respostas rápidas.','/perguntas']];
+  app.innerHTML=`<section class="ps-pagina"><h1>Central de atendimento</h1><p>Como podemos ajudar você hoje?</p>
+   <div class="central-grade">${cards.map(([ic,t,d,href])=>`<a class="central-card ps-card" href="${href}"><span class="ps-ic">${ic}</span><strong>${t}</strong><small>${d}</small></a>`).join('')}</div>
+   <h2>Precisa de atendimento?</h2><p>Nossa equipe está pronta para ajudar você com seus pedidos, dúvidas e solicitações.</p>
+   ${c.whatsapp?`<a class="ps-btn" href="${linkZap(c.whatsapp,'Olá! Preciso de ajuda.')}" target="_blank" rel="noopener">Falar com o suporte</a>`:''}
+   <p class="ps-nota">Nosso atendimento é realizado por ordem de chegada.</p></section>`;
 }
-
-const linkZap = (zap, texto) => `https://wa.me/55${zap}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;
-
-// ───── Rastreamento ─────
-const RT_STATUS = {
-  preparacao: ['Pedido em preparação', 'caixa'],
-  postado: ['Pedido postado', 'caixa'],
-  em_transito: ['Em trânsito', 'caminhao'],
-  saiu_para_entrega: ['Saiu para entrega', 'sacola'],
-  entregue: ['Entregue', 'check'],
-  problema: ['Precisa de atenção', 'info'],
-};
-const RT_ETAPAS = ['Postado', 'Em trânsito', 'Saiu para entrega', 'Entregue'];
-
-// Mensagem humanizada de cada movimentação: entra no lugar do texto frio da
-// transportadora na linha do tempo (ex.: "Objeto postado" vira o título da
-// etapa + a mensagem dela), mantendo local, data e horário originais.
-const RT_CATEGORIAS = {
-  preparacao: {
-    titulo: 'Pedido em preparação', icone: 'caixa',
-    mensagem: () => ['Estamos preparando seu pedido com muito carinho! Em breve, seu cabelo estará a caminho. 💕'],
-  },
-  etiqueta_emitida: {
-    titulo: 'Etiqueta emitida', icone: 'etiqueta',
-    mensagem: (correios) => [correios
-      ? 'Seu pedido já está com a etiqueta de envio gerada! Agora é só aguardar as primeiras atualizações dos Correios. Esse processo pode demorar um pouquinho, mas fique tranquila! 💕'
-      : 'Seu pedido já está com a etiqueta de envio gerada! Agora é só aguardar as primeiras atualizações da transportadora. Esse processo pode demorar um pouquinho, mas fique tranquila! 💕'],
-  },
-  postado: {
-    titulo: 'Objeto postado', icone: 'caixa',
-    mensagem: (correios) => [correios
-      ? 'Oba! Seu pedido já chegou aos Correios e está iniciando sua jornada até você. Acompanhe todas as atualizações por aqui! 💕'
-      : 'Oba! Seu pedido já chegou à transportadora e está iniciando sua jornada até você. Acompanhe todas as atualizações por aqui! 💕'],
-  },
-  transferencia: {
-    titulo: 'Objeto em transferência', icone: 'caminhao',
-    mensagem: () => ['Seu cabelo está a caminho! Durante o transporte, é normal que o rastreamento fique alguns dias sem atualização. Continue acompanhando por aqui. 💕'],
-  },
-  unidade_distribuicao: {
-    titulo: 'Objeto recebido em unidade de distribuição', icone: 'caixa',
-    mensagem: () => ['Seu pedido está avançando nas etapas de entrega! Agora é só aguardar as próximas atualizações.'],
-  },
-  saiu_para_entrega: {
-    titulo: 'Objeto saiu para entrega', icone: 'sacola',
-    mensagem: () => ['Obaaaa! Seu cabelo saiu para entrega! Fique atenta e mantenha alguém disponível no endereço para receber seu pedido. 💕'],
-  },
-  entregue: {
-    titulo: 'Objeto entregue', icone: 'check',
-    mensagem: () => [
-      'Finalmente, seu cabelo chegou! 😍',
-      'Antes de utilizar seu novo cabelo, acesse nosso manual de cuidados e confira todas as dicas e os produtos recomendados para mantê-lo sempre lindo.',
-    ],
-  },
-  destinatario_ausente: {
-    titulo: 'Destinatário ausente', icone: 'info',
-    mensagem: () => ['A transportadora realizou uma tentativa de entrega, mas não conseguiu localizar alguém para receber o pedido. Aguarde as próximas atualizações e mantenha alguém disponível no endereço.'],
-  },
-  tentativa_sem_sucesso: {
-    titulo: 'Tentativa de entrega sem sucesso', icone: 'info',
-    mensagem: () => ['Não foi possível concluir a entrega do seu pedido. Acompanhe as próximas atualizações para verificar as orientações da transportadora.'],
-  },
-  aguardando_retirada: {
-    titulo: 'Objeto aguardando retirada', icone: 'caixa',
-    mensagem: () => ['Seu pedido está disponível para retirada! Confira o endereço, o prazo de retirada e os documentos necessários nas informações do rastreamento.'],
-  },
-  endereco_incorreto: {
-    titulo: 'Endereço incorreto ou insuficiente', icone: 'info',
-    mensagem: () => ['Foi identificada uma dificuldade relacionada ao endereço de entrega. Entre em contato com nossa central de suporte para receber orientações.'],
-  },
-  atraso: {
-    titulo: 'Atraso na entrega', icone: 'relogio',
-    mensagem: () => ['Identificamos que seu pedido ultrapassou o prazo previsto de entrega. Sabemos o quanto você está ansiosa para receber seu cabelo. Entre em contato com nossa central de suporte para que possamos verificar a situação.'],
-  },
-  devolucao: {
-    titulo: 'Objeto em devolução ao remetente', icone: 'caminhao',
-    mensagem: () => ['Seu pedido está em processo de devolução. Entre em contato com nossa central de suporte para verificar o motivo e receber orientações.'],
-  },
-  devolvido: {
-    titulo: 'Objeto devolvido ao remetente', icone: 'caixa',
-    mensagem: () => ['Seu pedido retornou ao remetente. Acesse nossa central de suporte para verificar os próximos passos.'],
-  },
-  extraviado: {
-    titulo: 'Objeto extraviado ou roubado', icone: 'info',
-    mensagem: () => ['Foi registrada uma ocorrência durante o transporte do seu pedido. Entre em contato com nossa central de suporte para que possamos verificar a situação e orientar você.'],
-  },
-};
-const RT_PROBLEMAS = new Set([
-  'destinatario_ausente', 'tentativa_sem_sucesso', 'aguardando_retirada',
-  'endereco_incorreto', 'atraso', 'devolucao', 'devolvido', 'extraviado',
-]);
-
-function bannerRastreio({ titulo, descricao, botao, href, icone, classe = '' }) {
-  return `
-    <section class="rt-banner ${classe}">
-      <span class="rt-banner-ic">${I[icone] || I.livro}</span>
-      <div class="rt-banner-txt">
-        <strong>${h(titulo)}</strong>
-        <p>${h(descricao)}</p>
-        <a class="botao ${classe === 'rt-banner-vip' ? 'botao-ouro' : 'botao-rosa'}" href="${href}">${h(botao)}</a>
-      </div>
-    </section>`;
-}
-
-function bannersRastreio(categoria, c) {
-  if (RT_PROBLEMAS.has(categoria)) {
-    // Em problema, só ajuda: nenhum banner comercial.
-    return bannerRastreio({
-      titulo: 'Precisa de ajuda com seu pedido?',
-      descricao: 'Nossa equipe está disponível para orientar você sobre os próximos passos.',
-      botao: 'Acessar central de suporte', href: '/suporte', icone: 'suporte', classe: 'rt-banner-suporte',
-    });
-  }
-  if (categoria === 'entregue') {
-    return [
-      bannerRastreio({
-        titulo: 'Seu cabelo chegou! 💕',
-        descricao: 'Confira nosso manual de cuidados e aprenda como lavar, finalizar e manter seu cabelo sempre lindo.',
-        botao: 'Acessar manual de cuidados', href: '/manual', icone: 'livro',
-      }),
-      bannerRastreio({
-        titulo: 'Seu próximo cabelo pode sair mais barato!',
-        descricao: `Seja VIP por apenas ${brl(c.vipPriceCents || 1490)} por mês e aproveite descontos, recompensas e ofertas exclusivas.`,
-        botao: 'Conhecer o Clube VIP', href: '/vip', icone: 'coroa', classe: 'rt-banner-vip',
-      }),
-    ].join('');
-  }
-  if (categoria === 'saiu_para_entrega') {
-    return bannerRastreio({
-      titulo: 'Seu cabelo está quase chegando!',
-      descricao: 'Já separou os produtos para cuidar dele? Confira nossas recomendações.',
-      botao: 'Ver produtos recomendados', href: '/manual', icone: 'sacola',
-    });
-  }
-  // Preparação, etiqueta, postado, transferência, distribuição e status não
-  // reconhecido em acompanhamento: manual enquanto o cabelo não chega.
-  return bannerRastreio({
-    titulo: 'Enquanto seu cabelo não chega…',
-    descricao: 'Aprenda como cuidar do seu novo cabelo e descubra quais produtos utilizar para mantê-lo sempre lindo.',
-    botao: 'Acessar manual de cuidados', href: '/manual', icone: 'livro',
-  });
-}
-
 async function paginaRastreio() {
   const c = await config();
   let salvo = '';
@@ -1587,52 +1421,24 @@ async function paginaCadastro() {
 }
 
 async function paginaConta() {
-  const [ind, meu, c] = await Promise.all([
-    api('/api/indicacao').catch(() => ({ vip: false })),
-    api('/api/clube/meu').catch(() => ({ vip: false, selos: 0, selosNecessarios: 10 })),
-    config(),
-  ]);
-  const vip = !!(meu.vip || ind.vip);
-  const n = meu.selosNecessarios || 10;
-  const selos = vip ? Math.min(meu.selos || 0, n) : 0;
-  const inicial = h(((USUARIO.name || '?').trim()[0] || '?').toUpperCase());
-  app.innerHTML = `
-    <h1 class="pagina-titulo">Perfil</h1>
-    <div class="pd-perfil">
-      <span class="pd-avatar" aria-hidden="true">${inicial}</span>
-      <div><strong>${h(USUARIO.name)}</strong><small>${h(fone(USUARIO.whatsapp || '')) || '—'}${vip ? ' · Cliente VIP' : ''}</small></div>
-    </div>
-    <div class="pd-duo">
-      <a class="pd-card" href="/indicar">
-        <span class="pd-ic">${I.carteira}</span>
-        <strong>Carteira</strong>
-        ${vip ? `<span class="pd-valor">${h(brl(ind.saldoCentavos || 0))}</span><small>Resgate via Pix</small>` : `<small>${I.coroa} Exclusivo para VIP</small>`}
-      </a>
-      ${vip && ind.link
-        ? `<button class="pd-card" type="button" id="copiar-link"><span class="pd-ic">${I.link || I.pessoas}</span><strong>Link de indicação</strong><small>Compartilhe com as amigas e ganhe comissão.</small><span class="pd-pilula">Copiar link</span></button>`
-        : `<a class="pd-card" href="/vip"><span class="pd-ic">${I.pessoas}</span><strong>Link de indicação</strong><small>Liberado para clientes VIP.</small><span class="pd-pilula">Ser VIP</span></a>`}
-    </div>
-    <a class="pd-fid" href="${vip ? '/beneficios' : '/vip'}">
-      <div class="pd-fid-topo"><strong>Cartão fidelidade</strong><span>${c.fidelidadeAtiva === false ? 'Em breve' : vip ? `${selos} de ${n}` : 'Exclusivo VIP'}</span></div>
-      <div class="pd-coroas" aria-label="${selos} de ${n} selos">${Array.from({ length: n }, (_, i) => `<span class="${i < selos ? 'cheio' : ''}">${coroaCheia}</span>`).join('')}</div>
-      <p>${vip ? (selos >= n ? 'Cartão completo! Seu próximo kit sai pela metade do preço.' : `Faltam ${n - selos} kits para o próximo sair pela metade do preço.`) : 'Assine o VIP e ganhe um selo a cada compra participante.'}</p>
-    </a>
-    <div class="pd-acoes">
-      <a class="pd-acao" href="/conta/senha"><span class="pd-ic">${I.cadeado || I.info}</span><span>Trocar senha</span>${I.seta}</a>
-      <a class="pd-acao pd-acao-rosa" href="/indicar"><span class="pd-ic">${I.pessoas}</span><span>Indique e ganhe</span>${I.seta}</a>
-      <a class="pd-acao" href="/pedidos"><span class="pd-ic">${I.caixa}</span><span>Meus pedidos</span>${I.seta}</a>
-    </div>
-    <button class="botao botao-claro" type="button" id="sair" style="margin-top:16px;width:100%">Sair da conta</button>
-    <p style="color:var(--texto-suave);font-size:14px;margin-top:14px">Para mudar seu nome ou WhatsApp, fale com o <a href="/suporte">suporte</a>.</p>`;
-  $('#copiar-link')?.addEventListener('click', () => copiar(ind.link));
-  $('#sair').addEventListener('click', async () => {
-    await api('/api/auth/sair', { method: 'POST', body: {} }).catch(() => {});
-    USUARIO = null;
-    ir('/entrar');
-  });
+  const vip=await souVip();
+  const inicial=h(((USUARIO.name||'?').trim()[0]||'?').toUpperCase());
+  const opcoes=[
+   [I.pessoa,'Meus dados','Informações da minha conta.','#dados',0],
+   [I.caixa,'Meus pedidos','Acompanhe seu histórico de compras.','/pedidos',0],
+   [I.coroa,'Minha assinatura','Consulte e gerencie seu plano VIP.','/vip',1],
+   [I.cadeado||I.info,'Alterar senha','Gerencie a segurança da sua conta.','/conta/senha',0],
+   [I.sino||I.info,'Notificações','Gerencie suas preferências de avisos.','#notificacoes',0],
+   [I.suporte,'Preciso de ajuda','Entre em contato com nossa equipe.','/suporte',0],
+  ];
+  app.innerHTML=`<section class="ps-pagina"><h1>Meu perfil</h1>
+   <div class="ps-perfil"><span class="ps-avatar">${inicial}</span><div><strong>${h(USUARIO.name)}</strong><small>${h(fone(USUARIO.whatsapp||''))}</small><small>${vip?'Membro VIP':'Cliente Jessica Hair'}</small></div></div>
+   <div class="ps-lista">${opcoes.map(([ic,t,d,href,v])=>`<a class="ps-opcao" href="${href}"><span class="ps-ic ${v?'ps-ouro':''}">${ic}</span><span><strong>${t}</strong><small>${d}</small></span><span class="ps-seta">${I.seta}</span></a>`).join('')}</div>
+   <div id="dados" class="ps-info">Para alterar seu nome ou WhatsApp cadastrado, entre em contato com o <a href="/suporte">suporte</a>.</div>
+   <div id="notificacoes" class="ps-info">Os avisos do Clube ficam ativados para você receber novidades e atualizações dos seus pedidos.</div>
+   <button class="ps-sair" id="sair">Sair da conta</button></section>`;
+  $('#sair').onclick=async()=>{await api('/api/auth/sair',{method:'POST',body:{}}).catch(()=>{});USUARIO=null;ir('/entrar');};
 }
-
-// ───── Promoção: banner do VIP e todos os cabelos da loja ─────
 async function paginaPromocao() {
   const [c, cat] = await Promise.all([config(), catalogo()]);
   // "Ver todos" abre direto a loja da Nuvemshop (com o desconto da cliente, quando ela tem).
