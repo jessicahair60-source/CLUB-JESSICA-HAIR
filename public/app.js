@@ -54,14 +54,24 @@ async function api(path, opts = {}) {
   const init = { method: opts.method || 'GET', headers: {}, credentials: 'same-origin' };
   if (opts.form) init.body = opts.form;
   else if (opts.body !== undefined) { init.body = JSON.stringify(opts.body); init.headers['content-type'] = 'application/json'; }
-  let res;
-  try { res = await fetch(path, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { ...init, signal: AbortSignal.timeout(20000) } : init); } catch (err) {
+  // Teto de espera em qualquer aparelho: AbortController + setTimeout funciona
+  // também em iPhone/iOS antigo, onde AbortSignal.timeout não existe — sem isso
+  // a tela ficava em "Buscando seu pedido…" para sempre se o servidor não respondesse.
+  const controle = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const limiteMs = opts.timeoutMs || (opts.form ? 60000 : 15000);
+  const relogio = controle ? setTimeout(() => controle.abort(), limiteMs) : null;
+  let res; let data;
+  try {
+    res = await fetch(path, controle ? { ...init, signal: controle.signal } : init);
+    data = await res.json().catch(() => ({}));
+  } catch (err) {
     // Demorou demais não é falta de internet: avisa como indisponível (status 504),
     // pra tela de rastreio mostrar o aviso certo em vez de culpar a conexão dela.
     if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) { const e = new Error('A busca demorou demais. Tente de novo em alguns minutos.'); e.status = 504; throw e; }
     throw new Error('Sem conexão com a internet. Confira e tente de novo.');
+  } finally {
+    if (relogio) clearTimeout(relogio);
   }
-  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const e = new Error(data.erro || 'Não foi possível concluir. Tente de novo.'); e.status = res.status;
     // Sessão expirou: volta para a tela de entrar.

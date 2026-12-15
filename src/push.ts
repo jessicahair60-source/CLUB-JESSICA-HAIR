@@ -42,7 +42,7 @@ async function enviarPara(db: Db, env: Env, filtro: string, params: unknown[], a
       await webpush.sendNotification(
         { endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } },
         JSON.stringify({ titulo: aviso.titulo, texto: aviso.texto, url: aviso.url || '/' }),
-        { vapidDetails: { subject: env.PUBLIC_URL, publicKey: chaves.publicKey, privateKey: chaves.privateKey }, TTL: 60 * 60 * 24 },
+        { vapidDetails: { subject: env.PUBLIC_URL, publicKey: chaves.publicKey, privateKey: chaves.privateKey }, TTL: 60 * 60 * 24, timeout: 5_000 },
       );
       enviados++;
     } catch (e: any) {

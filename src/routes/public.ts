@@ -417,20 +417,31 @@ export async function publicRoutes(app: FastifyInstance, deps: AppDeps) {
     if (!codigoValido(codigo)) return reply.code(400).send({ erro: 'Digite o código completo, sem espaços.' });
     const servicos = env.FRENET_SERVICOS.split(',').map((x) => x.trim()).filter(Boolean);
     try {
+      // rastrearFrenet já tem teto total de 12 s: a rota responde com resultado
+      // ou com o aviso de indisponível, nunca fica carregando sem fim.
       const r = await rastrearFrenet(codigo, { token: env.FRENET_TOKEN, servicos, url: env.FRENET_URL, fetch: deps.fetchFrenet });
       // O rastreio consultado fica salvo pra cliente acompanhar (quantos ela quiser)
       // e ser avisada por notificação quando andar. Sem movimentação, não salva.
+      // Salvar e boas-vindas rodam em segundo plano: banco lento ou push pendurado
+      // não podem segurar a resposta que a cliente está esperando na tela.
       if (r.encontrado && req.user) {
-        const primeiro = !(await db.query('select 1 from rastreios_salvos where user_id = $1 limit 1', [req.user.id])).rows.length;
+        const userId = req.user.id;
         const ev = r.eventos[0];
-        await db.query(
-          `insert into rastreios_salvos (user_id, codigo, ultimo_evento, ultimo_status, entregue, verificado_em)
-           values ($1, $2, $3, $4, $5, now())
-           on conflict (user_id, codigo) do update set ultimo_evento = excluded.ultimo_evento,
-             ultimo_status = excluded.ultimo_status, entregue = excluded.entregue, verificado_em = now()`,
-          [req.user.id, codigo, ev ? `${ev.data}|${ev.descricao}|${ev.local}` : null, r.status ?? null, r.status === 'entregue'],
-        ).catch(() => {});
-        if (primeiro) await boasVindas(db, env, req.user.id).catch(() => {});
+        void (async () => {
+          try {
+            const primeiro = !(await db.query('select 1 from rastreios_salvos where user_id = $1 limit 1', [userId])).rows.length;
+            await db.query(
+              `insert into rastreios_salvos (user_id, codigo, ultimo_evento, ultimo_status, entregue, verificado_em)
+               values ($1, $2, $3, $4, $5, now())
+               on conflict (user_id, codigo) do update set ultimo_evento = excluded.ultimo_evento,
+                 ultimo_status = excluded.ultimo_status, entregue = excluded.entregue, verificado_em = now()`,
+              [userId, codigo, ev ? `${ev.data}|${ev.descricao}|${ev.local}` : null, r.status ?? null, r.status === 'entregue'],
+            );
+            if (primeiro) await boasVindas(db, env, userId);
+          } catch (err) {
+            req.log.warn({ err, codigo }, 'não foi possível salvar o rastreio consultado');
+          }
+        })();
       }
       return { ativo: true, codigo, ...r };
     } catch {

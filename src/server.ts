@@ -115,9 +115,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return reply.header('content-length', String(total)).send(videoBoasVindas);
   });
 
-  app.get('/saude', async () => {
-    await db.query('select 1');
-    return { ok: true };
+  // Saúde pública (sem dado sensível): confirma que o servidor e o banco respondem
+  // e qual versão está no ar — manter igual à VERSAO do public/sw.js.
+  app.get('/saude', async (req, reply) => {
+    try {
+      await Promise.race([
+        db.query('select 1'),
+        new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error('banco lento')), 3_000)),
+      ]);
+      return { ok: true, versao: 'jh-v167' };
+    } catch {
+      return reply.code(503).send({ ok: false, versao: 'jh-v167' });
+    }
   });
 
   await publicRoutes(app, deps);

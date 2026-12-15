@@ -14,7 +14,16 @@ export interface Db {
 
 export async function openDb(url: string): Promise<Db> {
   if (url === 'memory') return openMemoryDb();
-  const pool = new pg.Pool({ connectionString: url, max: 15 });
+  // Tetos no banco: nenhuma query pode pendurar uma tela para sempre, e se o
+  // pool encher de requisições travadas as próximas falham rápido em vez de enfileirar sem fim.
+  const pool = new pg.Pool({
+    connectionString: url,
+    max: 15,
+    connectionTimeoutMillis: 5_000,
+    query_timeout: 15_000,
+    statement_timeout: 15_000,
+    idleTimeoutMillis: 30_000,
+  });
   const wrap = (client: pg.Pool | pg.PoolClient, inTx: boolean): Db => ({
     async query(sql, params) {
       const r = await client.query(sql, params as any[]);

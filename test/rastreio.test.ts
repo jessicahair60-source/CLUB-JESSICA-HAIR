@@ -6,7 +6,7 @@ import { loadEnv } from '../src/env.js';
 import { openDb, migrate } from '../src/db.js';
 import { buildApp } from '../src/server.js';
 import { cliente } from './helpers.js';
-import { classificarRastreio, classificarEvento, classificarEventoDetalhado, identificarTransportadora, ordenarEventos } from '../src/frenet.js';
+import { classificarRastreio, classificarEvento, classificarEventoDetalhado, identificarTransportadora, ordenarEventos, rastrearFrenet, comTeto } from '../src/frenet.js';
 
 const ev = (descricao: string, data = '10/12/2026 14:30') => ({ data, local: 'Divinópolis - MG', descricao });
 
@@ -277,5 +277,60 @@ describe('rastreio Jadlog e Correios (só essas duas por enquanto)', () => {
     const r = await app.inject({ url: '/api/rastreio/999999999', headers: await cliente(app) });
     expect(r.statusCode).toBe(200);
     expect(r.json()).toMatchObject({ encontrado: false, eventos: [] });
+  });
+});
+
+describe('teto total do rastreio (nunca fica carregando sem fim)', () => {
+  it('comTeto desiste no prazo mesmo se a promessa nunca responder', async () => {
+    const pendurada = new Promise<never>(() => { /* nunca resolve */ });
+    await expect(comTeto(pendurada, 50)).rejects.toThrow('frenet_indisponivel');
+  });
+
+  it('fetch da Frenet pendurado: rastrearFrenet erra no teto, sem esperar para sempre', async () => {
+    const pendurado = (() => new Promise<Response>(() => { /* nunca responde */ })) as unknown as typeof fetch;
+    const inicio = Date.now();
+    await expect(rastrearFrenet('AB123456789BR', { token: 'tok', servicos: ['03298'], fetch: pendurado, tetoMs: 150 }))
+      .rejects.toThrow('frenet_indisponivel');
+    expect(Date.now() - inicio).toBeLessThan(2_000);
+  });
+
+  it('Jadlog: página pública e API saem juntas e a página tem prioridade', async () => {
+    const chamadas: string[] = [];
+    const falso = (async (url: string) => {
+      chamadas.push(String(url));
+      if (String(url).includes('rastreio.frenet.com.br')) {
+        return new Response('<div>ENTRADA — 11/12/2026 10:23:20 - CO SERRA 01</div>', { status: 200 });
+      }
+      return new Response(JSON.stringify({
+        ServiceDescrition: 'Jadlog.Package',
+        TrackingEvents: [{ EventDateTime: '10/12/2026 09:00', EventLocation: 'API', EventDescription: 'Objeto postado' }],
+      }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const r = await rastrearFrenet('641886179', { token: 'tok', servicos: ['03298'], fetch: falso });
+    expect(r.encontrado).toBe(true);
+    expect(r.eventos[0]?.local).toBe('CO SERRA 01');
+    expect(chamadas.some((u) => u.includes('rastreio.frenet.com.br'))).toBe(true);
+    expect(chamadas.some((u) => u.includes('/tracking/trackinginfo'))).toBe(true);
+  });
+
+  it('responde sem esperar salvar, mas o rastreio consultado fica salvo em seguida', async () => {
+    const env = loadEnv({ NODE_ENV: 'test', DATABASE_URL: 'memory', DATA_DIR: mkdtempSync(join(tmpdir(), 'jh-')), FRENET_TOKEN: 'tok', FRENET_SERVICOS: '03298' });
+    const db = await openDb('memory');
+    await migrate(db);
+    const falso = (async () => new Response(JSON.stringify({
+      ServiceDescrition: 'PAC',
+      TrackingEvents: [{ EventDateTime: '10/12/2026 14:30', EventLocation: 'Divinópolis - MG', EventDescription: 'Objeto postado' }],
+    }), { status: 200 })) as unknown as typeof fetch;
+    const app = await buildApp({ db, env, fetchFrenet: falso });
+    const r = await app.inject({ url: '/api/rastreio/AB123456789BR', headers: await cliente(app) });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ encontrado: true, status: 'postado' });
+    // Salvar roda em segundo plano: em instantes o código aparece nos salvos.
+    let salvos = 0;
+    for (let i = 0; i < 40 && !salvos; i++) {
+      salvos = (await db.query('select 1 from rastreios_salvos where codigo = $1', ['AB123456789BR'])).rows.length;
+      if (!salvos) await new Promise((res) => setTimeout(res, 50));
+    }
+    expect(salvos).toBe(1);
   });
 });

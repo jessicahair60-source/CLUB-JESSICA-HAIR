@@ -40,6 +40,9 @@ describe('páginas e PWA', () => {
   });
 
   it('saúde do servidor', async () => {
-    expect((await ctx.app.inject({ url: '/saude' })).json()).toEqual({ ok: true });
+    const r = await ctx.app.inject({ url: '/saude' });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().ok).toBe(true);
+    expect(r.json().versao).toMatch(/^jh-v\d+$/);
   });
 });

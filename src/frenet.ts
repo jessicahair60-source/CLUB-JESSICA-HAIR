@@ -309,16 +309,43 @@ export async function rastrearPaginaFrenet(codigo: string, opts: { fetch?: Fetch
   } catch { return null; }
 }
 
+/**
+ * Teto total de uma consulta: mesmo que alguma etapa pendure sem responder
+ * (rede, DNS, corpo da resposta), quem chamou recebe erro em até `ms`.
+ */
+export async function comTeto<T>(promessa: Promise<T>, ms: number): Promise<T> {
+  let relogio: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promessa,
+      new Promise<never>((_, rejeitar) => { relogio = setTimeout(() => rejeitar(new Error('frenet_indisponivel')), ms); }),
+    ]);
+  } finally {
+    if (relogio) clearTimeout(relogio);
+  }
+}
+
 export async function rastrearFrenet(
   codigo: string,
-  opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number },
+  opts: { token: string; servicos: string[]; url?: string; fetch?: Fetch; timeoutMs?: number; tetoMs?: number },
 ): Promise<ResultadoRastreio> {
-  // Código Jadlog: a página pública reconhece o que a API não devolve. Uma vez só,
-  // sem repetir no fim — repetir dobrava o tempo de espera da cliente.
-  if (/^\d{9,14}$/.test(codigo)) { const pg = await rastrearPaginaFrenet(codigo, opts); if (pg) return pg; }
-  // Só Jadlog e Correios por enquanto: nada de descobrir e tentar todos os
-  // serviços da loja um por um (era isso que deixava a busca carregando sem fim).
-  return rastrearComServicos(codigo, ordemServicos(codigo, opts.servicos), opts);
+  const consultar = async (): Promise<ResultadoRastreio> => {
+    // Código Jadlog: a página pública reconhece o que a API não devolve. Página e
+    // API saem juntas (antes era uma depois da outra: até ~10 s); a página continua
+    // tendo prioridade e, se ela responder, não esperamos a API terminar.
+    if (/^\d{9,14}$/.test(codigo)) {
+      const viaApi = rastrearComServicos(codigo, ordemServicos(codigo, opts.servicos), opts);
+      viaApi.catch(() => { /* se a página responder, o resultado da API é descartado */ });
+      const pg = await rastrearPaginaFrenet(codigo, opts);
+      if (pg) return pg;
+      return viaApi;
+    }
+    // Só Jadlog e Correios por enquanto: nada de descobrir e tentar todos os
+    // serviços da loja um por um (era isso que deixava a busca carregando sem fim).
+    return rastrearComServicos(codigo, ordemServicos(codigo, opts.servicos), opts);
+  };
+  // Teto total da consulta: a cliente nunca espera além disso por um rastreio.
+  return comTeto(consultar(), opts.tetoMs ?? 12_000);
 }
 
 async function rastrearComServicos(
