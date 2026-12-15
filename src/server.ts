@@ -123,9 +123,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db.query('select 1'),
         new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error('banco lento')), 3_000)),
       ]);
-      return { ok: true, versao: 'jh-v167' };
+      return { ok: true, versao: 'jh-v168' };
     } catch {
-      return reply.code(503).send({ ok: false, versao: 'jh-v167' });
+      return reply.code(503).send({ ok: false, versao: 'jh-v168' });
     }
   });
 
@@ -138,7 +138,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     index: false,
     wildcard: false,
     setHeaders(res: any, path: string) {
-      if (path.endsWith('sw.js') || path.endsWith('.html') || path.endsWith('manifest.webmanifest')) res.header('cache-control', 'no-cache');
+      if (path.endsWith('sw.js') || path.endsWith('app.js') || path.endsWith('app.css') || path.endsWith('.html') || path.endsWith('manifest.webmanifest')) res.header('cache-control', 'no-cache');
       else res.header('cache-control', 'public, max-age=3600');
     },
   });

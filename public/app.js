@@ -741,6 +741,146 @@ async function paginaSuporte() {
    ${c.whatsapp?`<a class="ps-btn" href="${linkZap(c.whatsapp,'Olá! Preciso de ajuda.')}" target="_blank" rel="noopener">Falar com o suporte</a>`:''}
    <p class="ps-nota">Nosso atendimento é realizado por ordem de chegada.</p></section>`;
 }
+// ───── Rastreamento ─────
+const RT_STATUS = {
+  preparacao: ['Pedido em preparação', 'caixa'],
+  postado: ['Pedido postado', 'caixa'],
+  em_transito: ['Em trânsito', 'caminhao'],
+  saiu_para_entrega: ['Saiu para entrega', 'sacola'],
+  entregue: ['Entregue', 'check'],
+  problema: ['Precisa de atenção', 'info'],
+};
+const RT_ETAPAS = ['Postado', 'Em trânsito', 'Saiu para entrega', 'Entregue'];
+
+// Mensagem humanizada de cada movimentação: entra no lugar do texto frio da
+// transportadora na linha do tempo (ex.: "Objeto postado" vira o título da
+// etapa + a mensagem dela), mantendo local, data e horário originais.
+const RT_CATEGORIAS = {
+  preparacao: {
+    titulo: 'Pedido em preparação', icone: 'caixa',
+    mensagem: () => ['Estamos preparando seu pedido com muito carinho! Em breve, seu cabelo estará a caminho. 💕'],
+  },
+  etiqueta_emitida: {
+    titulo: 'Etiqueta emitida', icone: 'etiqueta',
+    mensagem: (correios) => [correios
+      ? 'Seu pedido já está com a etiqueta de envio gerada! Agora é só aguardar as primeiras atualizações dos Correios. Esse processo pode demorar um pouquinho, mas fique tranquila! 💕'
+      : 'Seu pedido já está com a etiqueta de envio gerada! Agora é só aguardar as primeiras atualizações da transportadora. Esse processo pode demorar um pouquinho, mas fique tranquila! 💕'],
+  },
+  postado: {
+    titulo: 'Objeto postado', icone: 'caixa',
+    mensagem: (correios) => [correios
+      ? 'Oba! Seu pedido já chegou aos Correios e está iniciando sua jornada até você. Acompanhe todas as atualizações por aqui! 💕'
+      : 'Oba! Seu pedido já chegou à transportadora e está iniciando sua jornada até você. Acompanhe todas as atualizações por aqui! 💕'],
+  },
+  transferencia: {
+    titulo: 'Objeto em transferência', icone: 'caminhao',
+    mensagem: () => ['Seu cabelo está a caminho! Durante o transporte, é normal que o rastreamento fique alguns dias sem atualização. Continue acompanhando por aqui. 💕'],
+  },
+  unidade_distribuicao: {
+    titulo: 'Objeto recebido em unidade de distribuição', icone: 'caixa',
+    mensagem: () => ['Seu pedido está avançando nas etapas de entrega! Agora é só aguardar as próximas atualizações.'],
+  },
+  saiu_para_entrega: {
+    titulo: 'Objeto saiu para entrega', icone: 'sacola',
+    mensagem: () => ['Obaaaa! Seu cabelo saiu para entrega! Fique atenta e mantenha alguém disponível no endereço para receber seu pedido. 💕'],
+  },
+  entregue: {
+    titulo: 'Objeto entregue', icone: 'check',
+    mensagem: () => [
+      'Finalmente, seu cabelo chegou! 😍',
+      'Antes de utilizar seu novo cabelo, acesse nosso manual de cuidados e confira todas as dicas e os produtos recomendados para mantê-lo sempre lindo.',
+    ],
+  },
+  destinatario_ausente: {
+    titulo: 'Destinatário ausente', icone: 'info',
+    mensagem: () => ['A transportadora realizou uma tentativa de entrega, mas não conseguiu localizar alguém para receber o pedido. Aguarde as próximas atualizações e mantenha alguém disponível no endereço.'],
+  },
+  tentativa_sem_sucesso: {
+    titulo: 'Tentativa de entrega sem sucesso', icone: 'info',
+    mensagem: () => ['Não foi possível concluir a entrega do seu pedido. Acompanhe as próximas atualizações para verificar as orientações da transportadora.'],
+  },
+  aguardando_retirada: {
+    titulo: 'Objeto aguardando retirada', icone: 'caixa',
+    mensagem: () => ['Seu pedido está disponível para retirada! Confira o endereço, o prazo de retirada e os documentos necessários nas informações do rastreamento.'],
+  },
+  endereco_incorreto: {
+    titulo: 'Endereço incorreto ou insuficiente', icone: 'info',
+    mensagem: () => ['Foi identificada uma dificuldade relacionada ao endereço de entrega. Entre em contato com nossa central de suporte para receber orientações.'],
+  },
+  atraso: {
+    titulo: 'Atraso na entrega', icone: 'relogio',
+    mensagem: () => ['Identificamos que seu pedido ultrapassou o prazo previsto de entrega. Sabemos o quanto você está ansiosa para receber seu cabelo. Entre em contato com nossa central de suporte para que possamos verificar a situação.'],
+  },
+  devolucao: {
+    titulo: 'Objeto em devolução ao remetente', icone: 'caminhao',
+    mensagem: () => ['Seu pedido está em processo de devolução. Entre em contato com nossa central de suporte para verificar o motivo e receber orientações.'],
+  },
+  devolvido: {
+    titulo: 'Objeto devolvido ao remetente', icone: 'caixa',
+    mensagem: () => ['Seu pedido retornou ao remetente. Acesse nossa central de suporte para verificar os próximos passos.'],
+  },
+  extraviado: {
+    titulo: 'Objeto extraviado ou roubado', icone: 'info',
+    mensagem: () => ['Foi registrada uma ocorrência durante o transporte do seu pedido. Entre em contato com nossa central de suporte para que possamos verificar a situação e orientar você.'],
+  },
+};
+const RT_PROBLEMAS = new Set([
+  'destinatario_ausente', 'tentativa_sem_sucesso', 'aguardando_retirada',
+  'endereco_incorreto', 'atraso', 'devolucao', 'devolvido', 'extraviado',
+]);
+
+function bannerRastreio({ titulo, descricao, botao, href, icone, classe = '' }) {
+  return `
+    <section class="rt-banner ${classe}">
+      <span class="rt-banner-ic">${I[icone] || I.livro}</span>
+      <div class="rt-banner-txt">
+        <strong>${h(titulo)}</strong>
+        <p>${h(descricao)}</p>
+        <a class="botao ${classe === 'rt-banner-vip' ? 'botao-ouro' : 'botao-rosa'}" href="${href}">${h(botao)}</a>
+      </div>
+    </section>`;
+}
+
+function bannersRastreio(categoria, c) {
+  if (RT_PROBLEMAS.has(categoria)) {
+    // Em problema, só ajuda: nenhum banner comercial.
+    return bannerRastreio({
+      titulo: 'Precisa de ajuda com seu pedido?',
+      descricao: 'Nossa equipe está disponível para orientar você sobre os próximos passos.',
+      botao: 'Acessar central de suporte', href: '/suporte', icone: 'suporte', classe: 'rt-banner-suporte',
+    });
+  }
+  if (categoria === 'entregue') {
+    return [
+      bannerRastreio({
+        titulo: 'Seu cabelo chegou! 💕',
+        descricao: 'Confira nosso manual de cuidados e aprenda como lavar, finalizar e manter seu cabelo sempre lindo.',
+        botao: 'Acessar manual de cuidados', href: '/manual', icone: 'livro',
+      }),
+      bannerRastreio({
+        titulo: 'Seu próximo cabelo pode sair mais barato!',
+        descricao: `Seja VIP por apenas ${brl(c.vipPriceCents || 1490)} por mês e aproveite descontos, recompensas e ofertas exclusivas.`,
+        botao: 'Conhecer o Clube VIP', href: '/vip', icone: 'coroa', classe: 'rt-banner-vip',
+      }),
+    ].join('');
+  }
+  if (categoria === 'saiu_para_entrega') {
+    return bannerRastreio({
+      titulo: 'Seu cabelo está quase chegando!',
+      descricao: 'Já separou os produtos para cuidar dele? Confira nossas recomendações.',
+      botao: 'Ver produtos recomendados', href: '/manual', icone: 'sacola',
+    });
+  }
+  // Preparação, etiqueta, postado, transferência, distribuição e status não
+  // reconhecido em acompanhamento: manual enquanto o cabelo não chega.
+  return bannerRastreio({
+    titulo: 'Enquanto seu cabelo não chega…',
+    descricao: 'Aprenda como cuidar do seu novo cabelo e descubra quais produtos utilizar para mantê-lo sempre lindo.',
+    botao: 'Acessar manual de cuidados', href: '/manual', icone: 'livro',
+  });
+}
+
+
 async function paginaRastreio() {
   const c = await config();
   let salvo = '';
@@ -824,19 +964,21 @@ async function paginaRastreio() {
     }
     botao.disabled = false;
     if (r.ativo && r.encontrado) {
+     try {
+      const eventos = Array.isArray(r.eventos) ? r.eventos : [];
       try { localStorage.setItem('jh-ultimo-rastreio', cod); } catch { /* segue sem lembrar */ }
       const categoria = r.categoria || 'desconhecido';
       const detalhe = RT_CATEGORIAS[categoria];
       const [rotuloStatus, iconeStatus] = RT_STATUS[r.status] || RT_STATUS.em_transito;
       // Status não reconhecido: preserva a descrição original como título.
-      const rotulo = detalhe?.titulo || r.descricaoAtual || r.eventos[0]?.descricao || rotuloStatus;
+      const rotulo = detalhe?.titulo || r.descricaoAtual || eventos[0]?.descricao || rotuloStatus;
       const icone = detalhe?.icone || iconeStatus;
       const mensagens = detalhe
         ? detalhe.mensagem(r.transportadora === 'correios')
         : ['Seu pedido está em acompanhamento. Continue conferindo as atualizações por aqui. 💕'];
       const etapa = Math.min(4, Math.max(0, r.etapa ?? 1));
-      const ultima = r.ultimaAtualizacao || r.eventos[0]?.data;
-      const eventoAtual = r.eventos[0] || {};
+      const ultima = r.ultimaAtualizacao || eventos[0]?.data;
+      const eventoAtual = eventos[0] || {};
       const descricaoOriginal = r.descricaoAtual || eventoAtual.descricao || '';
       res.innerHTML = `
       <div class="cartao rastreio rt-resultado" style="margin-top:16px">
@@ -855,7 +997,7 @@ async function paginaRastreio() {
         </ol>
         <div class="rastreio-topo"><span>Código</span><strong>${h(r.codigo)}</strong>
         ${ultima ? `<small>Última atualização: ${h(dataRastreio(ultima))}</small>` : ''}</div>
-        <ol class="linha-tempo">${r.eventos.map((ev, i) => {
+        <ol class="linha-tempo">${eventos.map((ev, i) => {
           const det = RT_CATEGORIAS[ev.categoria];
           const tituloEv = det?.titulo || ev.descricao;
           const msgsEv = det ? det.mensagem(r.transportadora === 'correios') : [];
@@ -870,6 +1012,10 @@ async function paginaRastreio() {
       </div>
       <div class="rt-banners">${bannersRastreio(categoria, c)}</div>`;
       desenharSalvos();
+     } catch {
+       // Qualquer falha ao desenhar vira aviso elegante, nunca tela presa em 'Buscando…'.
+       res.innerHTML = avisoRastreio('O rastreio está temporariamente indisponível. Tente de novo em alguns minutos ou fale com o suporte.');
+     }
       return;
     }
     // Sem movimentação: só o aviso solicitado + suporte, sem banner comercial.
@@ -1713,9 +1859,14 @@ if ('serviceWorker' in navigator) {
     recarregou = true;
     location.reload();
   });
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js')
-    .then((reg) => reg.update())
+  let registroSW = null;
+  const atualizarSW = () => { registroSW?.update().catch(() => {}); };
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+    .then((reg) => { registroSW = reg; return reg.update(); })
     .catch(() => {}));
+  // App retomado (PWA reaberto do segundo plano) tambem procura versao nova.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') atualizarSW(); });
+  window.addEventListener('pageshow', atualizarSW);
 }
 
 // Sem tela de abertura: o app abre direto na primeira página.

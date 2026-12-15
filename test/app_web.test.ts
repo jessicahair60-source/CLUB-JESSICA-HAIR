@@ -39,6 +39,18 @@ describe('páginas e PWA', () => {
     expect((await ctx.app.inject({ url: '/midia/00000000-0000-0000-0000-000000000000' })).statusCode).toBe(404);
   });
 
+  it('app.js traz as definições da linha do tempo do rastreio (regressão 14/12)', async () => {
+    const r = await ctx.app.inject({ url: '/app.js' });
+    expect(r.statusCode).toBe(200);
+    // Sem estas definições a tela quebra ao desenhar o resultado e fica em 'Buscando seu pedido…'.
+    expect(r.body).toContain('const RT_CATEGORIAS');
+    expect(r.body).toContain('const RT_STATUS');
+    expect(r.body).toContain('function bannersRastreio');
+    expect(r.headers['cache-control']).toContain('no-cache');
+    const css = await ctx.app.inject({ url: '/app.css' });
+    expect(css.headers['cache-control']).toContain('no-cache');
+  });
+
   it('saúde do servidor', async () => {
     const r = await ctx.app.inject({ url: '/saude' });
     expect(r.statusCode).toBe(200);
