@@ -123,9 +123,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         db.query('select 1'),
         new Promise((_, rejeitar) => setTimeout(() => rejeitar(new Error('banco lento')), 3_000)),
       ]);
-      return { ok: true, versao: 'jh-v168' };
+      return { ok: true, versao: 'jh-v169' };
     } catch {
-      return reply.code(503).send({ ok: false, versao: 'jh-v168' });
+      return reply.code(503).send({ ok: false, versao: 'jh-v169' });
     }
   });
 

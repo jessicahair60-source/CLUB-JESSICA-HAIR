@@ -51,6 +51,14 @@ describe('páginas e PWA', () => {
     expect(css.headers['cache-control']).toContain('no-cache');
   });
 
+  it('app.js traz as definições do Manual de cuidados (regressão 14/12)', async () => {
+    const r = await ctx.app.inject({ url: '/app.js' });
+    expect(r.statusCode).toBe(200);
+    // Sem estas definições o Manual quebra com "Can't find variable: PASSOS_VIDEO".
+    expect(r.body).toContain('const PASSOS_VIDEO');
+    expect(r.body).toContain('function produtosSugeridos');
+  });
+
   it('saúde do servidor', async () => {
     const r = await ctx.app.inject({ url: '/saude' });
     expect(r.statusCode).toBe(200);

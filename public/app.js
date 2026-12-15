@@ -627,6 +627,20 @@ async function paginaVip() {
   app.querySelectorAll('button.central-card').forEach(b=>b.onclick=()=>{const m=app.querySelector('.central-modal');m.querySelector('h2').textContent=b.dataset.t;m.querySelector('p').textContent=b.dataset.d;m.hidden=false;});
   const x=app.querySelector('.central-x'); if(x)x.onclick=()=>app.querySelector('.central-modal').hidden=true;
 }
+function produtosSugeridos(v) {
+  if (!v.produtos?.length) return '';
+  const grupos = [...new Set(v.produtos.map((p) => p.grupo))];
+  return `<h2>Sugestões de produtos</h2>
+    ${grupos.map((g) => { const nota = v.produtos.find((p) => p.grupo === g && p.notaGrupo)?.notaGrupo; return `<p class="grupo-produto">${h(g)}</p>${nota ? `<p class="nota-grupo">${h(nota)}</p>` : ''}<div class="produtos">${v.produtos.filter((p) => p.grupo === g).map((p) => `
+      <figure class="produto"><img src="${h(p.foto)}" alt="${h(p.nome)}" loading="lazy" width="120" height="120"></figure>`).join('')}</div>`; }).join('')}
+    ${v.avisoProdutos ? `<p class="aviso-produtos">${h(v.avisoProdutos)}</p>` : ''}`;
+}
+
+const PASSOS_VIDEO = {
+  1: ['Comece por aqui', 'Assista na ordem, do primeiro ao último.'],
+  2: ['Cuidados com a sua fibra no dia a dia', 'Assista só o vídeo da fibra que você comprou.'],
+};
+
 async function paginaManual() {
   const [{ videos = [], produtos = [] }, { perguntas = [] }] = await Promise.all([api('/api/manual'), api('/api/faq').catch(() => ({ perguntas: [] }))]);
   const passos = [...new Set(videos.map((v) => v.passo))];
